@@ -94,8 +94,9 @@ Marine Weather remains a priority; no preceding navigation tab must be completed
 - [ ] Agree designated GPS and any AIS consumer contracts before enabling feeds.
 - [ ] Later migrate the same HTTPS entry to the owner's existing internal CA.
 
-Next useful work is owner Marine VHF listening feedback, then refinement or the
-next selected module. Marine VHF/CH 16 voice remains the early acceptance goal.
+The owner now confirms live CH 16 hiss through the speakers with squelch 0.
+Next useful work is recognizable-voice/coverage refinement or the next selected
+module. Marine VHF/CH 16 voice remains the early acceptance goal.
 Private SANs, account, bindings and the first U.S. VHF pack are implemented.
 Antenna measurements, GPS source, AIS endpoints and capture quotas remain at
 their relevant milestone. Navigation inputs and SDR exports

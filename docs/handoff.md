@@ -33,16 +33,16 @@ short observation. A bounded weather comparison found stronger carriers at
 
 The first owner VHF Start attempt was silent because their open Firefox retained
 old Home scripts while loading the new VHF panel. Reloading the tab restored
-controls; an explicit CH 16/squelch-0 start now shows Playing live NFM. Listening
-feedback remains pending. Leave that owner browser task alone while they test;
+controls; an explicit CH 16/squelch-0 start now shows Playing live NFM. The owner confirms **hearing hiss**, establishing real receiver-to-speaker audio
+with squelch open; recognizable voice is still unconfirmed. Leave that owner browser task alone while they test;
 its selected 30-minute duration still applies. Reload after website upgrades;
 section navigation alone does not replace scripts. No further RF mutations are
 needed for closeout.
 
 The owner reports supplied telescopic elements, about 3–4 feet extended each,
 and a location about five miles from water. Those estimates are not a measured
-antenna installation. Next useful work is owner listening feedback on CH 16 with
-squelch 0, then reception/UI refinement or the next owner-selected module.
+antenna installation. Next useful work is reception/UI refinement and recognizable CH 16 voice, or
+the next owner-selected module.
 Full-band sweep/Home survey, voice/coverage acceptance, physical Safari/iOS,
 physical USB hotplug, host boot/power loss, full release rollback, sustained load
 and transport-loss measurement remain open. GPS/AIS/navigation exports stay off.

@@ -19,7 +19,8 @@ Home continues to show actual dongle/tuner identity, current task/frequency,
 service freshness and host health without reopening USB. Acquisition starts only
 on an explicit command, has a visible duration and returns idle after service
 recovery. The owner reports supplied telescopic antennas and a location about
-five miles inland. Live sampling/streaming pass; intelligible CH 16 voice and
+five miles inland. Live sampling/streaming pass, and the owner confirms hearing live hiss with
+squelch open. Intelligible CH 16 voice and
 local coverage still need listening validation. Full-band sweep, Home reception
 survey, other radio/decoder modules, GPS and exports remain unfinished.
 See [VHF operations](docs/operations/vhf.md),

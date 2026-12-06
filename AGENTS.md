@@ -25,7 +25,8 @@ Read [VHF operations](docs/operations/vhf.md),
 owns the selected dongle, bounded NFM acquisition, task arbitration and live FFT/
 audio. Home remains live; Refresh/page navigation never open or retune USB.
 CH 16/CH 9 tuning, U.S. channel choices, scan/seek/stop and shared MP3 work in
-browser-engine checks. Intelligible received voice is not yet owner-confirmed.
+browser-engine checks. The owner confirms hearing live CH 16 hiss with squelch 0 after reloading the
+previous browser shell. Intelligible received voice is not yet confirmed.
 Full-band sweep, Home survey, other modules, GPS and exports remain disabled.
 
 This independent repo owns the RTL-SDR application at `PROJECTS/SD-RADIO-AIS`
