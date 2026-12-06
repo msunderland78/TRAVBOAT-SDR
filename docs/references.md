@@ -1,5 +1,26 @@
 # Research and supplied references
 
+The [2026-12-06 research collection](research/README.md) contains the detailed
+driver, channel, broadcast, AIS/ADS-B and satellite findings, with primary links
+beside the claims. Its [upstream snapshot](research/upstream-snapshot.json)
+records exact reviewed source commits and release/ARM64 asset metadata. These
+are research candidates, not chosen versions or verified installations.
+
+The owner's latest starting sources were all reviewed:
+
+- [RTL-SDR quick start](https://www.rtl-sdr.com/rtl-sdr-quick-start-guide/)
+- [SDR++](https://github.com/AlexandreRouma/SDRPlusPlus)
+- [ADS-B tutorial](https://www.rtl-sdr.com/adsb-aircraft-radar-with-rtl-sdr/)
+- [NOAA satellite tutorial](https://www.rtl-sdr.com/rtl-sdr-tutorial-receiving-noaa-weather-satellite-images/)
+- [nrsc5 HD Radio decoder](https://github.com/theori-io/nrsc5)
+
+The NOAA article was supplied for AIS as well; the corrected AIS reference is
+[Cheap AIS Ship Tracking](https://www.rtl-sdr.com/rtl-sdr-tutorial-cheap-ais-ship-tracking/).
+The owner clarified “airplay” as Airspy/SDR# guidance. See the driver research
+for why that does not mean an Airspy hardware driver is required for the V3.
+
+## Earlier initialization references
+
 Primary sources opened on 2026-12-06:
 
 - [RTL-SDR Blog V3 user guide](https://www.rtl-sdr.com/rtl-sdr-blog-v-3-dongles-user-guide/):

@@ -1,5 +1,63 @@
 # Session handoff
 
+## SDR research completed; planning deferred — 2026-12-06
+
+**Owner stopping point:** this task was research/documentation only. Do not
+begin the implementation plan, SSH inventory, software installation, driver
+changes or RF tests until the owner requests the next task. Earlier “next work”
+paragraphs below are superseded by this checkpoint; roadmap phases are backlog.
+
+[research/README.md](research/README.md) indexes five detailed topic notes and
+a nine-repository upstream snapshot: Linux/V3 drivers and SDR++; marine VHF and
+weather; aircraft voice and AM/FM/HD Radio; AIS/ADS-B; weather satellites.
+The owner clarified “airplay” to mean **Airspy / SDR#**. The supplied duplicate
+NOAA link was corrected for AIS. All requested starting sources were reviewed;
+current government/upstream evidence and source revisions are linked in context.
+
+Preserve these findings:
+
+- CH 16 **156.800 MHz NFM**, with intelligible client audio, is an early future
+  goal. The research contains all 51 rows of the published U.S. USCG table and
+  seven NOAA weather carriers. Duplex ship/shore choices, aliases, digital-only
+  channels, regional differences and source inconsistencies remain explicit.
+- RTL-SDR uses `librtlsdr`, distinct from Airspy/SDRplay device drivers. The
+  Blog source's 24 MHz automatic direct-sampling threshold differs from the V3
+  guide's 28.8 MHz description. Actual libraries/modes must be verified later.
+- SDR++ publishes an Ubuntu resolute ARM64 asset, but its native/IQ server is
+  not the requested multi-user website. Its inspected server permits one client.
+  Package availability, source capabilities and successful deployment are separate.
+- Aircraft 8.33 channel labels can differ from carrier frequency. FM is WFM;
+  medium-wave AM needs suitable V3 HF sampling/antenna. nrsc5 supports digital
+  FM and AM in the reviewed source; local HD service and decoding are untested.
+- AIS-catcher/OpenCPN NMEA and readsb/tar1090 aircraft mapping are candidates.
+  Moving GPS, stale data, offline maps and optional exports retain existing
+  integration boundaries. No marine consumer was connected.
+- NOAA 18/19/15 actual retirement dates are documented. Meteor M2-3/M2-4 LRPT
+  has SatDump 72k/80k profiles, but catalog entries do not confirm live settings.
+  Canada's Weatheradio ended in March 2026; Coast Guard marine broadcasts remain
+  a separate regional source. Neither historical service is a presumed live test.
+
+README and AGENTS still describe all eleven pages directly; they now include the
+research checkpoint, CH 16 goal and HD Radio extension. Requirements, reference
+catalog, picture guide and roadmap link to the findings. No runtime framework,
+package/image, channel pack, endpoint, antenna or integration architecture was
+selected. No new ADR is needed for this research-only checkpoint; the parent's
+shared scope/registry and services are unchanged.
+
+Validation: `make check` and whitespace checks pass, including local links,
+JSON, exclusions and all 13 original reference hashes. Focused documentation
+checks confirm eleven numbered page sections in each root document, the 51-row
+U.S. table, seven NOAA carriers and nine full upstream commit IDs. Research
+downloads are ignored in `local/research/2026-12-06/`; no upstream code was
+installed, built or executed. No GLOBAL.env access, SSH, USB, Pi, browser, audio
+or decoder tests occurred. External sources that blocked direct retrieval are
+identified where relevant; the local manufacturer PDF was not newly parsed.
+
+Commit/synchronize this documentation in the child using the established
+CODEX/Matthew attribution. Confirm local HEAD against Gitea `main` at closeout;
+GitHub mirroring remains owner-managed. Next useful work is owner review of the
+research, followed by implementation planning only when requested.
+
 ## Self-contained README and agent requirements — 2026-12-06
 
 The owner pointed out that README/AGENTS did not spell out the website's

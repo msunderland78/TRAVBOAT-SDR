@@ -1,0 +1,234 @@
+{
+  "schema_version": 1,
+  "reviewed_date": "2026-12-06",
+  "purpose": "Read-only research evidence, not selected dependencies or an implementation lockfile",
+  "method": "Public GitHub repository/default-branch commit API and first two release entries; selected upstream files read at recorded commits. Release assets listed, not downloaded or executed. Rolling tags can change.",
+  "limitations": [
+    "No ARM64 build, BOATPI5 inspection, radio test or container manifest verification",
+    "Commit source and release binary are separate evidence; no equivalence assumed",
+    "API NOASSERTION is clarified where a license file was read; licenses of dependencies and data remain separate",
+    "No project-wide license has been selected"
+  ],
+  "projects": [
+    {
+      "repository": "AlexandreRouma/SDRPlusPlus",
+      "url": "https://github.com/AlexandreRouma/SDRPlusPlus",
+      "default_branch": "master",
+      "reviewed_head_commit": "bad387c032d7299b6927a0c462cf98eaedaba835",
+      "commit_date_utc": "2026-11-18T21:14:12Z",
+      "commit_url": "https://github.com/AlexandreRouma/SDRPlusPlus/commit/bad387c032d7299b6927a0c462cf98eaedaba835",
+      "license_api": "GPL-3.0",
+      "license_evidence": "GitHub repository license metadata; dependency review pending",
+      "releases": [
+        {
+          "tag": "nightly",
+          "url": "https://github.com/AlexandreRouma/SDRPlusPlus/releases/tag/nightly",
+          "published_at": "2022-11-22T07:27:11Z",
+          "prerelease": false,
+          "selected_arm64_assets": [
+            {
+              "name": "sdrpp_ubuntu_noble_aarch64.deb",
+              "browser_download_url": "https://github.com/AlexandreRouma/SDRPlusPlus/releases/download/nightly/sdrpp_ubuntu_noble_aarch64.deb",
+              "updated_at": "2026-11-18T21:28:19Z",
+              "size": 2303028,
+              "digest": "sha256:e34116f6208c513fc5e751af79392f59a95df316cc24ed1c8405fcdaca6150b6"
+            },
+            {
+              "name": "sdrpp_ubuntu_resolute_aarch64.deb",
+              "browser_download_url": "https://github.com/AlexandreRouma/SDRPlusPlus/releases/download/nightly/sdrpp_ubuntu_resolute_aarch64.deb",
+              "updated_at": "2026-11-18T21:28:19Z",
+              "size": 2423022,
+              "digest": "sha256:ee4e66541fc4c95143b7da1bc23ecfb583462137bfdc18d1a47a82f53cbd0e8b"
+            }
+          ]
+        },
+        {
+          "tag": "1.0.4",
+          "url": "https://github.com/AlexandreRouma/SDRPlusPlus/releases/tag/1.0.4",
+          "published_at": "2021-10-17T23:06:48Z",
+          "prerelease": false,
+          "selected_arm64_assets": []
+        }
+      ]
+    },
+    {
+      "repository": "SatDump/SatDump",
+      "url": "https://github.com/SatDump/SatDump",
+      "default_branch": "master",
+      "reviewed_head_commit": "9fee0793c7d42bea2d401d330422e18c33c126fa",
+      "commit_date_utc": "2026-10-22T15:58:05Z",
+      "commit_url": "https://github.com/SatDump/SatDump/commit/9fee0793c7d42bea2d401d330422e18c33c126fa",
+      "license_api": "GPL-3.0",
+      "license_evidence": "GitHub repository license metadata; dependency review pending",
+      "releases": [
+        {
+          "tag": "1.2.2",
+          "url": "https://github.com/SatDump/SatDump/releases/tag/1.2.2",
+          "published_at": "2024-11-29T15:56:47Z",
+          "prerelease": false,
+          "selected_arm64_assets": [
+            {
+              "name": "satdump_1.2.2_arm64.deb",
+              "browser_download_url": "https://github.com/SatDump/SatDump/releases/download/1.2.2/satdump_1.2.2_arm64.deb",
+              "updated_at": "2024-11-29T15:56:32Z",
+              "size": 36084862,
+              "digest": null
+            }
+          ]
+        },
+        {
+          "tag": "nightly",
+          "url": "https://github.com/SatDump/SatDump/releases/tag/nightly",
+          "published_at": "2023-06-29T20:27:15Z",
+          "prerelease": true,
+          "selected_arm64_assets": [
+            {
+              "name": "satdump_rpi64_latest_arm64.deb",
+              "browser_download_url": "https://github.com/SatDump/SatDump/releases/download/nightly/satdump_rpi64_latest_arm64.deb",
+              "updated_at": "2026-09-30T08:10:33Z",
+              "size": 369965340,
+              "digest": "sha256:e442d8327b563a1faa2f08f05fda053f907010df5c5c5f914abe00080a519e7b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "jketterl/openwebrx",
+      "url": "https://github.com/jketterl/openwebrx",
+      "default_branch": "develop",
+      "reviewed_head_commit": "640c5b0b3e19b10d823a7ee703f2a683ec848eac",
+      "commit_date_utc": "2024-12-11T16:41:13Z",
+      "commit_url": "https://github.com/jketterl/openwebrx/commit/640c5b0b3e19b10d823a7ee703f2a683ec848eac",
+      "license_api": "AGPL-3.0",
+      "license_evidence": "GitHub repository license metadata; dependency review pending",
+      "releases": []
+    },
+    {
+      "repository": "jvde-github/AIS-catcher",
+      "url": "https://github.com/jvde-github/AIS-catcher",
+      "default_branch": "main",
+      "reviewed_head_commit": "779cf6989a81549796402a86331173a6a84615b2",
+      "commit_date_utc": "2026-12-06T14:55:04Z",
+      "commit_url": "https://github.com/jvde-github/AIS-catcher/commit/779cf6989a81549796402a86331173a6a84615b2",
+      "license_api": "GPL-3.0",
+      "license_evidence": "GitHub repository license metadata; dependency review pending",
+      "releases": [
+        {
+          "tag": "v0.71",
+          "url": "https://github.com/jvde-github/AIS-catcher/releases/tag/v0.71",
+          "published_at": "2026-11-13T21:50:32Z",
+          "prerelease": false,
+          "selected_arm64_assets": []
+        },
+        {
+          "tag": "v0.70",
+          "url": "https://github.com/jvde-github/AIS-catcher/releases/tag/v0.70",
+          "published_at": "2026-06-19T21:02:40Z",
+          "prerelease": false,
+          "selected_arm64_assets": [
+            {
+              "name": "ais-catcher_debian_bookworm_arm64.deb",
+              "browser_download_url": "https://github.com/jvde-github/AIS-catcher/releases/download/v0.70/ais-catcher_debian_bookworm_arm64.deb",
+              "updated_at": "2026-06-19T21:33:56Z",
+              "size": 1156220,
+              "digest": "sha256:6828911344adb50d7d72c607fe020692efd26867613323fecabd3a2e64838782"
+            },
+            {
+              "name": "ais-catcher_ubuntu_noble_arm64.deb",
+              "browser_download_url": "https://github.com/jvde-github/AIS-catcher/releases/download/v0.70/ais-catcher_ubuntu_noble_arm64.deb",
+              "updated_at": "2026-06-19T21:34:31Z",
+              "size": 1280584,
+              "digest": "sha256:10b720fd545f03403a7d799210a4f67d2cd43f645e2983aae5af3f0fe3e8d4f9"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "osmocom/rtl-sdr",
+      "url": "https://github.com/osmocom/rtl-sdr",
+      "default_branch": "master",
+      "reviewed_head_commit": "797f8143266d983c56d8f35d2d442527529dd8a5",
+      "commit_date_utc": "2026-08-11T22:11:56Z",
+      "commit_url": "https://github.com/osmocom/rtl-sdr/commit/797f8143266d983c56d8f35d2d442527529dd8a5",
+      "license_api": "GPL-2.0",
+      "license_evidence": "GitHub repository license metadata; dependency review pending",
+      "releases": []
+    },
+    {
+      "repository": "rtlsdrblog/rtl-sdr-blog",
+      "url": "https://github.com/rtlsdrblog/rtl-sdr-blog",
+      "default_branch": "master",
+      "reviewed_head_commit": "67d4a4ed54e964be128a69c05bf95625a16c52d2",
+      "commit_date_utc": "2026-12-02T11:55:32Z",
+      "commit_url": "https://github.com/rtlsdrblog/rtl-sdr-blog/commit/67d4a4ed54e964be128a69c05bf95625a16c52d2",
+      "license_api": "GPL-2.0",
+      "license_evidence": "GitHub repository license metadata; dependency review pending",
+      "releases": [
+        {
+          "tag": "V1.4.1",
+          "url": "https://github.com/rtlsdrblog/rtl-sdr-blog/releases/tag/V1.4.1",
+          "published_at": "2026-12-02T12:01:20Z",
+          "prerelease": false,
+          "selected_arm64_assets": []
+        },
+        {
+          "tag": "V1.4.0",
+          "url": "https://github.com/rtlsdrblog/rtl-sdr-blog/releases/tag/V1.4.0",
+          "published_at": "2026-08-10T00:40:12Z",
+          "prerelease": false,
+          "selected_arm64_assets": []
+        }
+      ]
+    },
+    {
+      "repository": "theori-io/nrsc5",
+      "url": "https://github.com/theori-io/nrsc5",
+      "default_branch": "master",
+      "reviewed_head_commit": "33f891201616a7c2d85a51c1beef651d475b5381",
+      "commit_date_utc": "2026-12-01T03:20:42Z",
+      "commit_url": "https://github.com/theori-io/nrsc5/commit/33f891201616a7c2d85a51c1beef651d475b5381",
+      "license_api": "NOASSERTION",
+      "license_evidence": "GPL-3.0-or-later (LICENSE)",
+      "releases": [
+        {
+          "tag": "v3.2.0",
+          "url": "https://github.com/theori-io/nrsc5/releases/tag/v3.2.0",
+          "published_at": "2026-06-02T20:49:31Z",
+          "prerelease": false,
+          "selected_arm64_assets": []
+        },
+        {
+          "tag": "v3.1.0",
+          "url": "https://github.com/theori-io/nrsc5/releases/tag/v3.1.0",
+          "published_at": "2025-12-22T16:04:13Z",
+          "prerelease": false,
+          "selected_arm64_assets": []
+        }
+      ]
+    },
+    {
+      "repository": "wiedehopf/readsb",
+      "url": "https://github.com/wiedehopf/readsb",
+      "default_branch": "dev",
+      "reviewed_head_commit": "5a43f40744ebbaf7f79f7ce9878f614a45609270",
+      "commit_date_utc": "2026-11-30T17:45:02Z",
+      "commit_url": "https://github.com/wiedehopf/readsb/commit/5a43f40744ebbaf7f79f7ce9878f614a45609270",
+      "license_api": "NOASSERTION",
+      "license_evidence": "GPL-3.0-or-later (LICENSE)",
+      "releases": []
+    },
+    {
+      "repository": "wiedehopf/tar1090",
+      "url": "https://github.com/wiedehopf/tar1090",
+      "default_branch": "master",
+      "reviewed_head_commit": "9e1b6a48dcb7c4104f3f967f808df45e8f53d44c",
+      "commit_date_utc": "2026-11-21T15:12:11Z",
+      "commit_url": "https://github.com/wiedehopf/tar1090/commit/9e1b6a48dcb7c4104f3f967f808df45e8f53d44c",
+      "license_api": "NOASSERTION",
+      "license_evidence": "GPL-2.0-or-later (LICENSE)",
+      "releases": []
+    }
+  ]
+}

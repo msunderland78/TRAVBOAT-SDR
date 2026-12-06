@@ -6,6 +6,12 @@ the primary guide for the planned website; no page or radio feature is deployed.
 The target remains the RTL-SDR Blog **V3** attached to BOATPI5, with the browser
 entry on HTTPS **9443**. All radio functions are receive-only.
 
+The later [SDR research collection](research/README.md) supplements this guide
+with verified channel facts, driver/decoder candidates and dated service changes.
+It records the early CH 16 goal, optional nrsc5 HD Radio and Meteor LRPT evidence.
+The picture observations below are unchanged. Implementation planning is deferred
+until the owner requests it; this guide remains requirements/design context.
+
 ## How to read this guide
 
 **Owner requirement** describes the requested outcome. **Visible reference**

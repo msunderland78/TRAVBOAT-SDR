@@ -7,13 +7,19 @@ dongle connected directly to BOATPI5**. The goal is an interactive website at
 bands, plays received audio through the browser device's speakers, and can
 eventually share decoded AIS or other data with agreed consumers.
 
-**Status: repository scaffold and website feature guide, 2026-12-06.** No SDR
+**Status: scaffold, website feature guide and SDR research, 2026-12-06.** No SDR
 software, website, HTTPS listener, decoder or radio integration has been deployed
 by this project.
 The owner reports the V3 is attached; USB identity and reception are unverified.
 BOATPI5 is the existing Raspberry Pi 5 with 16 GB RAM, Ubuntu Server 26.04 and
 Docker/Compose. The parent has a prior host inventory; this initialization did
 not access or change BOATPI5.
+
+The [research collection](docs/research/README.md) now covers Linux/V3 drivers,
+SDR++, marine voice/weather channels, aircraft AM, broadcast AM/FM/HD Radio,
+AIS/OpenCPN, boat-relative ADS-B and Meteor weather images, with dated sources
+and upstream revisions. **The owner requested research only: implementation
+planning and BOATPI5 work have not started and await a subsequent request.**
 
 Gitea: <https://gitea.sundesign.local:3500/sundema/TRAVBOAT-SDR.git>
 
@@ -49,8 +55,9 @@ updates is a separate operation.
 Provide a searchable regional marine channel list with channel number, receive
 frequency and purpose, a large selected-channel/frequency display, previous/next
 channel controls, direct frequency entry and favorites. Include quick access to
-CH 16 and CH 9 using the verified channel plan. Receive NFM voice and send its
-audio to the listening browser's speakers.
+CH 16 and CH 9 using the verified channel plan. Receiving **CH 16 at 156.800 MHz
+in NFM**, with intelligible browser audio, is one of the first future goals.
+Receive NFM voice and send its audio to the listening browser's speakers.
 
 Offer squelch, channel-list scanning, seek, stop, a signal meter, timestamped
 band sweeps and activity history. The user must see when a scan is moving,
@@ -94,6 +101,11 @@ Keep the ruler, frequency and audio synchronized. Save and recall FM presets
 across restarts. Station metadata, stereo/RDS and the pictured SONG/FIND actions
 need supported data sources and defined behavior; they must not make normal
 listening depend on an internet service.
+
+Research also covers optional HD Radio through nrsc5: distinguish analog audio,
+digital lock and program/subchannel selection, show buffering/loss of lock and
+play decoded audio at the client. This remains an evaluated extension, not an
+installed feature; ordinary FM listening must remain available independently.
 
 ### 6. AM Radio — entertainment and news
 
@@ -230,11 +242,22 @@ links to supporting detail must not replace the page requirements above.
 ## Development starting point
 
 Read [AGENTS.md](AGENTS.md), the [handoff](docs/handoff.md),
-[requirements](docs/requirements.md) and [roadmap](docs/roadmap.md).
-The next implementation step is a bounded receiver/host inventory and backend
-selection, followed by the marine voice/weather listening proof. Runtime packages,
-framework, audio transport, TLS/login, device permissions and integration
-endpoints are still open. There is no application install/build/run command yet.
+[requirements](docs/requirements.md), [research](docs/research/README.md) and
+[roadmap](docs/roadmap.md). The current stopping point is completed research;
+the existing roadmap is a backlog, not authorization to start planning or
+implementation. Runtime packages, framework, audio transport, TLS/login, device
+permissions and integration endpoints remain open. There is no application
+install/build/run command yet.
+
+Research findings to carry forward: the owner's Airspy/SDR# guidance does not
+replace the V3's Linux `librtlsdr` path; SDR++ has ARM64 packaging but its native
+GUI/remote-IQ server is not the eleven-page website. Marine duplex channels need
+ship/shore receive choices; aircraft 8.33 kHz labels can differ from RF carriers.
+Optional nrsc5 HD decoding needs its own lock/program/audio states. NOAA APT
+targets are retired; Meteor LRPT needs current frequency/rate evidence. Canadian
+Weatheradio retirement also makes dated regional station information essential.
+The linked research notes provide evidence and distinguish these facts from
+untested BOATPI5 compatibility.
 
 Git, Python 3.9+ and Bash are sufficient for the scaffold checks; Make is optional.
 
@@ -260,6 +283,7 @@ deployment/             Future Compose and SDR-specific deployment work
 docs/                   Requirements, sources, roadmap and session handoff
   decisions/            Accepted scope and future architecture decisions
   operations/           Future inventory, deployment and recovery records
+  research/             Dated radio/driver/decoder findings and upstream snapshot
   testing/              Validation evidence and acceptance boundaries
 services/               Future receiver control, audio and decoder code
 web/                    Future browser interface and assets

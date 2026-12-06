@@ -1,5 +1,22 @@
 # Roadmap
 
+**Owner checkpoint — 2026-12-06:** the requested SDR research is documented in
+[research/README.md](research/README.md). Do not start implementation planning,
+host inventory, installation or reception until the owner requests the next
+task. The existing phases below remain a backlog, not a new implementation plan.
+
+## Research completed before planning
+
+- [x] Read the supplied quick start, SDR++, ADS-B, satellite and nrsc5 sources;
+  correct the duplicated AIS link and record the Airspy/SDR# clarification.
+- [x] Compare driver/DSP/browser roles, current source revisions, ARM64 evidence
+  and licenses without choosing a deployment stack.
+- [x] Document CH 16 as an early future goal, the U.S. marine channel table,
+  regional differences and NOAA weather frequencies/service status.
+- [x] Research aircraft AM and channel designators, FM/AM tuning and HD Radio.
+- [x] Research AIS/OpenCPN boundaries, boat-relative ADS-B and Meteor LRPT,
+  including NOAA APT retirement and actual evidence limits.
+
 ## 0 — Initialize
 
 - [x] Independent Git repository, README, AGENTS and folders.
@@ -15,8 +32,8 @@
 - [ ] Read-only BOATPI5/USB inventory: identity, driver, permissions, existing
   receiver processes, host capacity and whether port 9443 is available.
 - [ ] Record antenna/filter/LNA arrangement and intended listening area.
-- [ ] Review current RTL-SDR upstream drivers, demodulators and browser/audio
-  options for ARM64, Ubuntu compatibility and licenses; pin selected versions.
+- [ ] Use the completed research to select and validate drivers, demodulators
+  and browser/audio components; pin chosen versions and dependency licenses.
 - [ ] Define receiver ownership, host/container permission scope and rollback.
 - [ ] Define SDR TLS/login/network boundaries with the parent.
 - [ ] Identify the future boat GPS source/transport and mapping requirements;
@@ -54,6 +71,6 @@
 - [ ] Validate host boot/USB recovery and concurrency with existing workloads.
 - [ ] Complete browser/device and routed access checks, then owner acceptance.
 
-Next useful work: a bounded read-only host/receiver inventory followed by a
-documented backend comparison. No installation, driver change, radio scan or
-automatic background campaign is scheduled by this roadmap.
+Next useful work is the owner's review of the research. Implementation planning
+is explicitly deferred to a subsequent request. No installation, driver change,
+radio scan or automatic background campaign is scheduled by this roadmap.

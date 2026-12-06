@@ -8,6 +8,10 @@ In the standard workspace also read `../../AGENTS.md`, the parent handoff,
 Read the parent's architecture/integration notes and relevant accepted ADRs
 before architectural changes. Read `docs/website-guide.md` before UI/feature work
 and follow this child's `docs/roadmap.md` for open work.
+Read [docs/research/README.md](docs/research/README.md) and relevant topic notes
+before choosing drivers, channel plans, DSP or decoders. **Owner stopping point,
+2026-12-06: research only; do not begin implementation planning or BOATPI5 work
+until the owner requests it.** Existing roadmap phases are backlog context.
 
 This independent repo owns the RTL-SDR application at `PROJECTS/SD-RADIO-AIS`
 (registry ID `radio`). The parent owns shared host infrastructure, NGINX entry,
@@ -48,6 +52,10 @@ squelch, channel-list scan with visible hold/resume, seek, stop, signal meter,
 timestamped band sweep and activity history. Verify channel suffixes and ship/
 shore receive choices. Show sweep interruptions and receiver loss. Do not add PTT.
 
+The owner explicitly identifies CH 16 reception at **156.800 MHz, NFM**, with
+intelligible client audio, as an early future goal. Quiet-channel observations
+are inconclusive; do not report mere tuning as successful voice reception.
+
 ### 3. Marine Weather
 
 Provide verified weather channels, direct/favorite selection, scan/seek/stop,
@@ -72,6 +80,10 @@ activity. Keep station/preset markers, display and audio synchronized. Provide
 initially six visible preset slots, named saved stations and local audio controls;
 persist presets. Treat SONG/FIND meanings, RDS/stereo and station metadata as
 features to define/verify, not reasons to require WAN for ordinary listening.
+
+The owner also requested nrsc5/HD Radio research. Keep any future digital
+program selection, metadata, lock/buffering and client audio explicit and
+separate from analog FM/RDS; do not imply a decoder is already selected or tested.
 
 ### 6. AM Radio
 
@@ -187,6 +199,11 @@ root file to links or repository/Git procedures alone.
 
 ## Implementation boundaries
 
+- Preserve the research distinctions: Airspy/SDR# branding versus RTL-SDR's
+  `librtlsdr`; driver-specific V3 direct-sampling thresholds; SDR++ native/IQ
+  server versus browser UI; digital nrsc5 programs versus analog FM/RDS; current
+  Meteor LRPT versus retired NOAA APT; and dated regional weather services.
+  Upstream revisions/ARM64 assets are evidence, not adopted dependencies.
 - This checkpoint contains scaffold and design documentation only. Select
   runtime packages, versions, framework, transport, authentication and device
   permissions through documented research and small verified changes. Verify

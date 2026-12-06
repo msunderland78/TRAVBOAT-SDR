@@ -24,6 +24,13 @@ receive-only backup to the planned dedicated transceiver and possible delivery
 to other displays/websites. Weather Satellites receives, records and decodes RF
 data into viewable images. These are requested outcomes, not working features.
 
+The subsequent research request explicitly makes CH 16 (156.800 MHz, NFM)
+reception an early future goal and adds investigation of optional nrsc5 HD Radio
+and current Meteor LRPT imagery. The [research collection](research/README.md)
+documents the evidence, tuning/driver distinctions and software candidates.
+Implementation planning is deferred at the owner's request; no research candidate
+has been adopted as a deployed component.
+
 The parent already establishes local/offline use plus routed WAN access, PCs,
 tablets, phones and TV/Firestick browsers. Use responsive layouts, accessible
 focus/touch controls and clear connection/age state. TLS trust, login mechanism,
