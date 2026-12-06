@@ -25,9 +25,9 @@ class CommandError(Exception):
 def frequency_valid(hz, module):
     if type(hz) is not int:
         return False
-    if module == "diagnostic-weather":
+    if module == "marine-weather":
         return hz in range(162400000, 162550001, 25000)
-    return (
+    return module == "marine-vhf" and (
         156000000 <= hz <= 162025000
         and hz % 25000 == 0
         and hz not in {156525000, 161975000, 162025000}
@@ -49,6 +49,7 @@ class LiveReceiver(Receiver):
             history=[],
             queue_dropped_samples=0,
             acquisition_enabled=False,
+            weather_comparison=None,
         )
         self.owner_key = None
         self.clients = set()
@@ -90,6 +91,7 @@ class LiveReceiver(Receiver):
         self.clients.clear()
 
     def stop_task(self, reason="Receiver stopped by operator."):
+        self.interrupt_comparison()
         if self.device:
             self.device.stop()
         self.flush_audio()
@@ -109,6 +111,11 @@ class LiveReceiver(Receiver):
             scan=None,
         )
         self.data["revision"] += 1
+
+    def interrupt_comparison(self):
+        comparison = self.data.get("weather_comparison")
+        if comparison and comparison["state"] == "running":
+            comparison.update(state="interrupted", ended_at=time.time())
 
     def tune(self, hz):
         self.flush_audio()
@@ -164,11 +171,17 @@ class LiveReceiver(Receiver):
         ):
             raise CommandError(409, "Receiver command expired")
         action, module = c.get("action"), c.get("module")
-        if action not in {"tune", "scan", "seek", "stop", "settings", "resume"} or module not in {
+        if action not in {"tune", "scan", "seek", "compare", "stop", "settings", "resume"} or module not in {
             "marine-vhf",
-            "diagnostic-weather",
+            "marine-weather",
         }:
             raise CommandError(422, "Unsupported receive task")
+        if action == "compare" and module != "marine-weather":
+            raise CommandError(422, "Channel comparison is available for weather radio")
+        if action in {"settings", "resume"} and (
+            self.data["task"] != module or (self.scan and self.scan.get("compare"))
+        ):
+            raise CommandError(409, "Stop or finish the current task before changing these settings")
         if not isinstance(c.get("controller"), str) or len(c["controller"]) != 64:
             raise CommandError(422, "Invalid controller identity")
         if (
@@ -189,12 +202,12 @@ class LiveReceiver(Receiver):
                 raise CommandError(503, "Website control heartbeat is unavailable")
             hz = (
                 c.get("frequency_hz")
-                if action in {"tune", "scan", "seek"}
+                if action in {"tune", "scan", "seek", "compare"}
                 else self.data["frequency_hz"]
             )
             if not frequency_valid(hz, module):
                 raise CommandError(
-                    422, "Choose a valid voice carrier; DSC and AIS have separate data modes."
+                    422, "Choose a valid carrier for this band; weather uses seven 25 kHz steps from 162.400 to 162.550 MHz."
                 )
             squelch = c.get("squelch_db", self.squelch_db)
             gain = c.get("gain_db", self.gain_db)
@@ -211,8 +224,8 @@ class LiveReceiver(Receiver):
             if type(duration) is not int or not 10 <= duration <= 3600:
                 raise CommandError(422, "Duration must be 10–3600 seconds")
             new_scan = None
-            if action in {"scan", "seek"}:
-                frequencies = c.get("frequencies")
+            if action in {"scan", "seek", "compare"}:
+                frequencies = list(range(162400000, 162550001, 25000)) if action == "compare" else c.get("frequencies")
                 if (
                     not isinstance(frequencies, list)
                     or not 2 <= len(frequencies) <= 32
@@ -220,11 +233,11 @@ class LiveReceiver(Receiver):
                 ):
                     raise CommandError(422, "Select 2–32 voice frequencies to scan")
                 frequencies = list(dict.fromkeys(frequencies))
-                if len(frequencies) < 2 or squelch == 0:
+                if len(frequencies) < 2 or (squelch == 0 and action != "compare"):
                     raise CommandError(
                         422, "Scanning requires distinct channels and squelch above zero"
                     )
-                dwell, hang = c.get("dwell_seconds", 0.8), c.get("hang_seconds", 2.0)
+                dwell, hang = (1.0, 2.0) if action == "compare" else (c.get("dwell_seconds", 0.8), c.get("hang_seconds", 2.0))
                 if (
                     type(dwell) not in {int, float}
                     or type(hang) not in {int, float}
@@ -239,6 +252,8 @@ class LiveReceiver(Receiver):
                     "hang": hang,
                     "seek": action == "seek",
                     "visited": 0,
+                    "compare": action == "compare",
+                    "measurements": [],
                 }
                 hz = frequencies[0]
             if action == "resume" and not self.scan:
@@ -246,6 +261,12 @@ class LiveReceiver(Receiver):
             if action == "settings" and not self.dsp:
                 raise CommandError(409, "Start a listening task before applying receiver settings")
             self.gain_db, self.ppm, self.squelch_db = gain, ppm, squelch
+            self.interrupt_comparison()
+            if action == "compare":
+                self.data["weather_comparison"] = {
+                    "state": "running", "started_at": time.time(), "ended_at": None,
+                    "gain_db": gain, "ppm": ppm, "results": [], "best_frequency_hz": None,
+                }
             self.owner_key = c["controller"]
             self.data.update(
                 owner=str(c.get("operator", "Operator"))[:80],
@@ -296,6 +317,31 @@ class LiveReceiver(Receiver):
             metrics=metrics,
         )
         if now < self.settle_until:
+            return
+        if self.scan and self.scan.get("compare"):
+            scan = self.scan
+            scan["measurements"].append((metrics["signal_dbfs"], metrics["above_noise_db"]))
+            self.data["scan"] = {k: scan[k] for k in ("frequencies", "index", "phase", "dwell", "hang", "seek", "compare")}
+            self.data["reason"] = f"Comparing weather channel {scan['index'] + 1} of 7; audio is paused."
+            if now >= scan["next_at"]:
+                measurements = scan["measurements"]
+                comparison = self.data["weather_comparison"]
+                comparison["results"].append({
+                    "frequency_hz": self.data["frequency_hz"], "at": time.time(),
+                    "signal_dbfs": round(sum(m[0] for m in measurements) / len(measurements), 1),
+                    "above_noise_db": round(sum(m[1] for m in measurements) / len(measurements), 1),
+                })
+                scan["index"] += 1
+                scan["measurements"] = []
+                if scan["index"] == len(scan["frequencies"]):
+                    best = max(comparison["results"], key=lambda m: m["above_noise_db"])
+                    comparison.update(state="complete", ended_at=time.time(), best_frequency_hz=best["frequency_hz"])
+                    self.scan = None
+                    self.data["scan"] = None
+                    self.tune(best["frequency_hz"])
+                    self.data["reason"] = "Comparison complete; listening to the highest measured signal above noise. Check its audio and forecast area."
+                else:
+                    self.tune(scan["frequencies"][scan["index"]])
             return
         if self.scan:
             scan = self.scan

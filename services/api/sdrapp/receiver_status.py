@@ -56,6 +56,7 @@ class Observation(BaseModel):
     owner_client_id: str | None = None
     metrics: dict | None = None
     scan: dict | None = None
+    weather_comparison: dict | None = None
     history: list[dict] = Field(default_factory=list, max_length=40)
     queue_dropped_samples: int = 0
     configured_gain_db: float | None = None

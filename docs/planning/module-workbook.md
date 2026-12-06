@@ -95,6 +95,11 @@ track CH 16 reception if no traffic is heard during the bounded observation.
 
 ## 3. Marine Weather
 
+**Current milestone:** seven-channel NFM listening, scan/seek/stop, presets,
+comparison with strongest-carrier tuning, spectrum/activity are deployed.
+Upstairs RF comparison passes; sustained intelligible weather audio remains open.
+See [Weather evidence](../testing/2026-12-06-weather.md).
+
 **Prerequisites:** common NFM/audio engine; no dependency on completing every
 VHF control. Research: [regional weather](../research/marine-vhf-and-weather.md).
 

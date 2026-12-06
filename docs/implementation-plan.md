@@ -8,7 +8,9 @@ they are not all implemented. The owner approved Home and selected Marine VHF.
 Exact-device access, live status, bounded NFM acquisition, arbitration, browser
 audio and channel scan/seek now run. Voice/coverage and remaining operational
 acceptance are open; surveys/other modules remain unfinished. See
-[VHF evidence](testing/2026-12-06-vhf.md).
+[VHF evidence](testing/2026-12-06-vhf.md). The owner subsequently selected Weather;
+its seven-channel listening/comparison is now deployed as 0.4.0. See
+[Weather evidence](testing/2026-12-06-weather.md).
 The owner confirms the dongle is unused and authorizes setup/testing, including releasing
 its default driver at the receiver milestone.
 

@@ -227,3 +227,58 @@ def test_audio_client_disconnect_does_not_stop_acquisition(engine):
 
     with tempfile.TemporaryDirectory(prefix="sdr-", dir="/tmp") as short_path:
         asyncio.run(exercise())
+
+
+def test_weather_carriers_and_module_handover(engine):
+    rx, _, _ = engine
+    for hz in range(162400000, 162550001, 25000):
+        rx.command(command(rx, module="marine-weather", frequency_hz=hz))
+        assert rx.data["task"] == "marine-weather" and rx.data["frequency_hz"] == hz
+    for invalid in [162399999, 162400001, 162575000, 156800000, True]:
+        with pytest.raises(CommandError):
+            rx.command(command(rx, module="marine-weather", frequency_hz=invalid))
+    with pytest.raises(CommandError):
+        rx.command(command(rx, action="settings"))
+    with pytest.raises(CommandError):
+        rx.command(command(rx, controller="b"*64))
+    rx.command(command(rx, controller="b"*64, takeover=True))
+    assert rx.data["task"] == "marine-vhf"
+    rx.command(command(rx, module="marine-weather", action="stop"))
+    assert rx.data["state"] == "idle"
+    assert not frequency_valid(156800000, "unknown")
+
+
+def test_weather_comparison_measures_all_carriers_and_can_be_cancelled(engine):
+    rx, _, clock = engine
+    def start():
+        rx.command(command(rx, module="marine-weather", action="compare", frequency_hz=162550000,
+                           squelch_db=0, duration_seconds=30))
+    class MetricDSP:
+        def process(self, raw, squelch):
+            score = 20.0 if rx.data["frequency_hz"] == 162450000 else 5.0
+            return b"pcm", {"signal_dbfs": -35.0, "above_noise_db": score, "squelch_open": True}
+    start()
+    for _ in range(7):
+        rx.dsp = MetricDSP()
+        clock[0] += 1.1
+        rx.process(b"")
+    result = rx.data["weather_comparison"]
+    assert result["state"] == "complete" and len(result["results"]) == 7
+    assert result["best_frequency_hz"] == rx.data["frequency_hz"] == 162450000
+    assert rx.data["state"] == "receiving" and rx.scan is None
+    assert rx.data["squelch_db"] == 0
+    rx.command({"kind": "heartbeat", "instance": "test-api"})
+    start()
+    with pytest.raises(CommandError):
+        rx.command(command(rx, module="marine-weather", action="resume"))
+    rx.command(command(rx, action="stop"))
+    assert rx.data["weather_comparison"]["state"] == "interrupted"
+    assert rx.data["state"] == "idle" and rx.scan is None
+    start()
+    rx.command(command(rx))
+    assert rx.data["weather_comparison"]["state"] == "interrupted"
+    assert rx.data["task"] == "marine-vhf"
+    start()
+    rx.command({"kind": "heartbeat", "instance": "new-api"})
+    assert rx.data["state"] == "idle"
+    assert rx.data["weather_comparison"]["state"] == "interrupted"

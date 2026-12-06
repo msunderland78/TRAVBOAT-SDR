@@ -58,3 +58,30 @@ def test_live_commands_keep_auth_and_forward_only_operator_identity(configured):
         assert requests[0]["sent_at"] > 0
         assert client.get("/api/v1/audio/live.mp3?boot_id=test&epoch=1").status_code == 409
         assert client.get("/api/v1/state").json()["vhf_available"]
+
+
+def test_weather_page_capability_presets_and_compare_command(configured):
+    old_app, _ = configured
+    app = create_app(replace(old_app.state.settings, radio_socket=Path("/unused-test.sock")))
+    requests = []
+    async def request(payload):
+        if payload["kind"] == "command":
+            requests.append(payload)
+        return {"ok": True}
+    app.state.radio.request = request
+    with TestClient(app, base_url=ORIGIN) as client:
+        sign_in(client)
+        auth = headers(client)
+        page = client.get('/marine-weather')
+        assert page.status_code == 200 and 'Compare &amp; listen to strongest' in page.text
+        assert 'Weather alerts/SAME decoding are not enabled' in page.text
+        state = client.get('/api/v1/state').json()
+        assert next(m for m in state['modules'] if m['id']=='marine-weather')['runtime']=='available'
+        assert next(m for m in state['modules'] if m['id']=='marine-ais')['runtime']=='not_configured'
+        body = {'request_id':'weather-compare-test','module':'marine-weather','action':'compare',
+                'frequency_hz':162550000,'expected_revision':0,'client_id':'weather-browser'}
+        assert client.post('/api/v1/receiver/commands',json=body,headers=auth).status_code==200
+        assert requests[-1]['module']=='marine-weather' and requests[-1]['action']=='compare'
+        preset={'module':'marine-weather','name':'Weather test','frequency_hz':162450000,'mode':'NFM'}
+        assert client.post('/api/v1/presets',json=preset,headers=auth).status_code==201
+        assert 'Weather test' in client.get('/marine-weather').text

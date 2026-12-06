@@ -18,7 +18,12 @@ The website foundation now runs on BOATPI5. Read the current
 [operations runbook](docs/operations/foundation.md) and
 [validation record](docs/testing/2026-12-06-foundation.md) before changing it.
 All eleven routes, login, presets/preferences and synthetic audio exist.
-The owner approved Home and authorized **Marine VHF**, now deployed for testing.
+The owner approved Home and authorized **Marine VHF**, then **Marine Weather**
+after moving the Pi upstairs. Both are deployed for testing. Weather uses the
+same NFM/MP3 path, seven NOAA carriers, presets, scan/seek and a bounded channel
+comparison; SAME/alerts remain disabled. Read [Weather operations](docs/operations/weather.md)
+and [validation](docs/testing/2026-12-06-weather.md). Preserve explicit tuning,
+interruption labeling and duration/idle-recovery limits.
 Read [VHF operations](docs/operations/vhf.md),
 [validation](docs/testing/2026-12-06-vhf.md) and
 [ADR 0004](docs/decisions/0004-vhf-acquisition-and-audio.md). The third container
@@ -33,7 +38,8 @@ For upstairs SDR work, the parent now selects 5 GHz Wi-Fi at the existing static
 address, on `wlan0` only. Ethernet is unaddressed; automatic failover is deferred.
 See [parent operations/recovery](../../docs/operations/boatpi5-wifi.md). The
 confirmed Wi-Fi migration preserves app releases/access policy; first upstairs
-boot and reception remain untested. Do not recreate the rejected bond/helper
+boot recovered the services, and strong weather carriers were measured. The owner
+heard a brief burst; sustained intelligible forecast audio remains to confirm. Do not recreate the rejected bond/helper
 or assume plugging in Ethernet changes the selected network.
 
 This independent repo owns the RTL-SDR application at `PROJECTS/SD-RADIO-AIS`
@@ -255,7 +261,7 @@ root file to links or repository/Git procedures alone.
   uses DELETE journaling until the actual library's WAL patch gate is verified.
   Do not mount USB or Docker's socket into API/gateway. The parent owns
   `sdr.service`, private bindings/certificates and the metadata-only sysfs timer.
-  Runtime is `/srv/travboat-sdr/releases/vhf-20261206`; database state is
+  Runtime is `/srv/travboat-sdr/releases/weather-20261206`; database state is
   `/var/lib/travboat-sdr/app`. Actual access details stay in ignored `local/access/`.
 - The owner explicitly requires the SDR login to match the BOATPI5 username and
   sudo password. It is a local Argon2-hashed app account, not PAM or SSH login;

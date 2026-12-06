@@ -1,5 +1,8 @@
 # Marine VHF operations
 
+Current runtime is [Weather 0.4.0](weather.md), which preserves these VHF controls.
+The release paths below describe the earlier VHF checkpoint.
+
 Selected on 2026-12-06 after the owner approved Home and authorized VHF.
 Read [ADR 0004](../decisions/0004-vhf-acquisition-and-audio.md) and the
 [validation record](../testing/2026-12-06-vhf.md). HTTPS, login, SQLite schema,

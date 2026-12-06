@@ -1,5 +1,31 @@
 # Session handoff
 
+## Weather Radio upstairs — 2026-12-06
+
+The owner moved BOATPI5 upstairs and requested weather listening. Wi-Fi default
+route and boot recovery are verified; SDR/navigation services are healthy.
+The selected release is `/srv/travboat-sdr/releases/weather-20261206`, API/radio
+0.4.0. Only API/radio were replaced; navigation, gateway, host/USB/network policy,
+certificates, accounts and SQLite schema are unchanged. Before-weather selectors
+and an online database backup retain the VHF rollback path.
+
+Weather now has seven NOAA carriers, direct/preset selection, scan/seek/stop,
+shared MP3, spectrum/activity and a bounded compare-and-listen action. Strongest
+measured upstairs was **162.450 MHz (WX5)** at 36.9 dB above estimated local noise;
+162.550 MHz (WX1) followed at 35.3 dB. These do not identify stations or forecasts.
+See [operations](operations/weather.md) and [validation](testing/2026-12-06-weather.md).
+Twenty-four tests and scaffold checks pass; Compose/NGINX and 36 deployed file
+hashes pass. Chromium control/audio/navigation/mobile checks pass. The next
+control test was interrupted when the owner reported a brief audible burst.
+Firefox/WebKit subsequently passed listener-only audio/navigation/mute/mobile
+checks without RF commands. Final services remain healthy and gateway/navigation
+runtimes unchanged. Automated tuning ended; WX5 was left running with squelch 0
+and a 30-minute limit.
+Do not interrupt owner listening to rerun tests. Next useful work is their
+confirmation of sustained intelligible weather speech, then the next selected
+radio task. SAME/alerts, other decoders and all marine exports remain disabled.
+Earlier network/release checkpoints below are historical.
+
 ## Wi-Fi selected for upstairs SDR — 2026-12-06
 
 The owner clarified that dependable Wi-Fi for third-floor SDR work with USB-C

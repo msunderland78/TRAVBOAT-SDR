@@ -83,8 +83,8 @@ MODULES = [
         initial=162550000,
         channels=channels(
             [
-                (f"{hz / 1e6:.3f}", hz, "NOAA weather carrier")
-                for hz in range(162400000, 162550001, 25000)
+                (f"WX{number}", hz, "Continuous NOAA weather broadcast")
+                for number, hz in [(2,162400000),(4,162425000),(5,162450000),(3,162475000),(6,162500000),(7,162525000),(1,162550000)]
             ]
         ),
     ),
@@ -190,6 +190,8 @@ for record in MARINE_PACK["channels"]:
 marine = next(m for m in MODULES if m.id == "marine-vhf")
 marine.channels = sorted(marine_channels, key=lambda c:(0 if c.hz==156800000 else 1 if c.hz==156450000 else 2, c.hz, c.label))
 marine.implementation = "in_progress"
+next(m for m in MODULES if m.id == "marine-weather").implementation = "in_progress"
+LIVE_NFM_MODULES = {"marine-vhf", "marine-weather"}
 BY_ID = {m.id: m for m in MODULES}
 
 
@@ -211,7 +213,7 @@ class ReceiverCommand(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     request_id: str = Field(min_length=8, max_length=80)
     module: str
-    action: Literal["tune", "scan", "seek", "stop", "capture", "decode", "settings", "resume"]
+    action: Literal["tune", "scan", "seek", "compare", "stop", "capture", "decode", "settings", "resume"]
     expected_revision: int = Field(ge=0)
     frequency_hz: int | None = Field(default=None, ge=100000, le=2000000000)
     boot_id: str = Field(default="", max_length=80)

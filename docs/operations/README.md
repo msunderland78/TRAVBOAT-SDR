@@ -1,5 +1,7 @@
 # Operations records
 
+Current Weather milestone: [Weather operations](weather.md).
+
 The [foundation runbook](foundation.md) records the deployed HTTPS website,
 credentials policy, parent/child ownership, paths, limits, startup, backups and
 certificate replacement. The earlier [planning observation](2026-12-06-planning-observation.md)

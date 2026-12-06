@@ -1,5 +1,7 @@
 # Validation evidence
 
+Current Weather milestone: [Weather validation](2026-12-06-weather.md).
+
 The subsequent [Home hardware-status record](../operations/home-status.md) adds
 actual USB identity/readiness, exclusive ownership and stale/recovery evidence.
 

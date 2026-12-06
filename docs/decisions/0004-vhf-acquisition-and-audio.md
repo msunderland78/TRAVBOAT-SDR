@@ -81,3 +81,15 @@ acceptance. See [operations](../operations/vhf.md) and
 [validation](../testing/2026-12-06-vhf.md). Future AM/WFM/SSB or native decoders can
 use another adapter after measurement; this decision does not replace them with
 unvalidated Python implementations.
+
+## Weather extension — 2026-12-06
+
+The owner selected Marine Weather after the move upstairs. Release 0.4.0 enables
+its page through this same NFM/MP3 adapter, with the seven verified NOAA carriers.
+A bounded comparison explicitly interrupts listening, measures one second per
+channel after settling, and tunes the highest measured signal above local noise.
+It preserves controller/revision checks, cancellation and idle recovery; the
+comparison table labels partial/interrupted results and settings/time. No new
+service, host permission, driver or DSP dependency is introduced. The earlier
+host-local diagnostic-only weather allowance is replaced by the public module.
+See [Weather operations](../operations/weather.md).

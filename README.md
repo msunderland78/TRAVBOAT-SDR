@@ -7,13 +7,20 @@ dongle connected directly to BOATPI5**. The goal is an interactive website at
 bands, plays received audio through the browser device's speakers, and can
 eventually share decoded AIS or other data with agreed consumers.
 
-**Status: Marine VHF listening is deployed for testing on BOATPI5, 2026-12-06.**
+**Status: Marine VHF and Weather listening are deployed on BOATPI5, 2026-12-06.**
 All eleven pages, login, saved presets/preferences and synthetic audio remain
 available on HTTPS **9443**. After approving Home, the owner selected Marine VHF.
 The NGINX/API/receiver Compose deployment now supports live NFM tuning, CH 16/CH 9,
 U.S. ship/shore channel choices, squelch/gain/PPM, scan/seek/stop, current-passband
 spectrum, activity and shared browser audio. Explicit control handover protects
 another browser's task. Local mute/volume do not stop the receiver.
+
+Weather now adds all seven NOAA carriers, direct/preset listening, scan/seek,
+open-squelch diagnosis and a bounded comparison that tunes the strongest measured
+carrier. The first upstairs comparison favors **162.450 MHz (WX5)**, followed by
+**162.550 MHz (WX1)**. SAME/alerts remain unimplemented. See
+[Weather operations](docs/operations/weather.md) and
+[validation](docs/testing/2026-12-06-weather.md).
 
 Home continues to show actual dongle/tuner identity, current task/frequency,
 service freshness and host health without reopening USB. Acquisition starts only
@@ -31,7 +38,8 @@ BOATPI5 now uses the replacement **5 GHz Wi-Fi at the same static address** for
 upstairs SDR work. Fresh website/navigation access passes. Ethernet is unaddressed
 and automatic switching is deferred at the owner's direction; the parent retains
 the original wired recovery configuration. See [network operations](../../docs/operations/boatpi5-wifi.md).
-The first upstairs/Wi-Fi-only boot and reception test remain open.
+The owner moved it upstairs; Wi-Fi boot recovery and strong weather carriers now pass.
+Sustained intelligible weather audio still needs owner confirmation.
 
 The URL is saved in ignored `local/access/website-url.txt`, with login details in
 `local/access/SDR-login.txt` on this workstation. Per owner instruction, the SDR

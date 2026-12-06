@@ -9,7 +9,7 @@ function setupVHF(){
   const r=lastState?.receiver;
   const gains=r?.identity?.gain_steps_db||[];
   if($('#vhf-gain').options.length===1)for(const gain of gains){const option=document.createElement('option');option.value=gain;option.textContent=gain.toFixed(1)+' dB';$('#vhf-gain').append(option);}
-  if(r?.task==='marine-vhf'){
+  if(r?.task===page().dataset.page){
     $('#vhf-gain').value=r.configured_gain_db===null?'auto':String(r.configured_gain_db);
     $('#vhf-squelch').value=r.squelch_db??6;
     $('#vhf-ppm').value=r.identity?.frequency_correction_ppm??0;
@@ -37,10 +37,10 @@ function renderVHF(state){
     if($('#vhf-gain').options.length===1&&r.identity?.gain_steps_db?.length)setupVHF();
     const labels={receiving:'Receiving',scanning:'Scanning',holding:'Holding on activity',idle:'Idle',backend_stale:'Status stale'};
     setText('vhf-state',labels[r.state]||r.state.replaceAll('_',' '));setText('vhf-owner',r.owner?(r.owner+(r.owner_client_id===controllerId?' · this browser':' · another browser')):'Unclaimed');
-    setText('vhf-remaining',active?Math.ceil((r.remaining_seconds||0)/60)+' min':'—');setText('vhf-reason',r.reason);
+    setText('vhf-remaining',active?Math.ceil((r.remaining_seconds||0)/60)+' min':'—');setText('vhf-reason',(active&&r.task!==page().dataset.page?'Another section is using the receiver ('+r.task+'). Start reception to switch. ':'')+r.reason);
     setText('vhf-frequency',active&&r.frequency_hz?(r.frequency_hz/1e6).toFixed(3):'—');
     const channel=$$('.channel-row').find(x=>Number(x.dataset.hz)===r.frequency_hz);
-    setText('vhf-channel',active?(channel?'CH '+channel.dataset.label:'Direct carrier'):'No active carrier');
+    setText('vhf-channel',active?(channel?(page().dataset.page==='marine-weather'?'':'CH ')+channel.dataset.label:'Carrier · '+r.task):'No active carrier');
     setText('vhf-rx-badge',listening?'LIVE NFM':r.state==='scanning'?'SCAN':'IDLE');
     const metric=r.metrics;setText('vhf-level',metric?metric.signal_dbfs.toFixed(1)+' dBFS':'—');setText('vhf-snr',metric?metric.above_noise_db.toFixed(1)+' dB':'—');setText('vhf-gate',metric?(metric.squelch_open?'Open':'Closed'):'—');
     setText('vhf-samples',active?(r.samples_acquired||0).toLocaleString()+' IQ samples · '+(r.queue_dropped_samples||0)+' samples dropped by software queue · USB transport loss unmeasured':'Acquisition stopped. USB transport loss is not measured.');
@@ -48,15 +48,28 @@ function renderVHF(state){
     setText('vhf-scan-state',r.scan?'Scan '+r.scan.phase+' · '+(r.scan.index+1)+' / '+r.scan.frequencies.length+' selected carriers':'Scan visits selected channels in sequence; it does not monitor them simultaneously.');
     const other=active&&r.owner_client_id!==controllerId;
     $('#vhf-takeover').hidden=!other;
-    $$('[data-vhf-action]').forEach(b=>{const action=b.dataset.vhfAction;b.disabled=radioCommandPending||!state.vhf_available||(!r.identity&&action!=='stop')||(other&&!b.dataset.takeover&&action!=='stop')||(['settings','stop'].includes(action)&&!active)||(action==='resume'&&!r.scan);});
+    $$('[data-vhf-action]').forEach(b=>{const action=b.dataset.vhfAction;b.disabled=radioCommandPending||!state.vhf_available||(!r.identity&&action!=='stop')||(other&&!b.dataset.takeover&&action!=='stop')||(['settings','stop'].includes(action)&&!active)||(action==='resume'&&(!r.scan||r.scan.compare||r.task!==page().dataset.page))||(action==='settings'&&(r.scan?.compare||r.task!==page().dataset.page));});
     const tbody=$('#vhf-history');tbody.replaceChildren();
     for(const observation of (r.history||[]).slice(0,12)){
       const tr=document.createElement('tr');for(const value of [new Date(observation.at*1000).toLocaleTimeString(),(observation.frequency_hz/1e6).toFixed(3),observation.signal_dbfs+' dBFS',observation.above_noise_db+' dB']){const td=document.createElement('td');td.textContent=value;tr.append(td);}tbody.append(tr);
     }
     if(!tbody.children.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=4;td.textContent='No observations yet.';tr.append(td);tbody.append(tr);}
     drawVHFSpectrum(r);
+    renderWeatherComparison(r.weather_comparison);
   }
   syncLive(state);
+}
+function renderWeatherComparison(comparison){
+  const body=$('#weather-comparison-results');if(!body)return;
+  body.replaceChildren();
+  if(!comparison){setText('weather-comparison-state','No comparison in this receiver session.');return;}
+  const gain=comparison.gain_db===null?'automatic gain':comparison.gain_db+' dB gain';
+  setText('weather-comparison-state',comparison.state+' · '+comparison.results.length+'/7 measured · '+new Date((comparison.ended_at||comparison.started_at)*1000).toLocaleTimeString()+' · '+gain+' · '+comparison.ppm+' ppm');
+  for(const result of [...comparison.results].sort((a,b)=>b.above_noise_db-a.above_noise_db)){
+    const row=document.createElement('tr');
+    for(const value of [(result.frequency_hz/1e6).toFixed(3),result.signal_dbfs+' dBFS',result.above_noise_db+' dB']){const cell=document.createElement('td');cell.textContent=value;row.append(cell);}
+    const cell=document.createElement('td'),button=document.createElement('button');button.textContent='Select';button.dataset.weatherHz=result.frequency_hz;button.setAttribute('aria-label','Select '+(result.frequency_hz/1e6).toFixed(3)+' MHz');cell.append(button);row.append(cell);body.append(row);
+  }
 }
 async function syncLive(state=lastState){
   if(!liveWanted||!state)return;
@@ -76,13 +89,13 @@ async function sendVHF(action,takeover=false){
   const r=lastState.receiver;
   if(!r.boot_id){toast('Receiver status is unavailable.');return;}
   const value=(id,fallback)=>$('#'+id)?.value??fallback;
-  const payload={request_id:crypto.randomUUID(),module:'marine-vhf',action,expected_revision:r.revision,boot_id:r.boot_id,client_id:controllerId,takeover,
+  const payload={request_id:crypto.randomUUID(),module:action==='stop'?(r.task||'marine-vhf'):page().dataset.page,action,expected_revision:r.revision,boot_id:r.boot_id,client_id:controllerId,takeover,
     frequency_hz:selectedHz,gain_db:value('vhf-gain','auto')==='auto'?null:Number(value('vhf-gain','auto')),ppm:Number(value('vhf-ppm',0)),squelch_db:Number(value('vhf-squelch',6)),
     duration_seconds:Number(value('vhf-duration',1800)),frequencies:[...new Set($$('.vhf-scan-choice:checked').map(x=>Number(x.value)))],dwell_seconds:Number(value('vhf-dwell',.8)),hang_seconds:Number(value('vhf-hang',2))};
   if(action==='stop')localAudioStop();
   else if(liveWanted){audio.pause();audio.removeAttribute('src');audio.load();liveKey=null;}
   radioCommandPending=true;renderVHF(lastState);
-  try{await api('receiver/commands',{method:'POST',body:JSON.stringify(payload)});await refreshState();if(['tune','scan','seek'].includes(action)){liveWanted=true;syncLive();}toast(action==='stop'?'Receiver stopped.':'Receiver command confirmed.');}
+  try{await api('receiver/commands',{method:'POST',body:JSON.stringify(payload)});await refreshState();if(['tune','scan','seek','compare'].includes(action)){liveWanted=true;syncLive();}toast(action==='stop'?'Receiver stopped.':'Receiver command confirmed.');}
   catch(error){await refreshState();toast(error.message);}
   finally{radioCommandPending=false;renderVHF(lastState);}
 }
@@ -91,6 +104,7 @@ document.addEventListener('click',async event=>{
   if(b.dataset.vhfAction)await sendVHF(b.dataset.vhfAction,b.dataset.takeover==='true');
   if(b.id==='global-radio-stop')await sendVHF('stop');
   if(b.id==='live-play'){if(liveWanted)localAudioStop();else{liveWanted=true;liveKey=null;syncLive();}}
+  if(b.dataset.weatherHz)selectFrequency(Number(b.dataset.weatherHz),'Weather channel','Comparison result · selection only');
   if(b.dataset.vhfPrevious){const choices=$$('.channel-row'),index=choices.findIndex(x=>Number(x.dataset.hz)===selectedHz),next=choices[(Math.max(index,0)+Number(b.dataset.vhfPrevious)+choices.length)%choices.length];selectFrequency(Number(next.dataset.hz),next.dataset.label,next.dataset.purpose);}
   if(b.id==='vhf-scan-presets'){const frequencies=new Set($$('.preset-load').map(x=>Number(x.dataset.hz)));$$('.vhf-scan-choice').forEach(x=>x.checked=!x.disabled&&frequencies.has(Number(x.value)));toast('Saved frequencies selected for scanning.');}
 });

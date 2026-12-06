@@ -17,7 +17,7 @@ from sqlalchemy import select, text
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from . import __version__
-from .catalog import BY_ID, MODULES, PreferencesInput, PresetInput, ReceiverCommand
+from .catalog import BY_ID, MODULES, LIVE_NFM_MODULES, PreferencesInput, PresetInput, ReceiverCommand
 from .config import Settings
 from .db import Store, User, LoginSession, Preset, Preference
 from .receiver_status import receiver_status
@@ -132,7 +132,7 @@ def create_app(settings: Settings | None = None):
                 {
                     "id": m.id,
                     "implementation": m.implementation,
-                    "runtime": "available" if m.id == "home" or (m.id == "marine-vhf" and settings.radio_socket) else "not_configured",
+                    "runtime": "available" if m.id == "home" or (m.id in LIVE_NFM_MODULES and settings.radio_socket) else "not_configured",
                 }
                 for m in MODULES
             ],
@@ -382,7 +382,7 @@ def create_app(settings: Settings | None = None):
             raise HTTPException(403, "Operator access is required")
         if body.module not in BY_ID:
             raise HTTPException(422, "Unknown section")
-        if not settings.radio_socket or body.module != "marine-vhf" or body.action not in {"tune", "scan", "seek", "stop", "settings", "resume"}:
+        if not settings.radio_socket or body.module not in LIVE_NFM_MODULES or body.action not in {"tune", "scan", "seek", "compare", "stop", "settings", "resume"}:
             raise HTTPException(501, "Live receiver control is under construction. No radio command was executed.")
         if not 8 <= len(body.client_id) <= 80:
             raise HTTPException(422, "Missing browser controller identity")
