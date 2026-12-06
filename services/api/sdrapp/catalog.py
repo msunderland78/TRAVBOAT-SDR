@@ -1,5 +1,8 @@
 """Page registry and reference selections; these are never live radio readings."""
 
+import json
+from pathlib import Path
+
 from pydantic import BaseModel, ConfigDict, Field
 from typing import Literal
 
@@ -8,6 +11,9 @@ class Channel(BaseModel):
     label: str
     hz: int
     purpose: str
+    scan_eligible: bool = True
+    channel_id: str = ""
+    note: str = ""
 
 
 class Module(BaseModel):
@@ -168,6 +174,22 @@ MODULES = [
         description="Receive a pass, decode the recording and explore the weather image.",
     ),
 ]
+MARINE_PACK = json.loads((Path(__file__).resolve().parents[3]/"config/bands/us-marine-vhf-2026-12.json").read_text())
+marine_channels = []
+for record in MARINE_PACK["channels"]:
+    if not record["voice"]:
+        continue
+    alias = " / ".join(dict.fromkeys([record["channel"], *record["aliases"]]))
+    choices = [("ships", record["ships_hz"]), ("shore", record["shore_hz"])] if record["ships_hz"] != record["shore_hz"] else [("simplex", record["ships_hz"])]
+    for side, hz in choices:
+        if hz is None:
+            continue
+        label = alias + (" · hear " + side if len(choices) > 1 else "")
+        marine_channels.append(Channel(label=label, hz=hz, purpose=record["purpose"],
+                                       scan_eligible=record["scan_eligible"], channel_id=record["channel"]+"-"+side, note=record["note"]))
+marine = next(m for m in MODULES if m.id == "marine-vhf")
+marine.channels = sorted(marine_channels, key=lambda c:(0 if c.hz==156800000 else 1 if c.hz==156450000 else 2, c.hz, c.label))
+marine.implementation = "in_progress"
 BY_ID = {m.id: m for m in MODULES}
 
 
@@ -189,9 +211,19 @@ class ReceiverCommand(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     request_id: str = Field(min_length=8, max_length=80)
     module: str
-    action: Literal["tune", "scan", "seek", "stop", "capture", "decode"]
+    action: Literal["tune", "scan", "seek", "stop", "capture", "decode", "settings", "resume"]
     expected_revision: int = Field(ge=0)
     frequency_hz: int | None = Field(default=None, ge=100000, le=2000000000)
+    boot_id: str = Field(default="", max_length=80)
+    client_id: str = Field(default="", max_length=80)
+    gain_db: float | None = None
+    ppm: int = Field(default=0, ge=-100, le=100)
+    squelch_db: float = Field(default=6, ge=0, le=30)
+    duration_seconds: int = Field(default=1800, ge=10, le=3600)
+    frequencies: list[int] = Field(default_factory=list, max_length=32)
+    dwell_seconds: float = Field(default=0.8, ge=0.4, le=3)
+    hang_seconds: float = Field(default=2, ge=0.5, le=5)
+    takeover: bool = False
 
 
 class BoatPosition(BaseModel):

@@ -24,7 +24,18 @@ class Identity(BaseModel):
 
 
 class Observation(BaseModel):
-    state: Literal["starting", "idle", "absent", "busy", "permission_denied", "error", "stopped"]
+    state: Literal[
+        "starting",
+        "idle",
+        "absent",
+        "busy",
+        "permission_denied",
+        "error",
+        "stopped",
+        "receiving",
+        "scanning",
+        "holding",
+    ]
     reason: str
     observed_at: float
     identity: Identity | None
@@ -35,9 +46,22 @@ class Observation(BaseModel):
     driver_revision: str
     bias_policy: str
     acquisition_enabled: bool
-    task: None = None
-    frequency_hz: None = None
-    mode: None = None
+    task: str | None = None
+    frequency_hz: int | None = None
+    mode: Literal["NFM"] | None = None
+    boot_id: str | None = None
+    revision: int = 0
+    epoch: int = 0
+    owner: str | None = None
+    owner_client_id: str | None = None
+    metrics: dict | None = None
+    scan: dict | None = None
+    history: list[dict] = Field(default_factory=list, max_length=40)
+    queue_dropped_samples: int = 0
+    configured_gain_db: float | None = None
+    squelch_db: float = 6
+    duration_seconds: int = 1800
+    remaining_seconds: int | None = None
     samples_acquired: int = 0
     sample_loss: None = None
 

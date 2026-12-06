@@ -4,9 +4,11 @@
 plan. The eleven-page F0/F1 website foundation is deployed; see the
 [validation record](testing/2026-12-06-foundation.md) for executed checks and
 remaining physical-browser gates. The stages below retain their planned scope;
-they are not all implemented. The owner next selected Home status before Marine
-VHF. R0 exact-device access and idle identity/readiness now run; acquisition,
-surveys and live modules have not started. See [status evidence](operations/home-status.md).
+they are not all implemented. The owner approved Home and selected Marine VHF.
+Exact-device access, live status, bounded NFM acquisition, arbitration, browser
+audio and channel scan/seek now run. Voice/coverage and remaining operational
+acceptance are open; surveys/other modules remain unfinished. See
+[VHF evidence](testing/2026-12-06-vhf.md).
 The owner confirms the dongle is unused and authorizes setup/testing, including releasing
 its default driver at the receiver milestone.
 
@@ -127,7 +129,13 @@ the reviewed RTL-SDR Blog library candidate for the first controlled comparison,
 with explicit version/linkage and sampling-mode checks. Do not install multiple
 conflicting `librtlsdr` copies into the same runtime image.
 
-For the shared voice/spectrum engine, recommend **headless GNU Radio flowgraphs
+**Implemented NFM decision:** [ADR 0004](decisions/0004-vhf-acquisition-and-audio.md)
+uses Python 3.14 with native NumPy/SciPy filters, one existing Blog library handle
+and bounded 1.536 Msample/s acquisition. It supersedes the GNU Radio/Python 3.13
+proposal below for this first adapter. Actual ARM64 sampling/audio and replay
+checks pass; future modes retain separate DSP/decoder selection and measurement.
+
+The original proposal for the broader voice engine was **headless GNU Radio flowgraphs
 controlled by Python**, using native C++ blocks and an RTL source through
 `gr-osmosdr`. A single IQ source branches to channel filters/demodulation,
 decimated FFT and optional recording. This supports NFM, AM, WFM and SSB without

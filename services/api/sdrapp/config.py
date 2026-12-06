@@ -13,6 +13,7 @@ class Settings:
     audio_file: Path | None = None
     radio_status: Path | None = None
     receiver_access: Path | None = None
+    radio_socket: Path | None = None
     session_hours: int = 8
 
     def __post_init__(self):
@@ -48,6 +49,7 @@ class Settings:
             radio_status=Path(os.environ["SDR_RADIO_STATE_FILE"])
             if os.environ.get("SDR_RADIO_STATE_FILE")
             else None,
+            radio_socket=Path(os.environ["SDR_RADIO_SOCKET"]) if os.environ.get("SDR_RADIO_SOCKET") else None,
             receiver_access=Path(os.environ["SDR_ACCESS_STATE_FILE"])
             if os.environ.get("SDR_ACCESS_STATE_FILE")
             else None,

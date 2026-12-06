@@ -1,0 +1,510 @@
+"""Single USB owner, serialized receive commands and bounded local PCM fan-out."""
+
+import asyncio
+from collections import OrderedDict, deque
+import json
+import logging
+from logging.handlers import RotatingFileHandler
+import os
+from pathlib import Path
+import queue
+import signal
+import time
+import uuid
+
+from .__main__ import Receiver, atomic_write
+from .device import Device, DeviceError
+from .dsp import NFM
+
+
+class CommandError(Exception):
+    def __init__(self, status, message):
+        self.status, self.message = status, message
+
+
+def frequency_valid(hz, module):
+    if type(hz) is not int:
+        return False
+    if module == "diagnostic-weather":
+        return hz in range(162400000, 162550001, 25000)
+    return (
+        156000000 <= hz <= 162025000
+        and hz % 25000 == 0
+        and hz not in {156525000, 161975000, 162025000}
+    )
+
+
+class LiveReceiver(Receiver):
+    def __init__(self, factory, target, clock=time.monotonic):
+        super().__init__(factory, clock)
+        self.target = target
+        self.data.update(
+            boot_id=str(uuid.uuid4()),
+            revision=0,
+            epoch=0,
+            owner=None,
+            owner_client_id=None,
+            scan=None,
+            metrics=None,
+            history=[],
+            queue_dropped_samples=0,
+            acquisition_enabled=False,
+        )
+        self.owner_key = None
+        self.clients = set()
+        self.receipts = OrderedDict()
+        self.api_instance = None
+        self.api_seen = 0
+        self.dsp = None
+        self.started_samples = 0
+        self.last_sample = 0
+        self.publish_at = 0
+        self.settle_until = 0
+        self.ends_at = 0
+        self.scan = None
+        self.gain_db = None
+        self.ppm = 0
+        self.squelch_db = 6
+        self.history = deque(maxlen=40)
+        self.last_history_at = 0
+        self.fatal_error = None
+
+    def snapshot(self):
+        return {
+            **self.data,
+            "observed_at": time.time(),
+            "uptime_seconds": round(self.clock() - self.started),
+            "history": list(self.history),
+            "remaining_seconds": max(0, round(self.ends_at - self.clock())) if self.dsp else None,
+        }
+
+    def publish(self):
+        atomic_write(self.target, self.snapshot())
+
+    def flush_audio(self):
+        self.data["epoch"] += 1
+        for client in list(self.clients):
+            while not client.empty():
+                client.get_nowait()
+            client.put_nowait(None)
+        self.clients.clear()
+
+    def stop_task(self, reason="Receiver stopped by operator."):
+        if self.device:
+            self.device.stop()
+        self.flush_audio()
+        self.dsp = None
+        self.scan = None
+        self.owner_key = None
+        self.data.update(
+            state="idle" if self.device else "absent",
+            reason=reason,
+            task=None,
+            frequency_hz=None,
+            mode=None,
+            acquisition_enabled=False,
+            owner=None,
+            owner_client_id=None,
+            metrics=None,
+            scan=None,
+        )
+        self.data["revision"] += 1
+
+    def tune(self, hz):
+        self.flush_audio()
+        self.device.start(hz, self.gain_db, self.ppm)
+        self.dsp = NFM()
+        self.last_sample = self.clock()
+        self.settle_until = self.clock() + 0.15
+        self.data.update(frequency_hz=hz, mode="NFM", acquisition_enabled=True, metrics=None)
+        self.data["identity"] = self.device.describe()
+        self.data["configured_gain_db"] = self.gain_db
+        self.data["squelch_db"] = self.squelch_db
+        if self.scan:
+            self.scan.update(
+                phase="searching", next_at=self.clock() + self.scan["dwell"], last_signal=0
+            )
+            self.data.update(
+                state="scanning", reason="Scanning the selected voice channels; listening has gaps."
+            )
+        else:
+            self.data.update(
+                state="receiving",
+                reason="Receiving live samples; audible traffic depends on the signal.",
+            )
+
+    def command(self, c):
+        if c.get("kind") == "heartbeat":
+            instance = c.get("instance")
+            if not isinstance(instance, str) or len(instance) > 80:
+                raise CommandError(422, "Invalid API instance")
+            if self.api_instance and instance != self.api_instance and self.dsp:
+                self.stop_task("Website service restarted; receiver returned to idle.")
+            self.api_instance, self.api_seen = instance, self.clock()
+            return {"ok": True}
+        if c.get("kind") != "command":
+            raise CommandError(422, "Unknown receiver request")
+        request_id = c.get("request_id")
+        if not isinstance(request_id, str) or not 8 <= len(request_id) <= 80:
+            raise CommandError(422, "Invalid request identifier")
+        encoded = json.dumps({k: v for k, v in c.items() if k != "sent_at"}, sort_keys=True)
+        if request_id in self.receipts:
+            previous, result = self.receipts[request_id]
+            if previous != encoded:
+                raise CommandError(409, "Request identifier was already used for another command")
+            return result
+        if (
+            c.get("boot_id") != self.data["boot_id"]
+            or c.get("expected_revision") != self.data["revision"]
+        ):
+            raise CommandError(409, "Receiver changed. Refresh its state and try again.")
+        if (
+            not isinstance(c.get("sent_at"), (int, float))
+            or not -2 <= time.time() - c["sent_at"] <= 5
+        ):
+            raise CommandError(409, "Receiver command expired")
+        action, module = c.get("action"), c.get("module")
+        if action not in {"tune", "scan", "seek", "stop", "settings", "resume"} or module not in {
+            "marine-vhf",
+            "diagnostic-weather",
+        }:
+            raise CommandError(422, "Unsupported receive task")
+        if not isinstance(c.get("controller"), str) or len(c["controller"]) != 64:
+            raise CommandError(422, "Invalid controller identity")
+        if (
+            self.owner_key
+            and self.owner_key != c["controller"]
+            and action != "stop"
+            and c.get("takeover") is not True
+        ):
+            raise CommandError(
+                409, "Another browser controls the receiver. Use Take control explicitly."
+            )
+        if action == "stop":
+            self.stop_task()
+        else:
+            if not self.device or self.data["identity"] is None:
+                raise CommandError(503, "The receiver is not ready")
+            if self.clock() - self.api_seen > 10:
+                raise CommandError(503, "Website control heartbeat is unavailable")
+            hz = (
+                c.get("frequency_hz")
+                if action in {"tune", "scan", "seek"}
+                else self.data["frequency_hz"]
+            )
+            if not frequency_valid(hz, module):
+                raise CommandError(
+                    422, "Choose a valid voice carrier; DSC and AIS have separate data modes."
+                )
+            squelch = c.get("squelch_db", self.squelch_db)
+            gain = c.get("gain_db", self.gain_db)
+            ppm = c.get("ppm", self.ppm)
+            if type(squelch) not in {int, float} or not 0 <= squelch <= 30:
+                raise CommandError(422, "Squelch must be 0–30 dB")
+            if type(ppm) is not int or not -100 <= ppm <= 100:
+                raise CommandError(422, "Correction must be -100–100 ppm")
+            if gain is not None and (
+                type(gain) not in {int, float} or gain not in self.data["identity"]["gain_steps_db"]
+            ):
+                raise CommandError(422, "Gain must be one of the reported tuner settings")
+            duration = c.get("duration_seconds", 1800)
+            if type(duration) is not int or not 10 <= duration <= 3600:
+                raise CommandError(422, "Duration must be 10–3600 seconds")
+            new_scan = None
+            if action in {"scan", "seek"}:
+                frequencies = c.get("frequencies")
+                if (
+                    not isinstance(frequencies, list)
+                    or not 2 <= len(frequencies) <= 32
+                    or not all(frequency_valid(f, module) for f in frequencies)
+                ):
+                    raise CommandError(422, "Select 2–32 voice frequencies to scan")
+                frequencies = list(dict.fromkeys(frequencies))
+                if len(frequencies) < 2 or squelch == 0:
+                    raise CommandError(
+                        422, "Scanning requires distinct channels and squelch above zero"
+                    )
+                dwell, hang = c.get("dwell_seconds", 0.8), c.get("hang_seconds", 2.0)
+                if (
+                    type(dwell) not in {int, float}
+                    or type(hang) not in {int, float}
+                    or not 0.4 <= dwell <= 3
+                    or not 0.5 <= hang <= 5
+                ):
+                    raise CommandError(422, "Scan dwell/hold settings are outside bounds")
+                new_scan = {
+                    "frequencies": frequencies,
+                    "index": 0,
+                    "dwell": dwell,
+                    "hang": hang,
+                    "seek": action == "seek",
+                    "visited": 0,
+                }
+                hz = frequencies[0]
+            if action == "resume" and not self.scan:
+                raise CommandError(409, "There is no scan to resume")
+            if action == "settings" and not self.dsp:
+                raise CommandError(409, "Start a listening task before applying receiver settings")
+            self.gain_db, self.ppm, self.squelch_db = gain, ppm, squelch
+            self.owner_key = c["controller"]
+            self.data.update(
+                owner=str(c.get("operator", "Operator"))[:80],
+                owner_client_id=str(c.get("client_id", ""))[:80],
+                task=module,
+            )
+            if action == "resume":
+                self.scan["index"] = (self.scan["index"] + 1) % len(self.scan["frequencies"])
+                hz = self.scan["frequencies"][self.scan["index"]]
+            elif action != "settings":
+                self.scan = new_scan
+                self.ends_at = self.clock() + duration
+                self.data["duration_seconds"] = duration
+                self.started_samples = self.device.sample_count
+            self.tune(hz)
+            self.data["revision"] += 1
+        result = {
+            "ok": True,
+            "request_id": request_id,
+            "revision": self.data["revision"],
+            "boot_id": self.data["boot_id"],
+        }
+        self.receipts[request_id] = (encoded, result)
+        while len(self.receipts) > 128:
+            self.receipts.popitem(last=False)
+        logging.getLogger("commands").info(
+            json.dumps(
+                {
+                    "at": time.time(),
+                    "request_id": request_id,
+                    "operator": c.get("operator"),
+                    "action": action,
+                    "frequency_hz": self.data["frequency_hz"],
+                    "revision": self.data["revision"],
+                }
+            )
+        )
+        self.publish()
+        return result
+
+    def process(self, raw):
+        pcm, metrics = self.dsp.process(raw, self.squelch_db)
+        now = self.clock()
+        self.last_sample = now
+        self.data.update(
+            samples_acquired=self.device.sample_count - self.started_samples,
+            queue_dropped_samples=self.device.dropped_samples,
+            metrics=metrics,
+        )
+        if now < self.settle_until:
+            return
+        if self.scan:
+            scan = self.scan
+            if metrics["squelch_open"]:
+                scan["last_signal"] = now
+                scan["phase"] = "holding"
+                if scan["seek"]:
+                    self.scan = None
+                    self.data.update(
+                        state="receiving",
+                        scan=None,
+                        reason="Seek found activity; listening on this carrier.",
+                    )
+                else:
+                    self.data.update(
+                        state="holding",
+                        reason="Scan holding on activity; Resume skips this carrier.",
+                    )
+            elif scan["phase"] == "holding" and now - scan["last_signal"] < scan["hang"]:
+                pass
+            elif now >= scan["next_at"]:
+                scan["visited"] += 1
+                if scan["seek"] and scan["visited"] >= len(scan["frequencies"]):
+                    self.stop_task(
+                        "Seek completed with no signal above the selected squelch threshold."
+                    )
+                    return
+                scan["index"] = (scan["index"] + 1) % len(scan["frequencies"])
+                self.tune(scan["frequencies"][scan["index"]])
+                return
+        if self.scan:
+            self.data["scan"] = {
+                k: self.scan[k] for k in ("frequencies", "index", "phase", "dwell", "hang", "seek")
+            }
+        if metrics["above_noise_db"] >= max(3, self.squelch_db) and now - self.last_history_at >= 1:
+            self.history.appendleft(
+                {
+                    "at": time.time(),
+                    "frequency_hz": self.data["frequency_hz"],
+                    "signal_dbfs": metrics["signal_dbfs"],
+                    "above_noise_db": metrics["above_noise_db"],
+                }
+            )
+            self.last_history_at = now
+        if self.data["state"] != "scanning":
+            for client in list(self.clients):
+                if client.full():
+                    while not client.empty():
+                        client.get_nowait()
+                    client.put_nowait(None)
+                    self.clients.discard(client)
+                else:
+                    client.put_nowait(pcm)
+
+    async def run(self):
+        while True:
+            try:
+                if self.fatal_error:
+                    raise RuntimeError(self.fatal_error)
+                if not self.dsp:
+                    self.tick()
+                elif self.clock() - self.api_seen > 10:
+                    self.stop_task("Website service heartbeat lost; receiver returned to idle.")
+                elif self.clock() >= self.ends_at:
+                    self.stop_task("Selected listening duration ended.")
+                elif self.device.read_result is not None or self.clock() - self.last_sample > 3:
+                    raise DeviceError(self.device.read_result or -99, "USB acquisition stopped")
+                else:
+                    for _ in range(8):
+                        try:
+                            raw = self.device.samples.get_nowait()
+                        except queue.Empty:
+                            break
+                        self.process(raw)
+                        if not self.dsp:
+                            break
+            except (DeviceError, OSError) as error:
+                self.stop_task("Receiver acquisition failed; returning to idle after recovery.")
+                self.close()
+                self.data.update(
+                    state=getattr(error, "state", "error"),
+                    reason=str(error),
+                    identity=None,
+                    opened_at=None,
+                )
+                self.retry_at = self.clock() + 10
+            if self.clock() >= self.publish_at:
+                self.publish()
+                self.publish_at = self.clock() + 0.5
+            await asyncio.sleep(0.02 if self.dsp else 0.25)
+
+
+async def serve(engine, socket_path):
+    connections = set()
+
+    async def handle(reader, writer):
+        if len(connections) >= 12:
+            writer.close()
+            return
+        connections.add(writer)
+        audio_queue = None
+        try:
+            line = await asyncio.wait_for(reader.readline(), 3)
+            request = json.loads(line)
+            if not isinstance(request, dict):
+                raise CommandError(422, "Expected an object")
+            if request.get("kind") == "audio":
+                if (
+                    not engine.dsp
+                    or request.get("epoch") != engine.data["epoch"]
+                    or request.get("boot_id") != engine.data["boot_id"]
+                ):
+                    raise CommandError(409, "Audio epoch changed")
+                if len(engine.clients) >= 2:
+                    raise CommandError(429, "Audio adapter limit reached")
+                audio_queue = asyncio.Queue(maxsize=8)
+                engine.clients.add(audio_queue)
+                writer.write(b'{"ok":true,"sample_rate":24000,"channels":1}\n')
+                await writer.drain()
+                while True:
+                    pcm = await asyncio.wait_for(audio_queue.get(), 4)
+                    if pcm is None:
+                        break
+                    writer.write(pcm)
+                    await asyncio.wait_for(writer.drain(), 1)
+            else:
+                response = engine.command(request)
+                writer.write(json.dumps(response).encode() + b"\n")
+                await writer.drain()
+        except CommandError as error:
+            logging.getLogger("commands").info(
+                json.dumps(
+                    {
+                        "at": time.time(),
+                        "outcome": "rejected",
+                        "status": error.status,
+                        "reason": error.message,
+                        "request_id": str(request.get("request_id", ""))[:80],
+                    }
+                )
+            )
+            writer.write(
+                json.dumps({"ok": False, "status": error.status, "detail": error.message}).encode()
+                + b"\n"
+            )
+            await writer.drain()
+        except DeviceError as error:
+            engine.stop_task("Receiver command failed; acquisition stopped.")
+            engine.close()
+            engine.data.update(
+                state=getattr(error, "state", "error"),
+                identity=None,
+                reason=str(error),
+                opened_at=None,
+            )
+            engine.retry_at = engine.clock() + 10
+            engine.publish()
+            writer.write(
+                b'{"ok":false,"status":503,"detail":"Receiver command failed; acquisition stopped."}\n'
+            )
+            await writer.drain()
+        except RuntimeError as error:
+            engine.fatal_error = str(error)
+        except ValueError, TimeoutError, ConnectionError, asyncio.LimitOverrunError:
+            pass
+        finally:
+            if audio_queue:
+                engine.clients.discard(audio_queue)
+            connections.discard(writer)
+            writer.close()
+            try:
+                await writer.wait_closed()
+            except OSError:
+                pass
+
+    socket_path.unlink(missing_ok=True)
+    server = await asyncio.start_unix_server(handle, str(socket_path), limit=8192)
+    socket_path.chmod(0o660)
+    return server
+
+
+async def main():
+    target = Path(os.environ["SDR_RADIO_STATE"])
+    audit = logging.getLogger("commands")
+    audit.setLevel(logging.INFO)
+    audit.addHandler(
+        RotatingFileHandler(target.parent / "commands.jsonl", maxBytes=262144, backupCount=2)
+    )
+    engine = LiveReceiver(lambda: Device(os.environ["SDR_DEVICE_SERIAL"]), target)
+    stop = asyncio.Event()
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        asyncio.get_running_loop().add_signal_handler(sig, stop.set)
+    server = await serve(engine, Path(os.environ["SDR_RADIO_SOCKET"]))
+    worker = asyncio.create_task(engine.run())
+    stopper = asyncio.create_task(stop.wait())
+    try:
+        done, _ = await asyncio.wait([worker, stopper], return_when=asyncio.FIRST_COMPLETED)
+        if worker in done:
+            worker.result()
+    finally:
+        worker.cancel()
+        stopper.cancel()
+        server.close()
+        await server.wait_closed()
+        engine.stop_task("Receiver service stopped.")
+        engine.close()
+        engine.data.update(state="stopped", identity=None)
+        engine.publish()
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

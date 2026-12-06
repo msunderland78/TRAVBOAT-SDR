@@ -1,0 +1,621 @@
+{
+  "version": "US-2026-12-06",
+  "region": "United States",
+  "checked_at": "2026-12-06",
+  "source": "https://navcen.uscg.gov/us-vhf-channel-information",
+  "qualification": "Receive-only frequency reference. Local activity is unverified; this is not a Canadian or international plan. DSC/AIS are excluded from voice selection.",
+  "channels": [
+    {
+      "channel": "1001",
+      "aliases": [
+        "01A"
+      ],
+      "ships_hz": 156050000,
+      "shore_hz": 156050000,
+      "purpose": "Port/commercial/VTS; New Orleans / Lower Mississippi",
+      "voice": true,
+      "scan_eligible": true,
+      "note": ""
+    },
+    {
+      "channel": "1005",
+      "aliases": [
+        "05A"
+      ],
+      "ships_hz": 156250000,
+      "shore_hz": 156250000,
+      "purpose": "Port/VTS; Houston, New Orleans, Seattle",
+      "voice": true,
+      "scan_eligible": true,
+      "note": ""
+    },
+    {
+      "channel": "06",
+      "aliases": [
+        "06"
+      ],
+      "ships_hz": 156300000,
+      "shore_hz": 156300000,
+      "purpose": "Intership safety",
+      "voice": true,
+      "scan_eligible": true,
+      "note": ""
+    },
+    {
+      "channel": "1007",
+      "aliases": [
+        "07A"
+      ],
+      "ships_hz": 156350000,
+      "shore_hz": 156350000,
+      "purpose": "Commercial; VDSMS",
+      "voice": true,
+      "scan_eligible": true,
+      "note": ""
+    },
+    {
+      "channel": "08",
+      "aliases": [
+        "08"
+      ],
+      "ships_hz": 156400000,
+      "shore_hz": 156400000,
+      "purpose": "Commercial intership; VDSMS",
+      "voice": true,
+      "scan_eligible": true,
+      "note": ""
+    },
+    {
+      "channel": "09",
+      "aliases": [
+        "09"
+      ],
+      "ships_hz": 156450000,
+      "shore_hz": 156450000,
+      "purpose": "Boater calling, commercial/noncommercial; VDSMS",
+      "voice": true,
+      "scan_eligible": true,
+      "note": ""
+    },
+    {
+      "channel": "10",
+      "aliases": [
+        "10"
+      ],
+      "ships_hz": 156500000,
+      "shore_hz": 156500000,
+      "purpose": "Commercial; VDSMS",
+      "voice": true,
+      "scan_eligible": true,
+      "note": ""
+    },
+    {
+      "channel": "11",
+      "aliases": [
+        "11"
+      ],
+      "ships_hz": 156550000,
+      "shore_hz": 156550000,
+      "purpose": "Commercial/VTS in selected areas; VDSMS",
+      "voice": true,
+      "scan_eligible": true,
+      "note": ""
+    },
+    {
+      "channel": "12",
+      "aliases": [
+        "12"
+      ],
+      "ships_hz": 156600000,
+      "shore_hz": 156600000,
+      "purpose": "Port/VTS in selected areas",
+      "voice": true,
+      "scan_eligible": true,
+      "note": ""
+    },
+    {
+      "channel": "13",
+      "aliases": [
+        "13"
+      ],
+      "ships_hz": 156650000,
+      "shore_hz": 156650000,
+      "purpose": "Bridge-to-bridge navigation safety",
+      "voice": true,
+      "scan_eligible": true,
+      "note": ""
+    },
+    {
+      "channel": "14",
+      "aliases": [
+        "14"
+      ],
+      "ships_hz": 156700000,
+      "shore_hz": 156700000,
+      "purpose": "Port/VTS in selected areas",
+      "voice": true,
+      "scan_eligible": true,
+      "note": ""
+    },
+    {
+      "channel": "15",
+      "aliases": [
+        "15"
+      ],
+      "ships_hz": null,
+      "shore_hz": 156750000,
+      "purpose": "Environmental receive-only entry; see legacy note below",
+      "voice": true,
+      "scan_eligible": false,
+      "note": "Legacy environmental entry; current local service is unverified."
+    },
+    {
+      "channel": "16",
+      "aliases": [
+        "16"
+      ],
+      "ships_hz": 156800000,
+      "shore_hz": 156800000,
+      "purpose": "Distress, safety and calling",
+      "voice": true,
+      "scan_eligible": true,
+      "note": ""
+    },
+    {
+      "channel": "17",
+      "aliases": [
+        "17"
+      ],
+      "ships_hz": 156850000,
+      "shore_hz": 156850000,
+      "purpose": "State/local government maritime control",
+      "voice": true,
+      "scan_eligible": true,
+      "note": ""
+    },
+    {
+      "channel": "1018",
+      "aliases": [
+        "18A"
+      ],
+      "ships_hz": 156900000,
+      "shore_hz": 156900000,
+      "purpose": "Commercial; VDSMS",
+      "voice": true,
+      "scan_eligible": true,
+      "note": ""
+    },
+    {
+      "channel": "1019",
+      "aliases": [
+        "19A"
+      ],
+      "ships_hz": 156950000,
+      "shore_hz": 156950000,
+      "purpose": "Commercial; VDSMS",
+      "voice": true,
+      "scan_eligible": true,
+      "note": ""
+    },
+    {
+      "channel": "20",
+      "aliases": [
+        "20"
+      ],
+      "ships_hz": 157000000,
+      "shore_hz": 161600000,
+      "purpose": "Duplex port operations",
+      "voice": true,
+      "scan_eligible": true,
+      "note": ""
+    },
+    {
+      "channel": "1020",
+      "aliases": [
+        "20A"
+      ],
+      "ships_hz": 157000000,
+      "shore_hz": 157000000,
+      "purpose": "Simplex port operations",
+      "voice": true,
+      "scan_eligible": true,
+      "note": ""
+    },
+    {
+      "channel": "1021",
+      "aliases": [
+        "21A"
+      ],
+      "ships_hz": 157050000,
+      "shore_hz": 157050000,
+      "purpose": "U.S. Coast Guard",
+      "voice": true,
+      "scan_eligible": true,
+      "note": ""
+    },
+    {
+      "channel": "1022",
+      "aliases": [
+        "22A"
+      ],
+      "ships_hz": 157100000,
+      "shore_hz": 157100000,
+      "purpose": "Coast Guard liaison / safety broadcasts announced on 16",
+      "voice": true,
+      "scan_eligible": true,
+      "note": ""
+    },
+    {
+      "channel": "1023",
+      "aliases": [
+        "23A"
+      ],
+      "ships_hz": 157150000,
+      "shore_hz": 157150000,
+      "purpose": "U.S. Coast Guard",
+      "voice": true,
+      "scan_eligible": true,
+      "note": ""
+    },
+    {
+      "channel": "24",
+      "aliases": [
+        "24"
+      ],
+      "ships_hz": 157200000,
+      "shore_hz": 161800000,
+      "purpose": "Public correspondence; VDSMS; 2030 transition",
+      "voice": true,
+      "scan_eligible": true,
+      "note": "Published transition in 2030; reverify before then."
+    },
+    {
+      "channel": "25",
+      "aliases": [
+        "25"
+      ],
+      "ships_hz": 157250000,
+      "shore_hz": 161850000,
+      "purpose": "Public correspondence; VDSMS; 2030 transition",
+      "voice": true,
+      "scan_eligible": true,
+      "note": "Published transition in 2030; reverify before then."
+    },
+    {
+      "channel": "26",
+      "aliases": [
+        "26"
+      ],
+      "ships_hz": 157300000,
+      "shore_hz": 161900000,
+      "purpose": "Public correspondence; VDSMS; 2030 transition",
+      "voice": true,
+      "scan_eligible": true,
+      "note": "Published transition in 2030; reverify before then."
+    },
+    {
+      "channel": "27",
+      "aliases": [
+        "27"
+      ],
+      "ships_hz": 157350000,
+      "shore_hz": 161950000,
+      "purpose": "Public correspondence; transition discrepancy below",
+      "voice": true,
+      "scan_eligible": false,
+      "note": "U.S./international transition discrepancy: excluded from default scan. Verify the regional plan."
+    },
+    {
+      "channel": "28",
+      "aliases": [
+        "28"
+      ],
+      "ships_hz": 157400000,
+      "shore_hz": 162000000,
+      "purpose": "Public correspondence; transition discrepancy below",
+      "voice": true,
+      "scan_eligible": false,
+      "note": "U.S./international transition discrepancy: excluded from default scan. Verify the regional plan."
+    },
+    {
+      "channel": "1063",
+      "aliases": [
+        "63A"
+      ],
+      "ships_hz": 156175000,
+      "shore_hz": 156175000,
+      "purpose": "Port/commercial/VTS; New Orleans / Lower Mississippi",
+      "voice": true,
+      "scan_eligible": true,
+      "note": ""
+    },
+    {
+      "channel": "1065",
+      "aliases": [
+        "65A"
+      ],
+      "ships_hz": 156275000,
+      "shore_hz": 156275000,
+      "purpose": "Port operations",
+      "voice": true,
+      "scan_eligible": true,
+      "note": ""
+    },
+    {
+      "channel": "1066",
+      "aliases": [
+        "66A"
+      ],
+      "ships_hz": 156325000,
+      "shore_hz": 156325000,
+      "purpose": "Port operations",
+      "voice": true,
+      "scan_eligible": true,
+      "note": ""
+    },
+    {
+      "channel": "67",
+      "aliases": [
+        "67"
+      ],
+      "ships_hz": 156375000,
+      "shore_hz": 156375000,
+      "purpose": "Commercial intership; Lower Mississippi bridge-to-bridge",
+      "voice": true,
+      "scan_eligible": true,
+      "note": ""
+    },
+    {
+      "channel": "68",
+      "aliases": [
+        "68"
+      ],
+      "ships_hz": 156425000,
+      "shore_hz": 156425000,
+      "purpose": "Noncommercial; VDSMS",
+      "voice": true,
+      "scan_eligible": true,
+      "note": ""
+    },
+    {
+      "channel": "69",
+      "aliases": [
+        "69"
+      ],
+      "ships_hz": 156475000,
+      "shore_hz": 156475000,
+      "purpose": "Noncommercial; VDSMS",
+      "voice": true,
+      "scan_eligible": true,
+      "note": ""
+    },
+    {
+      "channel": "70",
+      "aliases": [
+        "70"
+      ],
+      "ships_hz": 156525000,
+      "shore_hz": 156525000,
+      "purpose": "DSC digital, not a voice channel",
+      "voice": false,
+      "scan_eligible": false,
+      "note": ""
+    },
+    {
+      "channel": "71",
+      "aliases": [
+        "71"
+      ],
+      "ships_hz": 156575000,
+      "shore_hz": 156575000,
+      "purpose": "Noncommercial; VDSMS",
+      "voice": true,
+      "scan_eligible": true,
+      "note": ""
+    },
+    {
+      "channel": "72",
+      "aliases": [
+        "72"
+      ],
+      "ships_hz": 156625000,
+      "shore_hz": 156625000,
+      "purpose": "Noncommercial intership; VDSMS",
+      "voice": true,
+      "scan_eligible": true,
+      "note": ""
+    },
+    {
+      "channel": "73",
+      "aliases": [
+        "73"
+      ],
+      "ships_hz": 156675000,
+      "shore_hz": 156675000,
+      "purpose": "Port operations",
+      "voice": true,
+      "scan_eligible": true,
+      "note": ""
+    },
+    {
+      "channel": "74",
+      "aliases": [
+        "74"
+      ],
+      "ships_hz": 156725000,
+      "shore_hz": 156725000,
+      "purpose": "Port operations",
+      "voice": true,
+      "scan_eligible": true,
+      "note": ""
+    },
+    {
+      "channel": "77",
+      "aliases": [
+        "77"
+      ],
+      "ships_hz": 156875000,
+      "shore_hz": 156875000,
+      "purpose": "Port operations, intership",
+      "voice": true,
+      "scan_eligible": true,
+      "note": ""
+    },
+    {
+      "channel": "1078",
+      "aliases": [
+        "78A"
+      ],
+      "ships_hz": 156925000,
+      "shore_hz": 156925000,
+      "purpose": "Noncommercial; VDSMS",
+      "voice": true,
+      "scan_eligible": true,
+      "note": ""
+    },
+    {
+      "channel": "1079",
+      "aliases": [
+        "79A"
+      ],
+      "ships_hz": 156975000,
+      "shore_hz": 156975000,
+      "purpose": "Commercial; also noncommercial on Great Lakes; VDSMS",
+      "voice": true,
+      "scan_eligible": true,
+      "note": ""
+    },
+    {
+      "channel": "1080",
+      "aliases": [
+        "80A"
+      ],
+      "ships_hz": 157025000,
+      "shore_hz": 157025000,
+      "purpose": "Commercial; also noncommercial on Great Lakes; VDSMS",
+      "voice": true,
+      "scan_eligible": true,
+      "note": ""
+    },
+    {
+      "channel": "1081",
+      "aliases": [
+        "81A"
+      ],
+      "ships_hz": 157075000,
+      "shore_hz": 157075000,
+      "purpose": "U.S. government environmental protection",
+      "voice": true,
+      "scan_eligible": true,
+      "note": ""
+    },
+    {
+      "channel": "1082",
+      "aliases": [
+        "82A"
+      ],
+      "ships_hz": 157125000,
+      "shore_hz": 157125000,
+      "purpose": "U.S. government",
+      "voice": true,
+      "scan_eligible": true,
+      "note": ""
+    },
+    {
+      "channel": "1083",
+      "aliases": [
+        "83A"
+      ],
+      "ships_hz": 157175000,
+      "shore_hz": 157175000,
+      "purpose": "U.S. Coast Guard",
+      "voice": true,
+      "scan_eligible": true,
+      "note": ""
+    },
+    {
+      "channel": "84",
+      "aliases": [
+        "84"
+      ],
+      "ships_hz": 157225000,
+      "shore_hz": 161825000,
+      "purpose": "Public correspondence; VDSMS; 2030 transition",
+      "voice": true,
+      "scan_eligible": true,
+      "note": "Published transition in 2030; reverify before then."
+    },
+    {
+      "channel": "85",
+      "aliases": [
+        "85"
+      ],
+      "ships_hz": 157275000,
+      "shore_hz": 161875000,
+      "purpose": "Public correspondence; VDSMS; 2030 transition",
+      "voice": true,
+      "scan_eligible": true,
+      "note": "Published transition in 2030; reverify before then."
+    },
+    {
+      "channel": "86",
+      "aliases": [
+        "86"
+      ],
+      "ships_hz": 157325000,
+      "shore_hz": 161925000,
+      "purpose": "Public correspondence; VDSMS; 2030 transition",
+      "voice": true,
+      "scan_eligible": true,
+      "note": "Published transition in 2030; reverify before then."
+    },
+    {
+      "channel": "87",
+      "aliases": [
+        "87"
+      ],
+      "ships_hz": 157375000,
+      "shore_hz": 157375000,
+      "purpose": "Public correspondence; VDSMS",
+      "voice": true,
+      "scan_eligible": true,
+      "note": ""
+    },
+    {
+      "channel": "88",
+      "aliases": [
+        "88"
+      ],
+      "ships_hz": 157425000,
+      "shore_hz": 157425000,
+      "purpose": "Commercial intership; VDSMS",
+      "voice": true,
+      "scan_eligible": true,
+      "note": ""
+    },
+    {
+      "channel": "AIS 1",
+      "aliases": [
+        "AIS 1 / 87B"
+      ],
+      "ships_hz": 161975000,
+      "shore_hz": 161975000,
+      "purpose": "AIS digital; also identified as 2087",
+      "voice": false,
+      "scan_eligible": false,
+      "note": ""
+    },
+    {
+      "channel": "AIS 2",
+      "aliases": [
+        "AIS 2 / 88B"
+      ],
+      "ships_hz": 162025000,
+      "shore_hz": 162025000,
+      "purpose": "AIS digital; also identified as 2088",
+      "voice": false,
+      "scan_eligible": false,
+      "note": ""
+    }
+  ]
+}

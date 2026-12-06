@@ -1,11 +1,12 @@
 # Application services
 
-`api/sdrapp` is the implemented Python 3.14 FastAPI/Jinja application. It owns
-local authentication, SQLite migrations, preferences/presets, module/state
-contracts, page rendering, WebSocket snapshots and synthetic audio diagnostics.
-It runs without USB hardware, decoders, marine feeds or WAN dependencies.
+`api/sdrapp` is the Python 3.14 FastAPI/Jinja application: local authentication,
+SQLite migrations, preferences/presets, capability/state contracts, templates,
+WebSocket snapshots and synthetic/live audio. It has no USB access. A protected
+Unix socket carries validated commands/PCM to the receiver; one FFmpeg encoder
+shares live MP3 with up to four authenticated listeners.
 
-`radio/` now implements the dedicated idle receiver/identity service. It holds
-one USB claim and publishes status without tuning/acquisition. `jobs/` remains
-the future optional file-processing worker. Follow the [implementation plan](../docs/implementation-plan.md) and
-[module workbook](../docs/planning/module-workbook.md) for selected live modules.
+`radio/sdr_radio` owns the exact USB receiver, live identity/status, bounded NFM
+acquisition/DSP, scan/seek and task arbitration. It has no network. `jobs/` remains
+a future offline worker. Read [VHF operations](../docs/operations/vhf.md) and
+[ADR 0004](../docs/decisions/0004-vhf-acquisition-and-audio.md).

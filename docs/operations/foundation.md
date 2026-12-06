@@ -1,5 +1,8 @@
 # Website foundation operations
 
+Current selection is now [VHF](vhf.md); this document retains the earlier
+milestone and still-applicable host/account boundaries.
+
 Historical foundation release, deployed on BOATPI5 ARM64 on 2026-12-06.
 The later [Home status milestone](home-status.md) adds the receiver container,
 selected-device USB access and a new source release. The unchanged HTTPS/login/

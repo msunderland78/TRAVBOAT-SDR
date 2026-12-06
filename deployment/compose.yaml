@@ -15,12 +15,14 @@ services:
     environment:
       SDR_PUBLIC_ORIGIN: ${SDR_PUBLIC_ORIGIN:?Set the exact browser origin}
       SDR_INVENTORY_FILE: /run/host-info/status.json
+      SDR_RADIO_SOCKET: /run/radio-ipc/receiver.sock
       SDR_RADIO_STATE_FILE: /run/radio-info/status.json
       SDR_ACCESS_STATE_FILE: /run/host-info/receiver-access.json
     volumes:
       - ${SDR_DATA_DIR:?Set the private data directory}:/var/lib/sdr
       - ${SDR_HOST_INFO_DIR:?Set the host observation directory}:/run/host-info:ro
       - ${SDR_RADIO_STATE_DIR:-/var/lib/travboat-sdr/radio-state}:/run/radio-info:ro
+      - ${SDR_RADIO_IPC_DIR:-/var/lib/travboat-sdr/ipc}:/run/radio-ipc
     networks: [app]
     cpus: 0.5
     mem_limit: 512m

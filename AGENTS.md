@@ -18,12 +18,15 @@ The website foundation now runs on BOATPI5. Read the current
 [operations runbook](docs/operations/foundation.md) and
 [validation record](docs/testing/2026-12-06-foundation.md) before changing it.
 All eleven routes, login, presets/preferences and synthetic audio exist.
-The owner now selects **working Home status before Marine VHF**. Read
-[the live status operations/evidence](docs/operations/home-status.md) and
-[ADR 0003](docs/decisions/0003-receiver-status-service.md). The third container
-opens only the selected dongle and publishes real identity/readiness. Refresh
-never opens/retunes it. RF acquisition/surveys, voice, decoding, GPS and exports
-remain disabled; do not describe USB readiness as successful reception.
+The owner approved Home and authorized **Marine VHF**, now deployed for testing.
+Read [VHF operations](docs/operations/vhf.md),
+[validation](docs/testing/2026-12-06-vhf.md) and
+[ADR 0004](docs/decisions/0004-vhf-acquisition-and-audio.md). The third container
+owns the selected dongle, bounded NFM acquisition, task arbitration and live FFT/
+audio. Home remains live; Refresh/page navigation never open or retune USB.
+CH 16/CH 9 tuning, U.S. channel choices, scan/seek/stop and shared MP3 work in
+browser-engine checks. Intelligible received voice is not yet owner-confirmed.
+Full-band sweep, Home survey, other modules, GPS and exports remain disabled.
 
 This independent repo owns the RTL-SDR application at `PROJECTS/SD-RADIO-AIS`
 (registry ID `radio`). The parent owns shared host infrastructure, NGINX entry,
@@ -65,7 +68,7 @@ timestamped band sweep and activity history. Verify channel suffixes and ship/
 shore receive choices. Show sweep interruptions and receiver loss. Do not add PTT.
 
 The owner explicitly identifies CH 16 reception at **156.800 MHz, NFM**, with
-intelligible client audio, as an early future goal. Quiet-channel observations
+intelligible client audio, as an early acceptance goal. Quiet-channel observations
 are inconclusive; do not report mere tuning as successful voice reception.
 
 ### 3. Marine Weather
@@ -217,7 +220,7 @@ root file to links or repository/Git procedures alone.
 ## Implementation boundaries
 
 - Preserve the selected Compose split: deployed NGINX gateway and Python web/API,
-  single-owner receiver status service and future offline worker. See ADRs 0002/0003; package
+  single-owner receiver/DSP service and future offline worker. See ADRs 0002–0004; package
   availability is not measured Pi compatibility. Use modern Python with HTML,
   responsive CSS and JavaScript for browser interaction/audio. Preserve native
   DSP/decoder implementations where appropriate.
@@ -244,13 +247,21 @@ root file to links or repository/Git procedures alone.
   uses DELETE journaling until the actual library's WAL patch gate is verified.
   Do not mount USB or Docker's socket into API/gateway. The parent owns
   `sdr.service`, private bindings/certificates and the metadata-only sysfs timer.
-  Runtime is `/srv/travboat-sdr/releases/home-status-20261206`; database state is
+  Runtime is `/srv/travboat-sdr/releases/vhf-20261206`; database state is
   `/var/lib/travboat-sdr/app`. Actual access details stay in ignored `local/access/`.
 - The owner explicitly requires the SDR login to match the BOATPI5 username and
   sudo password. It is a local Argon2-hashed app account, not PAM or SSH login;
   password rotation must update the app separately and revoke old sessions.
   Preserve saved presets/preferences when changing that account. Do not put the
   host password in Compose environment, image layers, process arguments or logs.
+- VHF uses Python 3.14 with hash-locked NumPy/SciPy native DSP at 1.536 Msample/s,
+  one USB handle and bounded queues. API/radio share only a group-restricted Unix
+  socket for commands/PCM; one API MP3 encoder serves at most four listeners.
+  Radio retains no network, caps, Docker socket or host credentials. Acquisition
+  ends at its selected duration or Stop, and after API/receiver recovery. Never
+  restart scans/listening automatically. Preserve request age/revision/boot checks,
+  authenticated controller identity and explicit takeover. Do not interpret
+  software queue drops as measured hardware transport loss.
 - Keep receiver ownership and DSP independent of browser rendering. A single
   dongle needs explicit arbitration across users, listening, scans and decoders;
   never imply simultaneous independent bands. Show interruption and stale states.

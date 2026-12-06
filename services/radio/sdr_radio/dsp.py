@@ -1,0 +1,83 @@
+"""Streaming NFM: native polyphase FIR, discriminator and voice filters.
+
+1536 ksample/s complex IQ -> 48 ksample/s discriminator -> 24 ksample/s mono.
+All levels are relative digital levels, never calibrated field strength.
+"""
+
+import numpy as np
+from scipy import signal
+
+IQ_RATE = 1536000
+AUDIO_RATE = 24000
+BLOCK_BYTES = 65536
+
+
+class Decimator:
+    def __init__(self, taps, factor, dtype):
+        self.taps, self.factor = taps, factor
+        self.history = np.zeros(len(taps) - 1, dtype=dtype)
+        assert len(self.history) % factor == 0
+
+    def process(self, values):
+        assert len(values) % self.factor == 0
+        joined = np.concatenate((self.history, values))
+        filtered = signal.upfirdn(self.taps, joined, down=self.factor)
+        start = len(self.history) // self.factor
+        self.history = joined[-len(self.history) :].copy()
+        return filtered[start : start + len(values) // self.factor]
+
+
+class NFM:
+    def __init__(self):
+        self.channel = Decimator(
+            signal.firwin(1025, 8000, fs=IQ_RATE, window=("kaiser", 7)), 32, np.complex64
+        )
+        self.audio = Decimator(signal.firwin(65, 4000, fs=48000), 2, np.float64)
+        self.voice = signal.butter(4, [250, 3400], btype="bandpass", fs=48000, output="sos")
+        self.voice_state = np.zeros((len(self.voice), 2))
+        self.previous = 1 + 0j
+        self.gain = 1.0
+        self.gate = 0.0
+        self.window = np.hanning(2048)
+
+    def process(self, raw, squelch_db=0):
+        data = np.frombuffer(raw, dtype=np.uint8).astype(np.float32)
+        clipped = float(np.mean((data <= 1) | (data >= 254)))
+        iq = (data[::2] - 127.5 + 1j * (data[1::2] - 127.5)) / 128
+        # Hardware center is target + Fs/4; translate target back to DC.
+        iq = iq * np.tile(np.array([1, 1j, -1, -1j], np.complex64), len(iq) // 4)
+        fft = np.fft.fftshift(np.fft.fft(iq[-2048:] * self.window))
+        power = abs(fft) ** 2 / self.window.sum() ** 2
+        freq = np.fft.fftshift(np.fft.fftfreq(2048, 1 / IQ_RATE))
+        signal_power = float(np.mean(power[abs(freq) <= 8000]))
+        noise_power = float(np.median(power[(abs(freq) >= 24000) & (abs(freq) <= 60000)])) / np.log(
+            2
+        )
+        above_noise = max(0.0, float(10 * np.log10((signal_power + 1e-15) / (noise_power + 1e-15))))
+        channel = self.channel.process(iq)
+        level = float(10 * np.log10(np.mean(abs(channel) ** 2) + 1e-15))
+        previous = np.concatenate(([self.previous], channel[:-1]))
+        demod = np.angle(channel * np.conjugate(previous)) * (48000 / (2 * np.pi * 5000))
+        self.previous = channel[-1]
+        voice, self.voice_state = signal.sosfilt(self.voice, demod, zi=self.voice_state)
+        audio = self.audio.process(voice)
+        rms = float(np.sqrt(np.mean(audio**2) + 1e-12))
+        target = min(6.0, 0.16 / max(rms, 0.025))
+        self.gain += (target - self.gain) * (0.3 if target < self.gain else 0.025)
+        opened = squelch_db == 0 or above_noise >= squelch_db
+        gate = np.linspace(self.gate, float(opened), min(240, len(audio)))
+        audio[: len(gate)] *= gate
+        audio[len(gate) :] *= float(opened)
+        self.gate = float(opened)
+        audio = np.clip(audio * self.gain, -0.90, 0.90)
+        bins = power[(freq >= -96000) & (freq <= 96000)][::2]
+        return (audio * 32767).astype("<i2").tobytes(), {
+            "signal_dbfs": round(level, 1),
+            "above_noise_db": round(above_noise, 1),
+            "squelch_open": opened,
+            "clipped_fraction": round(clipped, 5),
+            "audio_peak_dbfs": round(float(20 * np.log10(max(abs(audio).max(), 1e-6))), 1),
+            "spectrum_dbfs": np.round(10 * np.log10(bins + 1e-15), 1).tolist(),
+            "spectrum_start_offset_hz": -96000,
+            "spectrum_step_hz": 1500,
+        }

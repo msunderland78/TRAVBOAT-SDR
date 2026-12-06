@@ -7,7 +7,7 @@ check:
 	git diff --check
 
 test:
-	.venv/bin/ruff check services/api services/radio/sdr_radio tests/test_foundation.py tests/test_receiver_status.py tests/browser_smoke.py
+	.venv/bin/ruff check services/api services/radio/sdr_radio tests/test_foundation.py tests/test_receiver_status.py tests/test_vhf.py tests/test_vhf_api.py tests/browser_smoke.py
 	.venv/bin/pytest -q
 
 sync:

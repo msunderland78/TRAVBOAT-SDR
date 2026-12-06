@@ -34,8 +34,9 @@ requirements still apply when changing bands.
 
 **Current milestone, 2026-12-06:** live device identity, exclusive idle ownership,
 software/host status, read-only Refresh and stale/error handling are deployed.
-See [evidence](../operations/home-status.md). The owner selected this before Marine
-VHF. Acquisition, Stop/switch controls and reception surveys remain later gates.
+See [evidence](../operations/home-status.md). The owner approved Home before Marine
+VHF. Home now also shows the active VHF task; shared Stop/control handover are
+implemented. Reception surveys remain open.
 
 **Prerequisites:** F1 for application status; R0 for real hardware state; capture
 engine for the optional reception survey.
@@ -60,6 +61,12 @@ correctly; no fake antenna score or implied continuous monitoring during sweeps.
 separately gated additions. Failure of survey leaves ordinary status available.
 
 ## 2. Marine VHF
+
+**Current milestone, 2026-12-06:** NFM tuning/audio, U.S. channel pack, controls,
+scan/seek/stop, current-passband FFT and activity are deployed. Browser-engine,
+ownership and scoped recovery checks pass. Voice/coverage acceptance, full-band
+sweep and remaining operational gates are open. See
+[validation](../testing/2026-12-06-vhf.md) and [operations](../operations/vhf.md).
 
 **Prerequisites:** R0, common NFM/audio/FFT engine, selected regional channel pack.
 Research: [marine channels](../research/marine-vhf-and-weather.md).

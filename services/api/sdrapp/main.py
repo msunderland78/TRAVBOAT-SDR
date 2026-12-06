@@ -21,6 +21,7 @@ from .catalog import BY_ID, MODULES, PreferencesInput, PresetInput, ReceiverComm
 from .config import Settings
 from .db import Store, User, LoginSession, Preset, Preference
 from .receiver_status import receiver_status
+from .radio_client import RadioClient, RadioUnavailable, AudioHub
 
 
 def digest(value):
@@ -37,12 +38,21 @@ def create_app(settings: Settings | None = None):
     audio_clients = set()
     password_slots = asyncio.Semaphore(2)
 
+    radio = RadioClient(settings.radio_socket)
+    live_audio = AudioHub(settings.radio_socket)
+
     @asynccontextmanager
     async def lifespan(app):
         store.migrate()
         store.prune_sessions()
-        yield
-        store.engine.dispose()
+        heartbeat = asyncio.create_task(radio.heartbeat())
+        try:
+            yield
+        finally:
+            heartbeat.cancel()
+            await asyncio.gather(heartbeat, return_exceptions=True)
+            await live_audio.close()
+            store.engine.dispose()
 
     app = FastAPI(
         title="TRAVBOAT SDR",
@@ -54,6 +64,8 @@ def create_app(settings: Settings | None = None):
     )
     app.state.store = store
     app.state.settings = settings
+    app.state.radio = radio
+    app.state.live_audio = live_audio
     app.add_middleware(
         TrustedHostMiddleware,
         allowed_hosts=[urlsplit(settings.origin).hostname, "127.0.0.1", "localhost"],
@@ -111,6 +123,8 @@ def create_app(settings: Settings | None = None):
             "inventory": inventory,
             "inventory_age_seconds": age,
             "inventory_stale": age is None or age > 90,
+            "vhf_available": settings.radio_socket is not None,
+            "live_audio_listeners": len(live_audio.clients),
             "exports_enabled": False,
             "gps": {"state": "unavailable", "source": None},
             "audio_test_available": bool(settings.audio_file and settings.audio_file.is_file()),
@@ -118,7 +132,7 @@ def create_app(settings: Settings | None = None):
                 {
                     "id": m.id,
                     "implementation": m.implementation,
-                    "runtime": "available" if m.id == "home" else "not_configured",
+                    "runtime": "available" if m.id == "home" or (m.id == "marine-vhf" and settings.radio_socket) else "not_configured",
                 }
                 for m in MODULES
             ],
@@ -158,6 +172,7 @@ def create_app(settings: Settings | None = None):
             "preferences": preferences,
             "status": status(),
             "version": __version__,
+            "vhf_available": settings.radio_socket is not None,
         }
 
     @app.middleware("http")
@@ -361,15 +376,26 @@ def create_app(settings: Settings | None = None):
         return body
 
     @app.post("/api/v1/receiver/commands")
-    def command(body: ReceiverCommand, request: Request):
+    async def command(body: ReceiverCommand, request: Request):
         user = require_write(request)
         if user["role"] not in {"operator", "admin"}:
             raise HTTPException(403, "Operator access is required")
         if body.module not in BY_ID:
             raise HTTPException(422, "Unknown section")
-        raise HTTPException(
-            501, "Live receiver control is under construction. No radio command was executed."
-        )
+        if not settings.radio_socket or body.module != "marine-vhf" or body.action not in {"tune", "scan", "seek", "stop", "settings", "resume"}:
+            raise HTTPException(501, "Live receiver control is under construction. No radio command was executed.")
+        if not 8 <= len(body.client_id) <= 80:
+            raise HTTPException(422, "Missing browser controller identity")
+        payload = {**body.model_dump(), "kind":"command", "sent_at":time.time(),
+                   "controller":digest(request.cookies[settings.cookie]+"|"+body.client_id),
+                   "operator":user["username"]}
+        try:
+            result = await radio.request(payload)
+        except RadioUnavailable as error:
+            raise HTTPException(503, str(error)) from error
+        if not result.get("ok"):
+            raise HTTPException(result.get("status", 503), result.get("detail", "Receiver command failed"))
+        return result
 
     @app.get("/api/v1/jobs")
     def jobs(request: Request):
@@ -379,6 +405,35 @@ def create_app(settings: Settings | None = None):
             "jobs": [],
             "reason": "Offline decoder integration is not enabled.",
         }
+
+    @app.get("/api/v1/audio/live.mp3")
+    async def live_stream(request: Request, boot_id: str, epoch: int):
+        require_user(request)
+        current = status()["receiver"]
+        if not settings.radio_socket or current.get("boot_id") != boot_id or current.get("epoch") != epoch or current["state"] not in {"receiving", "holding"}:
+            raise HTTPException(409, "No listening stream for this receiver epoch")
+        try:
+            client = await live_audio.subscribe((boot_id, epoch))
+        except RadioUnavailable as error:
+            raise HTTPException(429, str(error)) from error
+
+        async def stream():
+            try:
+                while identity(request.cookies.get(settings.cookie)):
+                    if await request.is_disconnected():
+                        break
+                    try:
+                        data = await asyncio.wait_for(client.get(), 7)
+                    except TimeoutError:
+                        break
+                    if data is None:
+                        break
+                    yield data
+            finally:
+                await live_audio.unsubscribe(client)
+
+        return StreamingResponse(stream(), media_type="audio/mpeg", headers={
+            "Cache-Control":"no-store", "X-Accel-Buffering":"no", "X-Audio-Origin":"live-receiver", "X-Audio-Epoch":str(epoch)})
 
     @app.get("/api/v1/audio/diagnostic.mp3")
     async def diagnostic(request: Request):
@@ -424,7 +479,7 @@ def create_app(settings: Settings | None = None):
         try:
             while identity(token):
                 await websocket.send_json({"type": "snapshot", "state": status()})
-                await asyncio.sleep(3)
+                await asyncio.sleep(1)
             await websocket.close(code=1008)
         except WebSocketDisconnect, RuntimeError:
             pass

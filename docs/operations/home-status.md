@@ -1,5 +1,8 @@
 # Live Home status — operations and evidence
 
+Current selection is now [VHF](vhf.md); this document retains the earlier
+milestone and still-applicable host/account boundaries.
+
 Installed 2026-12-06 after the owner selected Home status before Marine VHF.
 This supersedes the foundation's metadata-only/no-receiver state. Read
 [ADR 0003](../decisions/0003-receiver-status-service.md) and the earlier

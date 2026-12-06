@@ -1,5 +1,54 @@
 # Session handoff
 
+## Marine VHF deployed for listening validation — 2026-12-06
+
+The owner approved Home and authorized VHF next. Selected release is
+`/srv/travboat-sdr/releases/vhf-20261206`, API/radio **0.3.0**. Read
+[operations](operations/vhf.md), [ADR 0004](decisions/0004-vhf-acquisition-and-audio.md)
+and [validation](testing/2026-12-06-vhf.md). Earlier Home/foundation entries below
+are historical. Website/login/TLS/database policy and navigation are unchanged.
+
+Marine VHF now tunes the real receiver and sends NFM audio to the browser.
+U.S. ship/shore channels, CH 16/9, direct carrier entry, favorites, squelch/gain/
+PPM, bounded listening, scan/seek/stop, current-passband FFT and activity work.
+Another browser can listen; task changes require explicit takeover. Stop receiver
+is shared; local audio controls are independent. Home reports actual active
+state. The receiver starts idle and returns idle on API/receiver recovery.
+
+The existing pinned bias-tee-off Blog library owns one USB handle. Native
+NumPy/SciPy DSP under Python 3.14 processes 1.536 Msample/s IQ to 24 kHz mono PCM.
+A protected Unix socket connects API/radio; one FFmpeg MP3 encoder fans out to at
+most four listeners. Radio remains non-root/networkless with exact USB access,
+read-only root and no capabilities. Its limits are now 1.5 CPUs/256 MiB/48 PIDs.
+Parent provisions `/var/lib/travboat-sdr/ipc` root:10001 mode 2770; socket 0660.
+Command audit is bounded; received IQ/audio is not recorded automatically.
+
+Twenty-one tests pass. Actual sampling, stream bytes, retune/epoch invalidation,
+Stop, controller conflict/takeover, scan progression, API restart to idle and
+receiver kill/recovery to idle pass. Chromium/Firefox/WebKit play live streams
+across Home/VHF navigation and retuning, with desktop/390-pixel checks. These
+checks do not prove voice through the owner's speakers. CH 16 was quiet in the
+short observation. A bounded weather comparison found stronger carriers at
+162.450 and 162.550 MHz; the Weather page remains unfinished.
+
+The first owner VHF Start attempt was silent because their open Firefox retained
+old Home scripts while loading the new VHF panel. Reloading the tab restored
+controls; an explicit CH 16/squelch-0 start now shows Playing live NFM. Listening
+feedback remains pending. Leave that owner browser task alone while they test;
+its selected 30-minute duration still applies. Reload after website upgrades;
+section navigation alone does not replace scripts. No further RF mutations are
+needed for closeout.
+
+The owner reports supplied telescopic elements, about 3–4 feet extended each,
+and a location about five miles from water. Those estimates are not a measured
+antenna installation. Next useful work is owner listening feedback on CH 16 with
+squelch 0, then reception/UI refinement or the next owner-selected module.
+Full-band sweep/Home survey, voice/coverage acceptance, physical Safari/iOS,
+physical USB hotplug, host boot/power loss, full release rollback, sustained load
+and transport-loss measurement remain open. GPS/AIS/navigation exports stay off.
+No unattended scan, soak or reboot is scheduled. Parent records the verified
+child commit after separate synchronization.
+
 ## Live Home receiver status — 2026-12-06
 
 The owner selected Home status before moving to Marine VHF. Home now reports

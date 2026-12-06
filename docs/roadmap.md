@@ -3,7 +3,8 @@
 **2026-12-06:** research/planning and the deployed website foundation are complete
 as implementation milestones. Physical-browser acceptance is still in progress.
 Live Home identity/readiness and exact-device access are now implemented at the
-owner's request, before Marine VHF. Acquisition/reception remain unimplemented.
+owner's request. Home was approved; Marine VHF now has live acquisition/audio,
+controls and scanning. Voice/coverage acceptance remains open.
 Follow the [implementation plan](implementation-plan.md),
 [module workbook](planning/module-workbook.md) and
 [validation workbook](planning/validation-and-operations.md).
@@ -30,6 +31,8 @@ Follow the [implementation plan](implementation-plan.md),
   role enforcement, persistence and clearly marked unfinished features.
 - [x] Add synthetic audio and honest unavailable adapters; no radio/decoder dependency.
 - [ ] Add module-specific replay adapters when those modules are selected.
+- [ ] Add an explicit website-version change/reload prompt for long-lived tabs;
+  current upgrade procedure requires a full browser reload.
 - [x] Build/run ARM64 images; validate Compose/NGINX and initial migration.
 - [x] Inventory direct Python package licenses and actual FFmpeg build license.
 - [ ] Complete transitive/image redistribution review and select project license.
@@ -46,10 +49,13 @@ Follow the [implementation plan](implementation-plan.md),
 - [x] Release only its DVB interface; establish exact-node/group access and documented rollback.
 - [x] Add a dedicated idle receiver owner and live Home identity/readiness/freshness.
 - [x] Verify competing open is busy, Refresh preserves one open, and stale/recovery behavior.
-- [ ] Record antenna/coax/filter/LNA and regional targets before acquisition work.
-- [ ] Prove bounded acquisition, bias-tee-off settings, ownership, Stop, crash
-  recovery and exact-device hotplug without disturbing navigation.
-- [ ] Add shared live audio/FFT path for listening modules; measure load/loss.
+- [x] Record owner-reported supplied telescopic antenna and dated U.S. VHF pack.
+- [ ] Independently verify antenna dimensions/orientation/coax/filter/LNA and coverage.
+- [x] Prove bounded acquisition, software bias-tee-off settings, ownership, Stop
+  and scoped crash recovery without disturbing navigation.
+- [ ] Verify physical exact-device hotplug and antenna-port voltage if required.
+- [x] Add shared NFM audio/FFT path; measure short load and software queue drops.
+- [ ] Measure sustained load/thermal behavior and hardware transport loss.
 - [ ] Verify HF/Q-branch sampling separately before AM/HF acceptance.
 
 ## M — Select modules independently
@@ -61,7 +67,10 @@ Marine Weather remains a priority; no preceding navigation tab must be completed
 
 - [x] Home live hardware/host status, versions, Refresh and stale/error handling.
 - [ ] Home bounded RF survey, cancellation and stored measured results.
-- [ ] Marine VHF NFM/audio, CH 16 observation, channels and scan/seek/stop.
+- [x] Marine VHF first implementation: NFM/audio, bounded CH 16 observation,
+  U.S. channels, scan/seek/stop, control handover and current-passband FFT.
+- [ ] Marine VHF acceptance: intelligible voice/coverage, full-band sweep and
+  remaining physical-device/operational gates in the validation record.
 - [ ] Marine Weather continuous audio/channel comparison; SAME optional.
 - [ ] Aircraft Voice AM, regional 25/8.33 mapping and scan/audio.
 - [ ] FM broadcast tuning/presets/audio; stereo/RDS/HD separate extensions.
@@ -85,8 +94,9 @@ Marine Weather remains a priority; no preceding navigation tab must be completed
 - [ ] Agree designated GPS and any AIS consumer contracts before enabling feeds.
 - [ ] Later migrate the same HTTPS entry to the owner's existing internal CA.
 
-Next useful work is Home feedback, then remaining R0 acquisition/receiver-task
-work and a selected module. Marine VHF/CH 16 remains the early listening goal. Private SANs, account and
-bindings are implemented. Antennas, regional packs, GPS source, AIS endpoints
-and capture quotas are resolved at their relevant milestone. Navigation inputs and SDR exports
+Next useful work is owner Marine VHF listening feedback, then refinement or the
+next selected module. Marine VHF/CH 16 voice remains the early acceptance goal.
+Private SANs, account, bindings and the first U.S. VHF pack are implemented.
+Antenna measurements, GPS source, AIS endpoints and capture quotas remain at
+their relevant milestone. Navigation inputs and SDR exports
 remain disabled. See the handoff for actual completed work, not these future gates.

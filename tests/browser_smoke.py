@@ -75,11 +75,14 @@ def main():
                 for route in routes:
                     page.locator(f'nav [data-module="{route}"]').click()
                     page.wait_for_selector(f'[data-page="{route}"]')
-                    assert page.get_by_text("Under construction", exact=True).is_visible()
+                    if route == "marine-vhf":
+                        assert page.locator("#vhf-state").is_visible()
+                    else:
+                        assert page.get_by_text("Under construction", exact=True).is_visible()
                     assert page.locator("#audio").count() == 1
                 page.locator('nav [data-module="marine-vhf"]').click()
                 page.wait_for_selector('[data-page="marine-vhf"]')
-                page.locator("#channel-search").fill("bridge")
+                page.locator("#channel-search").fill("156.650")
                 assert page.locator(".channel-row:visible").count() == 1
                 page.locator(".channel-row:visible").click()
                 assert page.locator("#frequency-display").inner_text() == "156.650"
@@ -135,6 +138,31 @@ def main():
                 page.evaluate("window.scrollTo(0,0)")
                 if name == "chromium":
                     page.screenshot(path=str(args.output / "vhf-mobile.png"), full_page=True)
+                # Exercise local freshness handling with a browser-only fixture.
+                # This does not send a receiver command or alter another listener.
+                stale = page.evaluate("""() => {
+                    const original=lastState, originalAt=lastStateAt;
+                    try {
+                        lastState={...original,receiver:{...original.receiver,
+                            state:'receiving',frequency_hz:156800000,task:'marine-vhf',
+                            acquisition_enabled:true,metrics:{signal_dbfs:-30,
+                            above_noise_db:10,squelch_open:true,spectrum_dbfs:[-70,-30,-70]}}};
+                        lastStateAt=performance.now()-13000;
+                        ageStatus();
+                        return {frequency:document.querySelector('#vhf-frequency').textContent,
+                            level:document.querySelector('#vhf-level').textContent,
+                            caption:document.querySelector('#vhf-spectrum-caption').textContent,
+                            startDisabled:document.querySelector('#vhf-start').disabled};
+                    } finally {lastState=original;lastStateAt=originalAt;renderState(original,false);}
+                }""")
+                assert stale == {
+                    "frequency": "—",
+                    "level": "—",
+                    "caption": "No current spectrum.",
+                    "startDisabled": True,
+                }
+                assert page.locator("#vhf-ppm").is_visible()
+                assert page.locator("#vhf-duration").is_visible()
                 assert not errors, errors
                 results.append(
                     {

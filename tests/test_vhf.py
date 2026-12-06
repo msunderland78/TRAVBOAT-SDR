@@ -1,0 +1,229 @@
+import json
+import time
+import uuid
+from pathlib import Path
+import queue
+
+import numpy as np
+import pytest
+from scipy import signal
+
+from sdr_radio.dsp import NFM, Decimator, IQ_RATE, BLOCK_BYTES
+from sdr_radio.live import LiveReceiver, CommandError, frequency_valid
+from test_receiver_status import IDENTITY, FakeDevice
+
+
+class StreamingDevice(FakeDevice):
+    def __init__(self):
+        super().__init__()
+        self.samples = queue.Queue()
+        self.sample_count = self.dropped_samples = 0
+        self.read_result = None
+        self.starts = []
+        self.stops = 0
+
+    def start(self, hz, gain, ppm):
+        self.starts.append((hz, gain, ppm))
+
+    def stop(self):
+        self.stops += 1
+
+    def describe(self):
+        return IDENTITY
+
+
+@pytest.fixture
+def engine(tmp_path):
+    clock = [100.0]
+    device = StreamingDevice()
+    engine = LiveReceiver(lambda: device, tmp_path / "status.json", lambda: clock[0])
+    engine.tick()
+    engine.command({"kind": "heartbeat", "instance": "test-api"})
+    return engine, device, clock
+
+
+def command(engine, **kwargs):
+    return {
+        "kind": "command",
+        "request_id": str(uuid.uuid4()),
+        "boot_id": engine.data["boot_id"],
+        "expected_revision": engine.data["revision"],
+        "controller": "a" * 64,
+        "operator": "test",
+        "client_id": "test-browser",
+        "sent_at": time.time(),
+        "module": "marine-vhf",
+        "action": "tune",
+        "frequency_hz": 156800000,
+        **kwargs,
+    }
+
+
+def test_command_ownership_revision_idempotency_and_api_restart(engine):
+    rx, device, _ = engine
+    request = command(rx)
+    result = rx.command(request)
+    assert rx.data["state"] == "receiving" and len(device.starts) == 1
+    assert (
+        rx.command({**request, "sent_at": time.time() + 0.1}) == result and len(device.starts) == 1
+    )
+    with pytest.raises(CommandError) as failure:
+        rx.command({**request, "frequency_hz": 156450000})
+    assert failure.value.status == 409
+    for stale in [
+        command(rx, expected_revision=0),
+        command(rx, boot_id="previous-boot"),
+        command(rx, sent_at=time.time() - 10),
+        command(rx, controller="b" * 64),
+    ]:
+        with pytest.raises(CommandError) as failure:
+            rx.command(stale)
+        assert failure.value.status == 409
+    rx.command(command(rx, controller="b" * 64, takeover=True))
+    assert len(device.starts) == 2 and device.opens == 1
+    rx.command({"kind": "heartbeat", "instance": "restarted-api"})
+    assert rx.data["state"] == "idle" and rx.dsp is None
+    assert device.opens == 1
+    rx.command(command(rx))
+    rx.command(command(rx, action="stop", controller="b" * 64))
+    assert rx.data["state"] == "idle" and rx.data["frequency_hz"] is None
+
+
+def test_scan_hold_resume_seek_and_epoch_queue_flush(engine):
+    rx, device, clock = engine
+    rx.command(command(rx, action="scan", frequencies=[156800000, 156450000], squelch_db=6))
+    epoch = rx.data["epoch"]
+
+    class DSP:
+        opened = False
+
+        def process(self, raw, threshold):
+            return b"pcm", {
+                "squelch_open": self.opened,
+                "signal_dbfs": -30.0,
+                "above_noise_db": 12.0 if self.opened else 0.0,
+            }
+
+    dsp = DSP()
+    rx.dsp = dsp
+    clock[0] += 1
+    dsp.opened = True
+    rx.process(b"")
+    assert rx.data["state"] == "holding"
+    dsp.opened = False
+    clock[0] += 0.5
+    rx.process(b"")
+    assert rx.data["frequency_hz"] == 156800000
+    clock[0] += 3
+    rx.process(b"")
+    assert rx.data["frequency_hz"] == 156450000 and rx.data["epoch"] > epoch
+    rx.command(command(rx, action="resume"))
+    assert rx.data["frequency_hz"] == 156800000
+    rx.command(command(rx, action="seek", frequencies=[156800000, 156450000]))
+    rx.dsp = dsp
+    dsp.opened = True
+    clock[0] += 1
+    rx.process(b"")
+    assert rx.data["state"] == "receiving" and rx.scan is None
+    rx.command(command(rx, action="stop"))
+    assert not rx.data["acquisition_enabled"]
+
+
+def test_channel_pack_and_receive_parameter_boundaries(engine):
+    rx, _, _ = engine
+    for hz in [156525000, 161975000, 162025000, 156800001, 162550000, True]:
+        assert not frequency_valid(hz, "marine-vhf")
+        with pytest.raises(CommandError):
+            rx.command(command(rx, frequency_hz=hz))
+    for invalid in [
+        {"gain_db": 9.9},
+        {"ppm": 101},
+        {"squelch_db": 31},
+        {"duration_seconds": 3601},
+        {"action": "scan", "frequencies": [156800000, 156450000], "squelch_db": 0},
+    ]:
+        with pytest.raises(CommandError):
+            rx.command(command(rx, **invalid))
+    pack = json.loads(
+        (Path(__file__).parents[1] / "config/bands/us-marine-vhf-2026-12.json").read_text()
+    )
+    channels = {x["channel"]: x for x in pack["channels"]}
+    assert len(channels) == 51
+    assert channels["16"]["ships_hz"] == 156800000
+    assert channels["09"]["ships_hz"] == 156450000
+    assert channels["20"]["ships_hz"] == 157000000 and channels["20"]["shore_hz"] == 161600000
+    assert all(not channels[x]["voice"] for x in ["70", "AIS 1", "AIS 2"])
+    assert all(not channels[x]["scan_eligible"] for x in ["15", "27", "28"])
+
+
+def test_polyphase_filter_preserves_block_boundaries():
+    rng = np.random.default_rng(123)
+    values = rng.normal(size=4096) + 1j * rng.normal(size=4096)
+    taps = signal.firwin(129, 0.1)
+    reference = signal.lfilter(taps, [1], values)[::8]
+    decimator = Decimator(taps, 8, np.complex128)
+    actual = np.concatenate([decimator.process(v) for v in np.split(values, 4)])
+    np.testing.assert_allclose(actual, reference, atol=1e-14)
+
+
+def test_nfm_recovers_tone_squelches_noise_and_limits_audio():
+    rng = np.random.default_rng(42)
+    length = BLOCK_BYTES // 2 * 24
+    t = np.arange(length) / IQ_RATE
+    phase = 2 * np.pi * (-IQ_RATE / 4 * t) - 3 * np.cos(2 * np.pi * 1000 * t)
+    iq = 0.35 * np.exp(1j * phase) + 0.005 * (
+        rng.normal(size=length) + 1j * rng.normal(size=length)
+    )
+    raw = np.empty(length * 2, dtype=np.uint8)
+    raw[::2] = np.clip(iq.real * 128 + 127.5, 0, 255)
+    raw[1::2] = np.clip(iq.imag * 128 + 127.5, 0, 255)
+    dsp = NFM()
+    pcm = []
+    for chunk in np.split(raw, 24):
+        audio, metric = dsp.process(chunk.tobytes(), 6)
+        pcm.append(np.frombuffer(audio, dtype="<i2"))
+    audio = np.concatenate(pcm).astype(float)[2400:] / 32767
+    frequencies, psd = signal.periodogram(audio, 24000)
+    assert abs(frequencies[np.argmax(psd)] - 1000) < 5
+    assert metric["above_noise_db"] > 15 and metric["squelch_open"]
+    assert 0.03 < np.sqrt(np.mean(audio**2)) < 0.4
+    assert np.max(abs(audio)) <= 0.901
+    noise = np.clip(rng.normal(127.5, 5, BLOCK_BYTES), 0, 255).astype(np.uint8)
+    for _ in range(4):
+        pcm, metric = dsp.process(noise.tobytes(), 6)
+    assert not metric["squelch_open"] and np.max(abs(np.frombuffer(pcm, dtype="<i2"))) == 0
+
+
+def test_audio_client_disconnect_does_not_stop_acquisition(engine):
+    import asyncio
+    from sdr_radio.live import serve
+    import tempfile
+
+    rx, device, _ = engine
+    rx.command(command(rx))
+
+    async def exercise():
+        path = Path(short_path) / "r.sock"
+        server = await serve(rx, path)
+        try:
+            reader, writer = await asyncio.open_unix_connection(str(path))
+            writer.write(
+                json.dumps(
+                    {"kind": "audio", "boot_id": rx.data["boot_id"], "epoch": rx.data["epoch"]}
+                ).encode()
+                + b"\n"
+            )
+            await writer.drain()
+            assert json.loads(await reader.readline())["ok"]
+            writer.transport.abort()
+            for queue in list(rx.clients):
+                queue.put_nowait(b"pcm" * 1000)
+            await asyncio.sleep(0.1)
+            assert rx.data["state"] == "receiving" and rx.device is device
+            assert device.opens == 1 and device.stops == 0
+        finally:
+            server.close()
+            await server.wait_closed()
+
+    with tempfile.TemporaryDirectory(prefix="sdr-", dir="/tmp") as short_path:
+        asyncio.run(exercise())

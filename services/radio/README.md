@@ -1,14 +1,18 @@
-# Receiver status service
+# Receiver and NFM service
 
-`sdr_radio` opens and holds the exact serial-selected USB receiver using a pinned,
-locally patched RTL-SDR Blog library. It publishes cached hardware identity and
-readiness every two seconds without tuning or acquiring samples. Errors clear
-identity and retry after ten seconds. The API reads the observation directory;
-page requests never touch USB. Driver bias power is locked off without EEPROM
-changes. The original archive, patch and licenses are retained in the image.
+`sdr_radio.live` holds one exact serial-selected USB receiver using the pinned,
+locally patched RTL-SDR Blog library. It publishes live identity/status and serves
+bounded control/PCM over a group-restricted Unix socket. Page requests never open
+USB. Driver bias power stays off without EEPROM writes. The original archive,
+patch and licenses remain in the image.
 
-Only this non-root, networkless container gets the resolved USB node. The parent
-owns permissions/DVB detach and exact-device reconciliation. See
-[ADR 0003](../../docs/decisions/0003-receiver-status-service.md) and
-[operations/evidence](../../docs/operations/home-status.md). No acquisition,
-survey, DSP, audio or decoder command is implemented here yet.
+NFM uses asynchronous 1.536 Msample/s IQ, native NumPy/SciPy filtering/decimation,
+24 kHz mono PCM, relative FFT/noise estimates and bounded scan/seek tasks. Radio
+starts idle; API heartbeat loss or service recovery ends acquisition. Only this
+non-root, networkless container gets the resolved USB node. The parent owns
+permissions/DVB detach, IPC directory and exact-device reconciliation.
+
+Read [ADR 0004](../../docs/decisions/0004-vhf-acquisition-and-audio.md),
+[operations](../../docs/operations/vhf.md) and
+[validation](../../docs/testing/2026-12-06-vhf.md). Other modes/decoders, full-band
+surveys and recordings remain future adapters; voice/coverage acceptance is open.

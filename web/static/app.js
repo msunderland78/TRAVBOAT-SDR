@@ -34,6 +34,7 @@ function setupPage() {
   if(p.dataset.mode) selectFrequency(Number(p.dataset.initial), $('#channel-label').textContent, $('#channel-purpose').textContent);
   if($('#secure-context')) $('#secure-context').textContent=window.isSecureContext?'Available':'Not available';
   if($('#worklet-support')) $('#worklet-support').textContent=('AudioWorkletNode' in window)?'Detected; untested':'Not available';
+  if(typeof setupVHF==='function')setupVHF();
   if(lastState) renderState(lastState,false);
 }
 async function navigate(url, push=true) {
@@ -65,14 +66,15 @@ function renderReceiver(state) {
   const r=state.receiver, id=r.identity, host=state.inventory_stale?{}:(state.inventory?.host||{});
   const usb=state.inventory_stale?null:state.inventory?.usb?.[0];
   const labels={idle:'Connected · idle',starting:'Starting',absent:'Receiver disconnected',busy:'Receiver busy',permission_denied:'USB permission denied',ambiguous:'Ambiguous USB identity',error:'Receiver error',stopped:'Receiver stopped',backend_stale:'Receiver status stale',backend_unavailable:'Receiver service unavailable',not_configured:'Receiver not configured'};
-  const title=labels[r.state]||'Receiver unavailable';
+  const title=({receiving:'Connected · receiving',scanning:'Connected · scanning',holding:'Connected · holding'}[r.state])||labels[r.state]||'Receiver unavailable';
+  const opened=['idle','receiving','scanning','holding'].includes(r.state);
   setText('usb-state',title);setText('usb-detail',r.reason);
-  setText('receiver-badge',title);$('#receiver-badge').classList.toggle('positive',r.state==='idle');
+  setText('receiver-badge',title);$('#receiver-badge').classList.toggle('positive',opened);
   setText('receiver-product',id?[id.manufacturer,id.product].join(' · '):usb?.product);
   setText('receiver-serial',id?.serial);setText('receiver-tuner',id?.tuner);
   setText('receiver-usb',usb?'USB '+usb.speed_mbps+' Mbit/s · port '+usb.usb_port:'No fresh USB observation');
   setText('receiver-driver',usb?(usb.driver==='usbfs'?'Userspace USB · usbfs':usb.driver||'Released for userspace SDR'):'Unknown');
-  setText('receiver-access',r.state==='idle'?'Open in receiver service':r.access?.reason||r.reason);
+  setText('receiver-access',opened?'Open in receiver service':r.access?.reason||r.reason);
   setText('receiver-sampling',id?.sampling_mode);
   const gains=id?.gain_steps_db||[];
   setText('receiver-gains',gains.length?gains[0].toFixed(1)+' to '+gains.at(-1).toFixed(1)+' dB · '+gains.length+' steps':'Unavailable');
@@ -80,10 +82,10 @@ function renderReceiver(state) {
   setText('receiver-ppm',id?id.frequency_correction_ppm+' ppm (configured)':'Unavailable');
   setText('receiver-bias',id?'Off requested · software locked off':'Unknown');
   setText('receiver-task',r.state==='idle'?'Idle · no acquisition':r.task||'No active acquisition');
-  setText('receiver-owner',r.state==='idle'?'Dedicated receiver service':'Not confirmed');
+  setText('receiver-owner',opened?(r.owner?'Receiver service · '+r.owner:'Dedicated receiver service'):'Not confirmed');
   setText('receiver-frequency',r.frequency_hz?r.frequency_hz+' Hz':'Not tuned');
   setText('receiver-rate',id?.configured_sample_rate_hz?id.configured_sample_rate_hz+' samples/s':'Not configured');
-  setText('receiver-loss','Not measured · acquisition idle');
+  setText('receiver-loss',r.acquisition_enabled?(r.queue_dropped_samples||0)+' software queue drops · USB loss unmeasured':'Not measured · acquisition idle');
   setText('receiver-uptime',duration(r.uptime_seconds));
   setText('receiver-age',r.observation_age_seconds===null?'No observation':r.observation_age_seconds+' seconds');
   setText('receiver-reason',r.reason+(r.access_stale?' Host access observation is stale.':''));
@@ -111,6 +113,7 @@ function renderState(state, received=true) {
     $('#inventory-age').textContent=state.inventory_age_seconds===null?'No observation':Math.round(state.inventory_age_seconds)+' seconds'+(state.inventory_stale?' · stale':'');
   }
   renderReceiver(state);
+  if(typeof renderVHF==='function')renderVHF(state);
   $('#audio-play').disabled=!state.audio_test_available;
   if(!received)ageStatus();
 }
@@ -120,11 +123,12 @@ function ageStatus(){
   const state={...lastState,receiver:{...lastState.receiver}};
   if(state.receiver.observation_age_seconds!==null)state.receiver.observation_age_seconds=Math.round((state.receiver.observation_age_seconds+elapsed)*10)/10;
   if(elapsed>12){
-    Object.assign(state.receiver,{state:'backend_stale',identity:null,task:null,frequency_hz:null,reason:'No recent website update. Current receiver readiness is unknown.'});
+    Object.assign(state.receiver,{state:'backend_stale',identity:null,task:null,frequency_hz:null,mode:null,metrics:null,scan:null,owner:null,owner_client_id:null,acquisition_enabled:false,reason:'No recent website update. Current receiver readiness is unknown.'});
     $('#connection-state').textContent='Disconnected';$('#connection-state').classList.remove('online');
   }
   if(elapsed+(state.inventory_age_seconds||0)>90)state.inventory_stale=true;
   renderReceiver(state);
+  if(typeof renderVHF==='function')renderVHF(state);
 }
 async function refreshState(){try{renderState(await api('state'));}catch(error){$('#connection-state').textContent='Disconnected';$('#connection-state').classList.remove('online');}}
 function connectEvents(){
@@ -166,19 +170,21 @@ document.addEventListener('click',async event=>{
       $$('[data-view-panel]').forEach(panel=>{panel.hidden=panel.dataset.viewPanel!==button.dataset.view;});
     }
     if(button.id==='audio-play'){
-      if(!audio.paused){audio.pause();return;}
-      if(!audio.getAttribute('src')||audio.ended)audio.src='/api/v1/audio/diagnostic.mp3';
+      const diagnostic=audio.getAttribute('src')?.includes('diagnostic.mp3');
+      if(diagnostic&&!audio.paused){audio.pause();return;}
+      if(typeof localAudioStop==='function')localAudioStop();
+      audio.src='/api/v1/audio/diagnostic.mp3';
       $('#player-state').textContent='Buffering synthetic test tone…';
       await audio.play();
     }
-    if(button.id==='audio-stop'){audio.pause();audio.removeAttribute('src');audio.load();$('#audio-play span').textContent='Test audio';$('#player-state').textContent='Synthetic test tone · no radio reception';}
+    if(button.id==='audio-stop'){if(typeof localAudioStop==='function')localAudioStop();audio.pause();audio.removeAttribute('src');audio.load();$('#audio-play span').textContent='Test audio';$('#player-state').textContent='Synthetic test tone · no radio reception';}
   }catch(error){toast(error.message);}
 });
 document.addEventListener('input',event=>{
   if(event.target.id==='mode-select'&&$('#selected-mode')) $('#selected-mode').textContent=event.target.value;
   if(event.target.id==='channel-search'){
     const query=event.target.value.toLowerCase();
-    $$('.channel-row').forEach(row=>{row.hidden=!row.textContent.toLowerCase().includes(query);});
+    $$('.channel-row').forEach(row=>{const target=row.closest('.vhf-channel-choice')||row;target.hidden=!row.textContent.toLowerCase().includes(query);});
   }
   if(event.target.id==='audio-volume')audio.volume=Number(event.target.value);
 });
@@ -197,11 +203,11 @@ document.addEventListener('submit',async event=>{
   }catch(error){toast(error.message);}
 });
 audio.volume=0.5;
-audio.addEventListener('playing',()=>{if(audio.paused||!audio.getAttribute('src'))return;$('#player-state').textContent='Playing synthetic test tone · this device only';$('#audio-play span').textContent='Pause';});
+audio.addEventListener('playing',()=>{if(audio.paused||!audio.getAttribute('src'))return;const live=audio.getAttribute('src').includes('/live.mp3');$('#player-state').textContent=live?'Playing live NFM · this device only':'Playing synthetic test tone · this device only';$('#audio-play span').textContent=live?'Test audio':'Pause';});
 audio.addEventListener('pause',()=>{$('#audio-play span').textContent='Test audio';if(audio.getAttribute('src'))$('#player-state').textContent='Audio paused · this device only';});
 audio.addEventListener('ended',()=>{$('#audio-play span').textContent='Test audio';$('#player-state').textContent='Test complete · no radio reception';});
 audio.addEventListener('error',()=>{$('#player-state').textContent='Audio unavailable. Check connection and try again.';});
-audio.addEventListener('waiting',()=>{$('#player-state').textContent='Buffering synthetic test tone…';});
+audio.addEventListener('waiting',()=>{$('#player-state').textContent=audio.getAttribute('src')?.includes('/live.mp3')?'Buffering live receiver audio…':'Buffering synthetic test tone…';});
 window.addEventListener('popstate',()=>navigate(location.pathname,false));
 window.addEventListener('pagehide',()=>{clearTimeout(pollTimer);socket?.close();audio.pause();});
 setupPage();refreshState();connectEvents();

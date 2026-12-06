@@ -16,9 +16,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends libusb-1.0-0 \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --gid 10002 sdr-radio && useradd --uid 10002 --gid sdr-radio --no-create-home sdr-radio
 COPY --from=builder /opt/rtlsdr /opt/rtlsdr
+COPY deployment/requirements-radio.lock /tmp/requirements-radio.lock
+RUN pip install --no-cache-dir --require-hashes -r /tmp/requirements-radio.lock
 WORKDIR /opt/radio
 COPY services/radio/sdr_radio ./sdr_radio
 RUN dpkg-query -W > /opt/rtlsdr/share/system-packages.txt
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 LD_LIBRARY_PATH=/opt/rtlsdr/lib SDR_RADIO_STATE=/var/lib/sdr-radio/status.json
+ENV OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 LD_LIBRARY_PATH=/opt/rtlsdr/lib SDR_RADIO_STATE=/var/lib/sdr-radio/status.json
 USER 10002:10002
-CMD ["python", "-m", "sdr_radio"]
+CMD ["python", "-m", "sdr_radio.live"]

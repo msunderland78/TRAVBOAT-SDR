@@ -7,6 +7,7 @@ WORKDIR /opt/app
 COPY deployment/requirements.lock /tmp/requirements.lock
 RUN pip install --no-cache-dir --require-hashes -r /tmp/requirements.lock
 COPY services/api services/api
+COPY config/bands config/bands
 COPY web/templates web/templates
 COPY web/static web/static
 RUN mkdir -p assets /var/lib/sdr \

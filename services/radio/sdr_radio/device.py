@@ -1,6 +1,8 @@
 """Explicit ctypes bindings to our pinned, bias-tee-off librtlsdr build."""
 
 import ctypes as c
+import queue
+import threading
 
 TUNERS = {
     0: "Unknown",
@@ -24,6 +26,12 @@ class DeviceError(Exception):
 class Device:
     def __init__(self, serial, library="/opt/rtlsdr/lib/librtlsdr.so.0"):
         self.serial = serial
+        self.samples = queue.Queue(maxsize=8)
+        self.thread = None
+        self.dropped_samples = 0
+        self.sample_count = 0
+        self.read_result = None
+        self.callback_type = c.CFUNCTYPE(None, c.POINTER(c.c_ubyte), c.c_uint32, c.c_void_p)
         self.lib = c.CDLL(library)
         self.handle = c.c_void_p()
         self._bind("rtlsdr_get_device_count", [], c.c_uint32)
@@ -42,6 +50,19 @@ class Device:
         self._bind("rtlsdr_get_direct_sampling", [c.c_void_p])
         self._bind("rtlsdr_get_freq_correction", [c.c_void_p])
         self._bind("rtlsdr_get_sample_rate", [c.c_void_p], c.c_uint32)
+
+        self._bind("rtlsdr_set_center_freq", [c.c_void_p, c.c_uint32])
+        self._bind("rtlsdr_get_center_freq", [c.c_void_p], c.c_uint32)
+        self._bind("rtlsdr_set_sample_rate", [c.c_void_p, c.c_uint32])
+        self._bind("rtlsdr_set_tuner_gain_mode", [c.c_void_p, c.c_int])
+        self._bind("rtlsdr_set_tuner_gain", [c.c_void_p, c.c_int])
+        self._bind("rtlsdr_set_freq_correction", [c.c_void_p, c.c_int])
+        self._bind("rtlsdr_reset_buffer", [c.c_void_p])
+        self._bind(
+            "rtlsdr_read_async",
+            [c.c_void_p, self.callback_type, c.c_void_p, c.c_uint32, c.c_uint32],
+        )
+        self._bind("rtlsdr_cancel_async", [c.c_void_p])
 
     def _bind(self, name, args, result=c.c_int):
         f = getattr(self.lib, name)
@@ -118,7 +139,64 @@ class Device:
         if strings[2].value.decode("utf-8", "replace") != self.serial:
             raise DeviceError(-99, "Receiver identity changed")
 
+    def start(self, frequency_hz, gain_db, ppm):
+        from .dsp import IQ_RATE, BLOCK_BYTES
+
+        self.stop()
+        if self.lib.rtlsdr_get_freq_correction(self.handle) != ppm:
+            self._check(
+                self.lib.rtlsdr_set_freq_correction(self.handle, ppm), "Frequency correction"
+            )
+        self._check(self.lib.rtlsdr_set_sample_rate(self.handle, IQ_RATE), "Sample rate")
+        self._check(
+            self.lib.rtlsdr_set_tuner_gain_mode(self.handle, int(gain_db is not None)), "Gain mode"
+        )
+        if gain_db is not None:
+            self._check(
+                self.lib.rtlsdr_set_tuner_gain(self.handle, round(gain_db * 10)), "Gain setting"
+            )
+        self._check(
+            self.lib.rtlsdr_set_center_freq(self.handle, frequency_hz + IQ_RATE // 4), "Tuning"
+        )
+        actual = self.lib.rtlsdr_get_center_freq(self.handle)
+        if actual != frequency_hz + IQ_RATE // 4:
+            raise DeviceError(-99, "Tuning readback")
+        self._check(self.lib.rtlsdr_reset_buffer(self.handle), "Sample buffer reset")
+        while not self.samples.empty():
+            self.samples.get_nowait()
+        self.read_result = None
+
+        def callback(buffer, length, _):
+            self.sample_count += length // 2
+            try:
+                self.samples.put_nowait(c.string_at(buffer, length))
+            except queue.Full:
+                self.dropped_samples += length // 2
+
+        self.callback = self.callback_type(callback)
+
+        def acquire():
+            self.read_result = self.lib.rtlsdr_read_async(
+                self.handle, self.callback, None, 8, BLOCK_BYTES
+            )
+
+        self.thread = threading.Thread(target=acquire, name="rtl-usb", daemon=True)
+        self.thread.start()
+
+    def stop(self):
+        if self.thread:
+            # cancel can race the native async initialization; retry until joined.
+            for _ in range(30):
+                self.lib.rtlsdr_cancel_async(self.handle)
+                self.thread.join(0.1)
+                if not self.thread.is_alive():
+                    break
+            if self.thread.is_alive():
+                raise RuntimeError("USB reader failed to stop; supervisor must restart")
+            self.thread = None
+
     def close(self):
+        self.stop()
         if self.handle:
             self.lib.rtlsdr_close(self.handle)
             self.handle = c.c_void_p()

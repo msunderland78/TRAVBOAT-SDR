@@ -1,0 +1,99 @@
+"use strict";
+const controllerId=sessionStorage.getItem('sdr-controller')||crypto.randomUUID();
+sessionStorage.setItem('sdr-controller',controllerId);
+let liveWanted=false,liveKey=null,radioCommandPending=false;
+const liveStates=['receiving','scanning','holding'];
+function localAudioStop(){liveWanted=false;liveKey=null;audio.pause();audio.removeAttribute('src');audio.load();setText('player-state','Audio stopped on this device.');setText('live-play','Listen live');}
+function setupVHF(){
+  if(!$('#vhf-state'))return;
+  const r=lastState?.receiver;
+  const gains=r?.identity?.gain_steps_db||[];
+  if($('#vhf-gain').options.length===1)for(const gain of gains){const option=document.createElement('option');option.value=gain;option.textContent=gain.toFixed(1)+' dB';$('#vhf-gain').append(option);}
+  if(r?.task==='marine-vhf'){
+    $('#vhf-gain').value=r.configured_gain_db===null?'auto':String(r.configured_gain_db);
+    $('#vhf-squelch').value=r.squelch_db??6;
+    $('#vhf-ppm').value=r.identity?.frequency_correction_ppm??0;
+    $('#vhf-duration').value=String(r.duration_seconds||1800);
+    if(r.scan){$('#vhf-dwell').value=r.scan.dwell;$('#vhf-hang').value=r.scan.hang;}
+    setText('vhf-squelch-value',Number($('#vhf-squelch').value)===0?'Open':$('#vhf-squelch').value+' dB above noise');
+  }
+}
+function drawVHFSpectrum(r){
+  const canvas=$('#vhf-spectrum');if(!canvas)return;
+  const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
+  ctx.clearRect(0,0,w,h);ctx.font='16px system-ui';ctx.strokeStyle='#223349';ctx.fillStyle='#8293ac';
+  for(let db=-100;db<=0;db+=20){const y=20+(0-db)/100*(h-55);ctx.beginPath();ctx.moveTo(50,y);ctx.lineTo(w-15,y);ctx.stroke();ctx.fillText(String(db),3,y+5);}
+  if(!r.metrics?.spectrum_dbfs){ctx.fillText('Waiting for live samples',w/2-90,h/2);return;}
+  const bins=r.metrics.spectrum_dbfs;
+  ctx.beginPath();ctx.strokeStyle='#4dd9c0';ctx.lineWidth=2;
+  bins.forEach((db,i)=>{const x=50+i/(bins.length-1)*(w-65),y=20+(0-Math.max(-100,Math.min(0,db)))/100*(h-55);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.stroke();
+  ctx.fillStyle='#acbed5';[-96000,0,96000].forEach((delta,i)=>ctx.fillText(((r.frequency_hz+delta)/1e6).toFixed(3),50+i*(w-145)/2,h-7));
+}
+function renderVHF(state){
+  const r=state.receiver,active=liveStates.includes(r.state),listening=['receiving','holding'].includes(r.state);
+  $('#global-radio-stop').disabled=!active||radioCommandPending;
+  $('#live-play').disabled=!active;
+  if($('#vhf-state')){
+    if($('#vhf-gain').options.length===1&&r.identity?.gain_steps_db?.length)setupVHF();
+    const labels={receiving:'Receiving',scanning:'Scanning',holding:'Holding on activity',idle:'Idle',backend_stale:'Status stale'};
+    setText('vhf-state',labels[r.state]||r.state.replaceAll('_',' '));setText('vhf-owner',r.owner?(r.owner+(r.owner_client_id===controllerId?' · this browser':' · another browser')):'Unclaimed');
+    setText('vhf-remaining',active?Math.ceil((r.remaining_seconds||0)/60)+' min':'—');setText('vhf-reason',r.reason);
+    setText('vhf-frequency',active&&r.frequency_hz?(r.frequency_hz/1e6).toFixed(3):'—');
+    const channel=$$('.channel-row').find(x=>Number(x.dataset.hz)===r.frequency_hz);
+    setText('vhf-channel',active?(channel?'CH '+channel.dataset.label:'Direct carrier'):'No active carrier');
+    setText('vhf-rx-badge',listening?'LIVE NFM':r.state==='scanning'?'SCAN':'IDLE');
+    const metric=r.metrics;setText('vhf-level',metric?metric.signal_dbfs.toFixed(1)+' dBFS':'—');setText('vhf-snr',metric?metric.above_noise_db.toFixed(1)+' dB':'—');setText('vhf-gate',metric?(metric.squelch_open?'Open':'Closed'):'—');
+    setText('vhf-samples',active?(r.samples_acquired||0).toLocaleString()+' IQ samples · '+(r.queue_dropped_samples||0)+' samples dropped by software queue · USB transport loss unmeasured':'Acquisition stopped. USB transport loss is not measured.');
+    setText('vhf-spectrum-caption',metric?'Live ±96 kHz · relative dBFS per FFT bin · '+new Date(r.observed_at*1000).toLocaleTimeString():'No current spectrum.');
+    setText('vhf-scan-state',r.scan?'Scan '+r.scan.phase+' · '+(r.scan.index+1)+' / '+r.scan.frequencies.length+' selected carriers':'Scan visits selected channels in sequence; it does not monitor them simultaneously.');
+    const other=active&&r.owner_client_id!==controllerId;
+    $('#vhf-takeover').hidden=!other;
+    $$('[data-vhf-action]').forEach(b=>{const action=b.dataset.vhfAction;b.disabled=radioCommandPending||!state.vhf_available||(!r.identity&&action!=='stop')||(other&&!b.dataset.takeover&&action!=='stop')||(['settings','stop'].includes(action)&&!active)||(action==='resume'&&!r.scan);});
+    const tbody=$('#vhf-history');tbody.replaceChildren();
+    for(const observation of (r.history||[]).slice(0,12)){
+      const tr=document.createElement('tr');for(const value of [new Date(observation.at*1000).toLocaleTimeString(),(observation.frequency_hz/1e6).toFixed(3),observation.signal_dbfs+' dBFS',observation.above_noise_db+' dB']){const td=document.createElement('td');td.textContent=value;tr.append(td);}tbody.append(tr);
+    }
+    if(!tbody.children.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=4;td.textContent='No observations yet.';tr.append(td);tbody.append(tr);}
+    drawVHFSpectrum(r);
+  }
+  syncLive(state);
+}
+async function syncLive(state=lastState){
+  if(!liveWanted||!state)return;
+  const r=state.receiver;
+  if(!['receiving','holding'].includes(r.state)){
+    if(liveKey){audio.pause();audio.removeAttribute('src');audio.load();liveKey=null;}
+    setText('player-state',r.state==='scanning'?'Scan searching · audio resumes on activity':'Live audio waiting · '+r.reason);return;
+  }
+  const key=r.boot_id+':'+r.epoch;if(key===liveKey)return;
+  audio.pause();audio.removeAttribute('src');audio.load();liveKey=key;
+  audio.src='/api/v1/audio/live.mp3?boot_id='+encodeURIComponent(r.boot_id)+'&epoch='+r.epoch;
+  setText('player-state','Buffering live NFM · '+(r.frequency_hz/1e6).toFixed(3)+' MHz');
+  try{await audio.play();setText('live-play','Mute live');}catch(error){if(error.name==='NotAllowedError'){liveWanted=false;setText('player-state','Press Listen live to allow playback on this device.');}else if(error.name!=='AbortError'){liveKey=null;}}
+}
+async function sendVHF(action,takeover=false){
+  if(radioCommandPending||!lastState)return;
+  const r=lastState.receiver;
+  if(!r.boot_id){toast('Receiver status is unavailable.');return;}
+  const value=(id,fallback)=>$('#'+id)?.value??fallback;
+  const payload={request_id:crypto.randomUUID(),module:'marine-vhf',action,expected_revision:r.revision,boot_id:r.boot_id,client_id:controllerId,takeover,
+    frequency_hz:selectedHz,gain_db:value('vhf-gain','auto')==='auto'?null:Number(value('vhf-gain','auto')),ppm:Number(value('vhf-ppm',0)),squelch_db:Number(value('vhf-squelch',6)),
+    duration_seconds:Number(value('vhf-duration',1800)),frequencies:[...new Set($$('.vhf-scan-choice:checked').map(x=>Number(x.value)))],dwell_seconds:Number(value('vhf-dwell',.8)),hang_seconds:Number(value('vhf-hang',2))};
+  if(action==='stop')localAudioStop();
+  else if(liveWanted){audio.pause();audio.removeAttribute('src');audio.load();liveKey=null;}
+  radioCommandPending=true;renderVHF(lastState);
+  try{await api('receiver/commands',{method:'POST',body:JSON.stringify(payload)});await refreshState();if(['tune','scan','seek'].includes(action)){liveWanted=true;syncLive();}toast(action==='stop'?'Receiver stopped.':'Receiver command confirmed.');}
+  catch(error){await refreshState();toast(error.message);}
+  finally{radioCommandPending=false;renderVHF(lastState);}
+}
+document.addEventListener('click',async event=>{
+  const b=event.target.closest('button');if(!b||b.disabled)return;
+  if(b.dataset.vhfAction)await sendVHF(b.dataset.vhfAction,b.dataset.takeover==='true');
+  if(b.id==='global-radio-stop')await sendVHF('stop');
+  if(b.id==='live-play'){if(liveWanted)localAudioStop();else{liveWanted=true;liveKey=null;syncLive();}}
+  if(b.dataset.vhfPrevious){const choices=$$('.channel-row'),index=choices.findIndex(x=>Number(x.dataset.hz)===selectedHz),next=choices[(Math.max(index,0)+Number(b.dataset.vhfPrevious)+choices.length)%choices.length];selectFrequency(Number(next.dataset.hz),next.dataset.label,next.dataset.purpose);}
+  if(b.id==='vhf-scan-presets'){const frequencies=new Set($$('.preset-load').map(x=>Number(x.dataset.hz)));$$('.vhf-scan-choice').forEach(x=>x.checked=!x.disabled&&frequencies.has(Number(x.value)));toast('Saved frequencies selected for scanning.');}
+});
+document.addEventListener('input',event=>{if(event.target.id==='vhf-squelch')setText('vhf-squelch-value',Number(event.target.value)===0?'Open':event.target.value+' dB above noise');});
+audio.addEventListener('ended',()=>{if(liveWanted){liveKey=null;setTimeout(()=>syncLive(),1000);}});
+setupVHF();

@@ -7,17 +7,24 @@ dongle connected directly to BOATPI5**. The goal is an interactive website at
 bands, plays received audio through the browser device's speakers, and can
 eventually share decoded AIS or other data with agreed consumers.
 
-**Status: live Home receiver status running on BOATPI5, 2026-12-06.** All eleven pages,
-local login, live USB-presence status, saved frequency presets/preferences and a
-synthetic browser-audio test are available on HTTPS **9443**. Unfinished
-reception/decoding controls are marked and disabled; selecting a frequency does
-not tune the dongle. NGINX/API and a dedicated receiver run in three ARM64
-containers. Home now shows actual device/tuner/serial, USB access, clocks, gain
-capabilities, service freshness and BOATPI5 health. Only the selected dongle's
-DVB interface was released; its receiver is open and idle. Acquisition, reception
-surveys, Marine VHF audio, other decoders, GPS and exports remain disabled.
-The owner selected **Home status before Marine VHF**. See the
-[live status record](docs/operations/home-status.md).
+**Status: Marine VHF listening is deployed for testing on BOATPI5, 2026-12-06.**
+All eleven pages, login, saved presets/preferences and synthetic audio remain
+available on HTTPS **9443**. After approving Home, the owner selected Marine VHF.
+The NGINX/API/receiver Compose deployment now supports live NFM tuning, CH 16/CH 9,
+U.S. ship/shore channel choices, squelch/gain/PPM, scan/seek/stop, current-passband
+spectrum, activity and shared browser audio. Explicit control handover protects
+another browser's task. Local mute/volume do not stop the receiver.
+
+Home continues to show actual dongle/tuner identity, current task/frequency,
+service freshness and host health without reopening USB. Acquisition starts only
+on an explicit command, has a visible duration and returns idle after service
+recovery. The owner reports supplied telescopic antennas and a location about
+five miles inland. Live sampling/streaming pass; intelligible CH 16 voice and
+local coverage still need listening validation. Full-band sweep, Home reception
+survey, other radio/decoder modules, GPS and exports remain unfinished.
+See [VHF operations](docs/operations/vhf.md),
+[validation](docs/testing/2026-12-06-vhf.md) and
+[ADR 0004](docs/decisions/0004-vhf-acquisition-and-audio.md).
 
 The URL is saved in ignored `local/access/website-url.txt`, with login details in
 `local/access/SDR-login.txt` on this workstation. Per owner instruction, the SDR
@@ -48,7 +55,8 @@ bypass**, as the owner requests, expiring no earlier than the end of December
 2028; the installed leaf expires **2029-01-02 00:00 UTC**. The owner already has an internal
 CA for later migration. Do not create a new CA or require client trust installation
 now. Real-browser bypass and audible playback are separate acceptance checks
-from automation. Receiver/decoder choices remain planned.
+from automation. The first NFM path uses native NumPy/SciPy operations under Python 3.14; other
+DSP modes/decoders remain planned.
 
 Gitea: <https://gitea.sundesign.local:3500/sundema/TRAVBOAT-SDR.git>
 
@@ -85,7 +93,7 @@ Provide a searchable regional marine channel list with channel number, receive
 frequency and purpose, a large selected-channel/frequency display, previous/next
 channel controls, direct frequency entry and favorites. Include quick access to
 CH 16 and CH 9 using the verified channel plan. Receiving **CH 16 at 156.800 MHz
-in NFM**, with intelligible browser audio, is one of the first future goals.
+in NFM**, with intelligible browser audio, remains an early acceptance goal.
 Receive NFM voice and send its audio to the listening browser's speakers.
 
 Offer squelch, channel-list scanning, seek, stop, a signal meter, timestamped
@@ -333,7 +341,7 @@ docs/                   Requirements, sources, roadmap and session handoff
   planning/             Per-module steps, validation and operations workbook
   research/             Dated radio/driver/decoder findings and upstream snapshot
   testing/              Validation evidence and acceptance boundaries
-services/               Python API; future receiver and worker contracts
+services/               Python API and live NFM receiver; future offline worker
 web/                    Eleven-page HTML templates, responsive CSS and JavaScript
 tests/                  API tests and explicit browser smoke runner
 scripts/                Scaffold checks, commit and sync helpers
