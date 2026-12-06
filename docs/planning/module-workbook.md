@@ -32,6 +32,11 @@ requirements still apply when changing bands.
 
 ## 1. Home / RTL-SDR
 
+**Current milestone, 2026-12-06:** live device identity, exclusive idle ownership,
+software/host status, read-only Refresh and stale/error handling are deployed.
+See [evidence](../operations/home-status.md). The owner selected this before Marine
+VHF. Acquisition, Stop/switch controls and reception surveys remain later gates.
+
 **Prerequisites:** F1 for application status; R0 for real hardware state; capture
 engine for the optional reception survey.
 

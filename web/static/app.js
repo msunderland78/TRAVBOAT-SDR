@@ -2,7 +2,7 @@
 const $ = (s, root=document) => root.querySelector(s);
 const $$ = (s, root=document) => [...root.querySelectorAll(s)];
 const csrf = $('meta[name="csrf-token"]').content;
-let selectedHz=0, pageRequest, lastState, toastTimer, socket, pollTimer;
+let selectedHz=0, pageRequest, lastState, lastStateAt=0, toastTimer, socket, pollTimer;
 const audio=$('#audio');
 
 function toast(message) {
@@ -34,7 +34,7 @@ function setupPage() {
   if(p.dataset.mode) selectFrequency(Number(p.dataset.initial), $('#channel-label').textContent, $('#channel-purpose').textContent);
   if($('#secure-context')) $('#secure-context').textContent=window.isSecureContext?'Available':'Not available';
   if($('#worklet-support')) $('#worklet-support').textContent=('AudioWorkletNode' in window)?'Detected; untested':'Not available';
-  if(lastState) renderState(lastState);
+  if(lastState) renderState(lastState,false);
 }
 async function navigate(url, push=true) {
   if(pageRequest) pageRequest.abort();
@@ -54,24 +54,84 @@ async function navigate(url, push=true) {
     window.scrollTo({top:0,behavior:'instant'});
   } catch(error) {if(error.name!=='AbortError')toast(error.message);}
 }
-function renderState(state) {
-  lastState=state;
-  const conn=$('#connection-state'); conn.textContent='Connected';conn.classList.add('online');
-  if($('#uptime')) $('#uptime').textContent=Math.floor(state.uptime_seconds/3600)+'h '+Math.floor(state.uptime_seconds%3600/60)+'m';
+function duration(seconds) {
+  if(!Number.isFinite(seconds))return 'Unavailable';
+  const days=Math.floor(seconds/86400), hours=Math.floor(seconds%86400/3600), minutes=Math.floor(seconds%3600/60);
+  return (days?days+'d ':'')+hours+'h '+minutes+'m';
+}
+function setText(id,value){const el=$('#'+id);if(el)el.textContent=value??'Unavailable';}
+function renderReceiver(state) {
+  if(!$('#receiver-tuner'))return;
+  const r=state.receiver, id=r.identity, host=state.inventory_stale?{}:(state.inventory?.host||{});
+  const usb=state.inventory_stale?null:state.inventory?.usb?.[0];
+  const labels={idle:'Connected · idle',starting:'Starting',absent:'Receiver disconnected',busy:'Receiver busy',permission_denied:'USB permission denied',ambiguous:'Ambiguous USB identity',error:'Receiver error',stopped:'Receiver stopped',backend_stale:'Receiver status stale',backend_unavailable:'Receiver service unavailable',not_configured:'Receiver not configured'};
+  const title=labels[r.state]||'Receiver unavailable';
+  setText('usb-state',title);setText('usb-detail',r.reason);
+  setText('receiver-badge',title);$('#receiver-badge').classList.toggle('positive',r.state==='idle');
+  setText('receiver-product',id?[id.manufacturer,id.product].join(' · '):usb?.product);
+  setText('receiver-serial',id?.serial);setText('receiver-tuner',id?.tuner);
+  setText('receiver-usb',usb?'USB '+usb.speed_mbps+' Mbit/s · port '+usb.usb_port:'No fresh USB observation');
+  setText('receiver-driver',usb?(usb.driver==='usbfs'?'Userspace USB · usbfs':usb.driver||'Released for userspace SDR'):'Unknown');
+  setText('receiver-access',r.state==='idle'?'Open in receiver service':r.access?.reason||r.reason);
+  setText('receiver-sampling',id?.sampling_mode);
+  const gains=id?.gain_steps_db||[];
+  setText('receiver-gains',gains.length?gains[0].toFixed(1)+' to '+gains.at(-1).toFixed(1)+' dB · '+gains.length+' steps':'Unavailable');
+  setText('receiver-clocks',id?(id.rtl_clock_hz/1e6).toFixed(1)+' / '+(id.tuner_clock_hz/1e6).toFixed(1)+' MHz':'Unavailable');
+  setText('receiver-ppm',id?id.frequency_correction_ppm+' ppm (configured)':'Unavailable');
+  setText('receiver-bias',id?'Off requested · software locked off':'Unknown');
+  setText('receiver-task',r.state==='idle'?'Idle · no acquisition':r.task||'No active acquisition');
+  setText('receiver-owner',r.state==='idle'?'Dedicated receiver service':'Not confirmed');
+  setText('receiver-frequency',r.frequency_hz?r.frequency_hz+' Hz':'Not tuned');
+  setText('receiver-rate',id?.configured_sample_rate_hz?id.configured_sample_rate_hz+' samples/s':'Not configured');
+  setText('receiver-loss','Not measured · acquisition idle');
+  setText('receiver-uptime',duration(r.uptime_seconds));
+  setText('receiver-age',r.observation_age_seconds===null?'No observation':r.observation_age_seconds+' seconds');
+  setText('receiver-reason',r.reason+(r.access_stale?' Host access observation is stale.':''));
+  setText('receiver-version',r.backend_version?'v'+r.backend_version:'Unavailable');
+  setText('receiver-library',r.driver_revision?'RTL-SDR Blog · '+r.driver_revision.slice(0,12)+' · bias-tee-off patch':'Unavailable');
+  setText('receiver-opens',r.open_attempts??'Unavailable');
+  setText('host-identity',host.hostname?host.hostname+' / '+host.architecture:'Unavailable');
+  setText('host-uptime',duration(host.uptime_seconds));
+  setText('host-memory',host.memory_total_bytes?(host.memory_available_bytes/1073741824).toFixed(1)+' / '+(host.memory_total_bytes/1073741824).toFixed(1)+' GiB':'Unavailable');
+  setText('host-load',host.load_average?host.load_average.map(v=>v.toFixed(2)).join(' / ')+' · '+host.cpu_count+' CPUs':'Unavailable');
+  setText('host-temperature',Number.isFinite(host.temperature_c)?host.temperature_c.toFixed(1)+' °C · '+host.temperature_sensor:'Unavailable');
+  setText('host-kernel',host.kernel);
+}
+function renderState(state, received=true) {
+  if(received){
+    lastState=state;
+    lastStateAt=performance.now();
+    const conn=$('#connection-state'); conn.textContent='Connected';conn.classList.add('online');
+  }
+  if($('#uptime')) $('#uptime').textContent=duration(state.uptime_seconds);
   if($('#usb-state')) {
     const items=state.inventory?.usb||[];
     $('#usb-state').textContent=state.inventory_stale?'USB status unavailable':items.length?'USB receiver detected':'No RTL USB device found';
     $('#usb-detail').textContent=state.inventory_stale?'No fresh host observation. Reception is not enabled.':items.length?(items[0].driver||'No kernel driver')+' · reception not enabled':'Connect the receiver to BOATPI5. No RF task is running.';
     $('#inventory-age').textContent=state.inventory_age_seconds===null?'No observation':Math.round(state.inventory_age_seconds)+' seconds'+(state.inventory_stale?' · stale':'');
   }
+  renderReceiver(state);
   $('#audio-play').disabled=!state.audio_test_available;
+  if(!received)ageStatus();
+}
+function ageStatus(){
+  if(!lastState)return;
+  const elapsed=(performance.now()-lastStateAt)/1000;
+  const state={...lastState,receiver:{...lastState.receiver}};
+  if(state.receiver.observation_age_seconds!==null)state.receiver.observation_age_seconds=Math.round((state.receiver.observation_age_seconds+elapsed)*10)/10;
+  if(elapsed>12){
+    Object.assign(state.receiver,{state:'backend_stale',identity:null,task:null,frequency_hz:null,reason:'No recent website update. Current receiver readiness is unknown.'});
+    $('#connection-state').textContent='Disconnected';$('#connection-state').classList.remove('online');
+  }
+  if(elapsed+(state.inventory_age_seconds||0)>90)state.inventory_stale=true;
+  renderReceiver(state);
 }
 async function refreshState(){try{renderState(await api('state'));}catch(error){$('#connection-state').textContent='Disconnected';$('#connection-state').classList.remove('online');}}
 function connectEvents(){
   const scheme=location.protocol==='https:'?'wss:':'ws:';
   socket=new WebSocket(scheme+'//'+location.host+'/api/v1/events');
   socket.onmessage=event=>{try{const message=JSON.parse(event.data);if(message.type==='snapshot')renderState(message.state);}catch{/* Next snapshot repairs the view. */}};
-  socket.onclose=()=>{pollTimer=setTimeout(()=>{refreshState();connectEvents();},5000);};
+  socket.onclose=()=>{$('#connection-state').textContent='Disconnected';$('#connection-state').classList.remove('online');pollTimer=setTimeout(()=>{refreshState();connectEvents();},5000);};
   socket.onerror=()=>socket.close();
 }
 async function refreshPresets(){
@@ -145,3 +205,6 @@ audio.addEventListener('waiting',()=>{$('#player-state').textContent='Buffering 
 window.addEventListener('popstate',()=>navigate(location.pathname,false));
 window.addEventListener('pagehide',()=>{clearTimeout(pollTimer);socket?.close();audio.pause();});
 setupPage();refreshState();connectEvents();
+setInterval(ageStatus,1000);
+window.addEventListener('online',refreshState);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){ageStatus();refreshState();}});

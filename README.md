@@ -7,12 +7,17 @@ dongle connected directly to BOATPI5**. The goal is an interactive website at
 bands, plays received audio through the browser device's speakers, and can
 eventually share decoded AIS or other data with agreed consumers.
 
-**Status: website foundation running on BOATPI5, 2026-12-06.** All eleven pages,
+**Status: live Home receiver status running on BOATPI5, 2026-12-06.** All eleven pages,
 local login, live USB-presence status, saved frequency presets/preferences and a
 synthetic browser-audio test are available on HTTPS **9443**. Unfinished
 reception/decoding controls are marked and disabled; selecting a frequency does
-not tune the dongle. NGINX and Python run in two ARM64 Compose containers.
-Live reception, decoders, GPS and exports remain disabled; the DVB driver is unchanged.
+not tune the dongle. NGINX/API and a dedicated receiver run in three ARM64
+containers. Home now shows actual device/tuner/serial, USB access, clocks, gain
+capabilities, service freshness and BOATPI5 health. Only the selected dongle's
+DVB interface was released; its receiver is open and idle. Acquisition, reception
+surveys, Marine VHF audio, other decoders, GPS and exports remain disabled.
+The owner selected **Home status before Marine VHF**. See the
+[live status record](docs/operations/home-status.md).
 
 The URL is saved in ignored `local/access/website-url.txt`, with login details in
 `local/access/SDR-login.txt` on this workstation. Per owner instruction, the SDR
@@ -31,7 +36,7 @@ and upstream revisions. The owner subsequently requested the
 [testing/deployment workbook](docs/planning/validation-and-operations.md).
 
 The architecture is **Docker Compose with NGINX, a Python web/API service,
-one future receiver service, and an optional offline decoding worker**. Use FastAPI,
+one receiver service, and an optional future offline decoding worker**. Use FastAPI,
 HTML templates, responsive CSS and small JavaScript modules; native DSP/decoders
 run under Python control. Build the entire eleven-page shell first, including
 login, persistence, status and browser audio tests. Then select modules in any
@@ -267,10 +272,13 @@ links to supporting detail must not replace the page requirements above.
 
 Read [AGENTS.md](AGENTS.md), the [handoff](docs/handoff.md),
 [requirements](docs/requirements.md), [research](docs/research/README.md) and
-[roadmap](docs/roadmap.md). F0/F1 is deployed; finish the physical-browser checks,
-then R0 shared receiver access and owner-selected modules.
+[roadmap](docs/roadmap.md). F0/F1 and live Home identity/readiness are deployed.
+Finish Home feedback, then shared acquisition and the selected live module.
+Receiver access is implemented; physical hotplug, RF acquisition, antenna and
+sample-loss gates remain open. [ADR 0003](docs/decisions/0003-receiver-status-service.md)
+records the selected driver, bias-tee-off patch and exclusive status service.
 [ADR 0002](docs/decisions/0002-container-website-architecture.md) separates the
-selected website stack from proposed radio/decoder services. Python dependencies
+selected website stack from the remaining acquisition/decoder work. Python dependencies
 are locked and base images have exact digests. Antennas, regional packs and live
 integration endpoints remain inputs to their respective milestones.
 

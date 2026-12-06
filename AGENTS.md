@@ -17,8 +17,13 @@ Read [docs/implementation-plan.md](docs/implementation-plan.md), the
 The website foundation now runs on BOATPI5. Read the current
 [operations runbook](docs/operations/foundation.md) and
 [validation record](docs/testing/2026-12-06-foundation.md) before changing it.
-All eleven routes, login, presets/preferences, USB metadata and synthetic audio
-exist; live reception/decoding, GPS and exports remain disabled.
+All eleven routes, login, presets/preferences and synthetic audio exist.
+The owner now selects **working Home status before Marine VHF**. Read
+[the live status operations/evidence](docs/operations/home-status.md) and
+[ADR 0003](docs/decisions/0003-receiver-status-service.md). The third container
+opens only the selected dongle and publishes real identity/readiness. Refresh
+never opens/retunes it. RF acquisition/surveys, voice, decoding, GPS and exports
+remain disabled; do not describe USB readiness as successful reception.
 
 This independent repo owns the RTL-SDR application at `PROJECTS/SD-RADIO-AIS`
 (registry ID `radio`). The parent owns shared host infrastructure, NGINX entry,
@@ -212,7 +217,7 @@ root file to links or repository/Git procedures alone.
 ## Implementation boundaries
 
 - Preserve the selected Compose split: deployed NGINX gateway and Python web/API,
-  future single-owner radio supervisor and optional offline worker. See ADR 0002; package
+  single-owner receiver status service and future offline worker. See ADRs 0002/0003; package
   availability is not measured Pi compatibility. Use modern Python with HTML,
   responsive CSS and JavaScript for browser interaction/audio. Preserve native
   DSP/decoder implementations where appropriate.
@@ -239,7 +244,7 @@ root file to links or repository/Git procedures alone.
   uses DELETE journaling until the actual library's WAL patch gate is verified.
   Do not mount USB or Docker's socket into API/gateway. The parent owns
   `sdr.service`, private bindings/certificates and the metadata-only sysfs timer.
-  Runtime is `/srv/travboat-sdr/releases/foundation-20261206`; database state is
+  Runtime is `/srv/travboat-sdr/releases/home-status-20261206`; database state is
   `/var/lib/travboat-sdr/app`. Actual access details stay in ignored `local/access/`.
 - The owner explicitly requires the SDR login to match the BOATPI5 username and
   sudo password. It is a local Argon2-hashed app account, not PAM or SSH login;
@@ -274,6 +279,17 @@ root file to links or repository/Git procedures alone.
 - Source manuals remain in ignored `DOCUMENTS/` files with a tracked catalog.
   Captures, recordings, secrets and runtime state belong in ignored storage.
   Child exclusions apply independently of the parent. Review staged content.
+- Receiver UID 10002 receives one exact USB node/group, no network/capabilities
+  or Docker socket. Parent owns the protected serial selector, narrow udev rule,
+  DVB-interface detach and five-second resolver/timer. Never broaden this to all
+  Realtek devices: a separate CDC ACM device is attached. Keep `usbfs` ownership;
+  it is the userspace driver, not a conflicting DVB claim. Stop the resolver timer
+  before deliberately stopping the receiver, or it will restore it.
+- Keep the checksum-pinned Blog source and explicit bias-tee-off patch. Do not
+  remove the patch, enable antenna DC or write EEPROM as routine setup. The patch
+  suppresses EEPROM-forced power at open; actual antenna voltage is unmeasured.
+  Home shows the R820T/R820T2 family because the API does not distinguish them.
+  Module/USB presence, open/idle and acquisition are separate states.
 - Gitea origin is `https://gitea.sundesign.local:3500/sundema/TRAVBOAT-SDR.git`.
   Push only to Gitea; the owner manages GitHub mirroring. Preserve remote history.
 - Codex-generated commits use **CODEX <noreply@openai.com>** as both author

@@ -1,6 +1,6 @@
 [project]
 name = "travboat-sdr"
-version = "0.1.0"
+version = "0.2.0"
 description = "TRAVBOAT receive-only SDR website"
 requires-python = ">=3.14,<3.15"
 dependencies = [
@@ -21,7 +21,7 @@ dev = ["pytest==9.2.0", "httpx==0.28.1", "playwright==1.65.3", "ruff>=0.14,<1"]
 package = false
 
 [tool.pytest.ini_options]
-pythonpath = ["services/api"]
+pythonpath = ["services/api", "services/radio"]
 testpaths = ["tests"]
 
 [tool.ruff]

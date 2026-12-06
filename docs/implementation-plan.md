@@ -4,8 +4,10 @@
 plan. The eleven-page F0/F1 website foundation is deployed; see the
 [validation record](testing/2026-12-06-foundation.md) for executed checks and
 remaining physical-browser gates. The stages below retain their planned scope;
-they are not all implemented. R0 and live modules have not started. The owner
-confirms the dongle is unused and authorizes setup/testing, including releasing
+they are not all implemented. The owner next selected Home status before Marine
+VHF. R0 exact-device access and idle identity/readiness now run; acquisition,
+surveys and live modules have not started. See [status evidence](operations/home-status.md).
+The owner confirms the dongle is unused and authorizes setup/testing, including releasing
 its default driver at the receiver milestone.
 
 Build the complete website structure first. Then implement whichever radio

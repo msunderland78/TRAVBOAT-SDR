@@ -1,5 +1,8 @@
 # Validation evidence
 
+The subsequent [Home hardware-status record](../operations/home-status.md) adds
+actual USB identity/readiness, exclusive ownership and stale/recovery evidence.
+
 The [2026-12-06 foundation record](2026-12-06-foundation.md) distinguishes actual
 ARM64 deployment/API/browser/recovery evidence from remaining RF and physical-
 device acceptance. `make check` verifies source structure, documentation links,

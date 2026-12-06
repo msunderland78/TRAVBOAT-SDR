@@ -20,6 +20,7 @@ from . import __version__
 from .catalog import BY_ID, MODULES, PreferencesInput, PresetInput, ReceiverCommand
 from .config import Settings
 from .db import Store, User, LoginSession, Preset, Preference
+from .receiver_status import receiver_status
 
 
 def digest(value):
@@ -106,13 +107,7 @@ def create_app(settings: Settings | None = None):
             "host": "BOATPI5",
             "observed_at": time.time(),
             "uptime_seconds": round(time.monotonic() - started),
-            "receiver": {
-                "state": "not_configured",
-                "task": None,
-                "revision": 0,
-                "frequency_hz": None,
-                "reason": "Live receiver integration is not enabled.",
-            },
+            "receiver": receiver_status(settings.radio_status, settings.receiver_access),
             "inventory": inventory,
             "inventory_age_seconds": age,
             "inventory_stale": age is None or age > 90,

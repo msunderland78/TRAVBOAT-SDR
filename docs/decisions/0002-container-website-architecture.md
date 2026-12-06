@@ -56,6 +56,9 @@ licenses, self-signed bypass behavior and Pi coexistence are explicit validation
 gates. Parent coordination remains required for shared host changes. This ADR
 does not enable marine feeds, schedule unattended tests or claim RF success.
 
+The later [ADR 0003](0003-receiver-status-service.md) implements the receiver's
+identity/idle status subset. Acquisition/DSP/worker choices remain future work.
+
 ## Foundation implementation
 
 NGINX 1.30.8 and Python 3.14.10/FastAPI 0.165.2 run on actual BOATPI5 ARM64.

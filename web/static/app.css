@@ -9,3 +9,11 @@
 @media(max-width:700px){.signal-bars{display:none}}
 
 .skip-link:not(:focus){width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Home status uses actual backend observations; no synthetic reception gauge. */
+.status-overview{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.status-stack{display:grid;gap:18px;min-width:0}.detail-list dd{overflow-wrap:anywhere}
+.status-explanation{line-height:1.6}.software-details{margin-top:20px;border-top:1px solid var(--line);padding-top:18px}
+.software-details summary{cursor:pointer;color:inherit;font-weight:600;padding:8px 0}
+.survey-pending{margin-top:22px}.survey-pending button{margin-top:12px}
+@media(max-width:850px){.status-overview{grid-template-columns:1fr}.status-overview .detail-list dd{max-width:60%}}

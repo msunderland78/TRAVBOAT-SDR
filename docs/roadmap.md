@@ -1,8 +1,9 @@
 # Roadmap
 
 **2026-12-06:** research/planning and the deployed website foundation are complete
-as implementation milestones. Physical-browser acceptance is still in progress;
-R0/live reception is not implemented. The unused dongle is authorized for setup/testing.
+as implementation milestones. Physical-browser acceptance is still in progress.
+Live Home identity/readiness and exact-device access are now implemented at the
+owner's request, before Marine VHF. Acquisition/reception remain unimplemented.
 Follow the [implementation plan](implementation-plan.md),
 [module workbook](planning/module-workbook.md) and
 [validation workbook](planning/validation-and-operations.md).
@@ -41,9 +42,11 @@ Follow the [implementation plan](implementation-plan.md),
 
 ## R0 — Shared receiver foundation
 
-- [ ] Record actual antenna/coax/filter/LNA, tuner/library/mode and regional targets.
-- [ ] Release default DVB claim, establish scoped USB permission/mapping and
-  rollback; no repeated permission request needed solely for this authorized work.
+- [x] Open the exact selected receiver; query tuner/library/mode, clocks and gain capabilities.
+- [x] Release only its DVB interface; establish exact-node/group access and documented rollback.
+- [x] Add a dedicated idle receiver owner and live Home identity/readiness/freshness.
+- [x] Verify competing open is busy, Refresh preserves one open, and stale/recovery behavior.
+- [ ] Record antenna/coax/filter/LNA and regional targets before acquisition work.
 - [ ] Prove bounded acquisition, bias-tee-off settings, ownership, Stop, crash
   recovery and exact-device hotplug without disturbing navigation.
 - [ ] Add shared live audio/FFT path for listening modules; measure load/loss.
@@ -56,7 +59,8 @@ working page shell. Optional enhancements remain separately tracked per card.
 The order is the owner's choice: VHF → AIS → Aircraft Voice → ADS-B is supported.
 Marine Weather remains a priority; no preceding navigation tab must be completed.
 
-- [ ] Home live status and bounded survey (separate capability gates).
+- [x] Home live hardware/host status, versions, Refresh and stale/error handling.
+- [ ] Home bounded RF survey, cancellation and stored measured results.
 - [ ] Marine VHF NFM/audio, CH 16 observation, channels and scan/seek/stop.
 - [ ] Marine Weather continuous audio/channel comparison; SAME optional.
 - [ ] Aircraft Voice AM, regional 25/8.33 mapping and scan/audio.
@@ -81,8 +85,8 @@ Marine Weather remains a priority; no preceding navigation tab must be completed
 - [ ] Agree designated GPS and any AIS consumer contracts before enabling feeds.
 - [ ] Later migrate the same HTTPS entry to the owner's existing internal CA.
 
-Next useful work is remaining physical-browser feedback, then R0 and a selected
-module (Marine VHF/CH 16 is the early listening goal). Private SANs, account and
+Next useful work is Home feedback, then remaining R0 acquisition/receiver-task
+work and a selected module. Marine VHF/CH 16 remains the early listening goal. Private SANs, account and
 bindings are implemented. Antennas, regional packs, GPS source, AIS endpoints
 and capture quotas are resolved at their relevant milestone. Navigation inputs and SDR exports
 remain disabled. See the handoff for actual completed work, not these future gates.

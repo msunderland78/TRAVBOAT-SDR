@@ -1,0 +1,65 @@
+<div class="overview-grid status-overview">
+  <article class="panel receiver-overview">
+    <div class="panel-title"><h2>{{ icon('receiver') }} RTL-SDR Blog V3</h2><span class="mini-tag">RECEIVE ONLY</span></div>
+    <div class="device-status"><span class="status-orbit">{{ icon('receiver') }}</span><div><h3 id="usb-state">Checking USB presence</h3><p id="usb-detail" class="muted">Waiting for the receiver observation.</p></div></div>
+    <dl class="detail-list">
+      <div><dt>USB identity</dt><dd id="receiver-product">—</dd></div>
+      <div><dt>Serial number</dt><dd id="receiver-serial">—</dd></div>
+      <div><dt>Detected tuner</dt><dd id="receiver-tuner">—</dd></div>
+      <div><dt>USB connection</dt><dd id="receiver-usb">—</dd></div>
+      <div><dt>Kernel driver</dt><dd id="receiver-driver">—</dd></div>
+      <div><dt>USB access</dt><dd id="receiver-access">—</dd></div>
+      <div><dt>Sampling mode</dt><dd id="receiver-sampling">—</dd></div>
+      <div><dt>Supported gain</dt><dd id="receiver-gains">—</dd></div>
+      <div><dt>RTL / tuner clock</dt><dd id="receiver-clocks">—</dd></div>
+      <div><dt>Frequency correction</dt><dd id="receiver-ppm">—</dd></div>
+      <div><dt>Bias tee</dt><dd id="receiver-bias">—</dd></div>
+    </dl>
+    <p class="small muted">V3 model is owner-supplied. The tuner and USB identity above are read from this device. Bias-tee voltage is not physically measured.</p>
+  </article>
+  <div class="status-stack">
+    <article class="panel">
+      <div class="panel-title"><h2>{{ icon('radio') }} Receiver service</h2><span id="receiver-badge" class="status-pill">Checking</span></div>
+      <dl class="detail-list">
+        <div><dt>Doing now</dt><dd id="receiver-task">—</dd></div>
+        <div><dt>Receiver owner</dt><dd id="receiver-owner">—</dd></div>
+        <div><dt>Tuned frequency</dt><dd id="receiver-frequency">—</dd></div>
+        <div><dt>Configured sample rate</dt><dd id="receiver-rate">—</dd></div>
+        <div><dt>Sample loss</dt><dd id="receiver-loss">—</dd></div>
+        <div><dt>Service uptime</dt><dd id="receiver-uptime">—</dd></div>
+        <div><dt>Heartbeat age</dt><dd id="receiver-age">—</dd></div>
+      </dl>
+      <p id="receiver-reason" class="status-explanation muted" role="status">Waiting for the receiver service.</p>
+      <button id="refresh-status">{{ icon('refresh') }} Refresh status</button>
+      <p class="small muted">Refresh reads status only. It does not reopen, retune or start the dongle.</p>
+      <details class="software-details"><summary>Installed software</summary><dl class="detail-list">
+        <div><dt>Website</dt><dd>v{{ version }}</dd></div>
+        <div><dt>Receiver backend</dt><dd id="receiver-version">—</dd></div>
+        <div><dt>librtlsdr</dt><dd id="receiver-library">—</dd></div>
+        <div><dt>Device opens</dt><dd id="receiver-opens">—</dd></div>
+      </dl><p class="small muted">Version information only. Software updates are managed separately.</p></details>
+    </article>
+    <article class="panel">
+      <h2>{{ icon('settings') }} BOATPI5</h2>
+      <dl class="detail-list">
+        <div><dt>Host / architecture</dt><dd id="host-identity">—</dd></div>
+        <div><dt>Host uptime</dt><dd id="host-uptime">—</dd></div>
+        <div><dt>Website uptime</dt><dd id="uptime">—</dd></div>
+        <div><dt>Memory available</dt><dd id="host-memory">—</dd></div>
+        <div><dt>CPU load · 1 / 5 / 15 min</dt><dd id="host-load">—</dd></div>
+        <div><dt>Host temperature</dt><dd id="host-temperature">—</dd></div>
+        <div><dt>Kernel</dt><dd id="host-kernel">—</dd></div>
+        <div><dt>Observation age</dt><dd id="inventory-age">—</dd></div>
+      </dl>
+    </article>
+  </div>
+</div>
+<article class="panel reception-panel survey-pending">
+  <div class="panel-title"><h2>Reception survey</h2><span class="mini-tag">NOT IMPLEMENTED</span></div>
+  <p class="muted">USB readiness is separate from reception. Band surveys will measure real samples and record their time, gain and any listening interruption. No antenna score or RF signal level has been measured yet.</p>
+  <div class="survey-bands">{% for name in ['FM broadcast','Marine weather','Marine VHF','Aircraft voice'] %}<div><span>{{ name }}</span><span class="empty-bar"></span><span class="muted">Not measured</span></div>{% endfor %}</div>
+  <button disabled>Check reception</button>
+</article>
+<div class="section-label"><h2>Your listening workspace</h2><span>11 destinations · independent features</span></div>
+<div class="module-grid">{% for item in modules if item.id != 'home' %}<a data-nav href="/{{ item.id }}" class="module-card band-{{ item.id }}">{{ icon(item.icon) }}<div><h3>{{ item.title }}</h3><p>{{ item.description }}</p><span class="small">Explore workspace · Reception not enabled</span></div></a>{% endfor %}</div>
+<article class="panel browser-check"><div><h2>Check this browser’s audio</h2><p class="muted">Test audio plays a synthetic tone on this device. Receiver status and radio reception are separate.</p></div><dl><div><dt>Secure context</dt><dd id="secure-context">Checking</dd></div><div><dt>Audio worklet</dt><dd id="worklet-support">Checking</dd></div></dl></article>

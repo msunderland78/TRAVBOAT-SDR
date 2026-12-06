@@ -1,6 +1,10 @@
 # Website foundation operations
 
-Deployed on BOATPI5 ARM64 on 2026-12-06 after the owner authorized starting F0/F1.
+Historical foundation release, deployed on BOATPI5 ARM64 on 2026-12-06.
+The later [Home status milestone](home-status.md) adds the receiver container,
+selected-device USB access and a new source release. The unchanged HTTPS/login/
+SQLite behavior below still applies; use the later record for current host paths.
+The owner authorized starting F0/F1.
 This is the eleven-page website, not live RF reception. The parent owns shared
 host configuration; the child owns application source/images/Compose/NGINX routes.
 Parent ADR 0010 records the host boundary. Navigation was not restarted or changed.

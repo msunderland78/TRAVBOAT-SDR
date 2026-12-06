@@ -1,0 +1,24 @@
+FROM python:3.14.10-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 AS builder
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential cmake pkg-config libusb-1.0-0-dev ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+ADD --checksum=sha256:dd9d8e8ca28725b7466fc267e3ff4b2b40fbb38a0fb33ffbcf81a72fe79876b9 https://codeload.github.com/rtlsdrblog/rtl-sdr-blog/tar.gz/67d4a4ed54e964be128a69c05bf95625a16c52d2 /tmp/source.tar.gz
+RUN mkdir /src && tar -xzf /tmp/source.tar.gz -C /src --strip-components=1
+COPY deployment/patch-rtlsdr.py /tmp/patch-rtlsdr.py
+RUN python /tmp/patch-rtlsdr.py /src/src/librtlsdr.c \
+    && cmake -S /src -B /build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/rtlsdr -DDETACH_KERNEL_DRIVER=OFF -DINSTALL_UDEV_RULES=OFF \
+    && cmake --build /build --parallel 2 && cmake --install /build \
+    && mkdir -p /opt/rtlsdr/share/source \
+    && cp /src/COPYING /src/README /tmp/patch-rtlsdr.py /opt/rtlsdr/share/source/ \
+    && cp /tmp/source.tar.gz /opt/rtlsdr/share/source/upstream.tar.gz
+
+FROM python:3.14.10-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+RUN apt-get update && apt-get install -y --no-install-recommends libusb-1.0-0 \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --gid 10002 sdr-radio && useradd --uid 10002 --gid sdr-radio --no-create-home sdr-radio
+COPY --from=builder /opt/rtlsdr /opt/rtlsdr
+WORKDIR /opt/radio
+COPY services/radio/sdr_radio ./sdr_radio
+RUN dpkg-query -W > /opt/rtlsdr/share/system-packages.txt
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 LD_LIBRARY_PATH=/opt/rtlsdr/lib SDR_RADIO_STATE=/var/lib/sdr-radio/status.json
+USER 10002:10002
+CMD ["python", "-m", "sdr_radio"]

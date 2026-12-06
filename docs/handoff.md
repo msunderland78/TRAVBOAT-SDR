@@ -1,5 +1,53 @@
 # Session handoff
 
+## Live Home receiver status — 2026-12-06
+
+The owner selected Home status before moving to Marine VHF. Home now reports
+actual USB identity/serial, detected tuner family, supported gains, clock values,
+sampling/PPM configuration, access/owner state, versions, service heartbeat/uptime
+and BOATPI5 uptime, memory, CPU load/temperature and kernel. The receiver is open
+and idle; no samples are acquired. Refresh and page navigation read cached state
+without reopening or tuning USB. Reception survey and all live modules remain
+unimplemented, clearly labeled separately.
+
+Read [ADR 0003](decisions/0003-receiver-status-service.md) and
+[operations/evidence](operations/home-status.md). Selected source release is
+`/srv/travboat-sdr/releases/home-status-20261206`; API/backend version 0.2.0.
+The third container, `travboat-sdr-radio-1`, uses non-root UID 10002, one exact USB
+node/group, no network/capabilities/Docker socket and a read-only root. It uses
+the checksum-pinned Blog driver plus an explicit bias-tee-off patch that also
+suppresses EEPROM-forced power on open. No EEPROM was changed. Voltage is not
+physically measured; do not claim otherwise or remove that patch as cleanup.
+
+The actual driver reports the R820T/R820T2 family, 29 gains (0.0–49.6 dB), and
+28.8 MHz RTL/tuner clocks. USB is 480 Mbit/s; it does not measure IQ throughput.
+V3 remains owner-supplied model identity. Serial/private paths are excluded from
+Git. A separate Realtek CDC ACM device is attached and was left untouched.
+The parent now owns a narrow udev rule, exact serial selector and five-second
+resolver/timer that releases only this dongle's DVB interface and maps/recreates
+only its receiver container. `usbfs` is expected userspace ownership. Stop the
+resolver timer before deliberately stopping the receiver or it will restore it.
+The parent records ADR 0011 and rollback; prior foundation selectors/images remain.
+
+Fourteen child tests and eight parent tests pass; Home checks pass in Chromium,
+Firefox and WebKit at desktop/390-pixel widths. Repeated Refresh keeps one open.
+An actual competing open is rejected busy. Controlled process suspension produces
+stale API state and clears identity while other pages work; unpause restores idle
+without reopening. Browser connection loss also clears live identity and recovers. Cached page
+navigation preserves the original observation age and cannot restore stale identity.
+All five app/navigation containers are healthy; navigation IDs/start times and
+zero restart counts are preserved. No navigation feeds or shared exports changed.
+The website/login/certificate/database/synthetic tone policy is unchanged.
+
+Current scope is hardware identity/readiness, not full R0 acceptance: actual
+acquisition, loss measurement, antenna suitability, physical hotplug, controlled
+host boot/recovery, surveys and voice/audio DSP remain open. Next useful work is
+owner Home feedback, then the remaining receiver/acquisition work for the selected
+live module. Keep Home working as acquisition and later Marine VHF are added.
+Commit/synchronize child and parent separately with CODEX/Matthew attribution;
+parent closeout records the verified child commit. Earlier checkpoints below are
+historical. No unattended scan, soak or reboot is scheduled.
+
 ## Website foundation deployed — 2026-12-06
 
 The owner authorized starting the implementation plan. F0/F1 now runs on BOATPI5

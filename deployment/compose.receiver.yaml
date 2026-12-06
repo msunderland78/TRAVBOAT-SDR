@@ -1,0 +1,31 @@
+# Parent supplies a resolved device override. The website starts without this file.
+services:
+  radio:
+    image: ${SDR_RADIO_IMAGE:?Set the validated receiver image}
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile.radio
+    profiles: [receiver]
+    init: true
+    user: "10002:10002"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    network_mode: none
+    tmpfs: ["/tmp:size=8m,mode=1777"]
+    volumes:
+      - ${SDR_RADIO_STATE_DIR:?Set the receiver state directory}:/var/lib/sdr-radio
+    cpus: 0.5
+    mem_limit: 128m
+    pids_limit: 32
+    stop_grace_period: 10s
+    healthcheck:
+      test: [CMD, python, -m, sdr_radio.health]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: local
+      options: {max-size: 10m, max-file: "3"}

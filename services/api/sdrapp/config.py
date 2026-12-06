@@ -11,6 +11,8 @@ class Settings:
     root: Path
     inventory: Path | None = None
     audio_file: Path | None = None
+    radio_status: Path | None = None
+    receiver_access: Path | None = None
     session_hours: int = 8
 
     def __post_init__(self):
@@ -43,4 +45,10 @@ class Settings:
             audio_file=Path(os.environ["SDR_AUDIO_FILE"])
             if os.environ.get("SDR_AUDIO_FILE")
             else root / "local/test-tone.mp3",
+            radio_status=Path(os.environ["SDR_RADIO_STATE_FILE"])
+            if os.environ.get("SDR_RADIO_STATE_FILE")
+            else None,
+            receiver_access=Path(os.environ["SDR_ACCESS_STATE_FILE"])
+            if os.environ.get("SDR_ACCESS_STATE_FILE")
+            else None,
         )
