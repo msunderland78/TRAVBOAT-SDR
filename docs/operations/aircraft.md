@@ -1,7 +1,7 @@
 # Aircraft Voice operations
 
-Selected release: `/srv/travboat-sdr/releases/aircraft-20261206`, API/radio
-**0.5.0**, built natively on BOATPI5 ARM64. Aircraft AM extends the existing
+Selected release: `/srv/travboat-sdr/releases/aircraft-controls-20261206`, API
+**0.5.1** / radio **0.5.0**, built natively on BOATPI5 ARM64. Aircraft AM extends the existing
 three-service Compose stack; see [ADR 0005](../decisions/0005-aircraft-am.md).
 Weather/VHF retain their NFM demodulation and controls. ADS-B remains unfinished.
 
@@ -12,6 +12,15 @@ press **Start reception**. Selecting a channel, stepping ±25 kHz or navigating
 between pages never retunes on its own. The large readout and LIVE AM badge show
 confirmed tuning. The shared **Listen live** button joins an active stream;
 **Take control & tune** explicitly replaces another browser's task.
+
+Move **Squelch selection**, then press **Apply receiver settings**. The text
+below it shows the actual applied value and any unapplied changes. If another
+browser controls this section, the button becomes **Take control & apply
+settings**: it transfers control and applies squelch/gain/PPM at the current
+confirmed carrier, preserving the timer even if a different carrier is selected.
+Audio briefly reconnects. Applying is unavailable while idle, while another
+section is active, or during a weather comparison. Squelch is shared by listeners;
+local volume remains independent.
 
 The owner's five test channels are built-in named selections, independent of
 personal saved presets:
@@ -54,11 +63,19 @@ listening. Home and page navigation preserve the current task and audio.
 
 ## Deployment and rollback
 
-Images: `travboat/sdr-api:aircraft-20261206` and
+Images: `travboat/sdr-api:aircraft-controls-20261206` and
 `travboat/sdr-radio:aircraft-20261206`. Protected release/image selectors are
 updated, but gateway/TLS, login, SQLite schema, USB policy, parent services,
 Wi-Fi and navigation are unchanged. The source commit/image IDs are recorded
 privately in the release's `RELEASE.json`.
+
+The controls update recreates only the API; the radio image/container remains
+unchanged. Its recovery heartbeat returns acquisition idle; the test carrier was
+explicitly restored. Pre-controls selectors are retained as
+`/etc/travboat/sdr/{runtime.env,service.env}.before-controls`, with an online
+SQLite backup. Restoring these selectors and recreating only the API rolls back
+the UI patch to 0.5.0; stop the resolver timer during the operation, restart it
+afterward and verify idle/Home/login. This rollback has not been exercised.
 
 Pre-aircraft selectors are retained as
 `/etc/travboat/sdr/{runtime.env,service.env}.before-aircraft`; an online database

@@ -18,6 +18,26 @@ function setupVHF(){
     setText('vhf-squelch-value',Number($('#vhf-squelch').value)===0?'Open':$('#vhf-squelch').value+' dB above noise');
   }
 }
+function renderReceiverSettings(state){
+  const button=$('#vhf-apply-settings');if(!button)return;
+  const r=state.receiver,active=liveStates.includes(r.state),sameTask=r.task===page().dataset.page;
+  const other=active&&sameTask&&r.owner_client_id!==controllerId;
+  if(other)button.dataset.takeover='true';else delete button.dataset.takeover;
+  button.textContent=radioCommandPending?'Applying…':other?'Take control & apply settings':'Apply receiver settings';
+  const squelch=Number($('#vhf-squelch').value);
+  setText('vhf-squelch-value',squelch===0?'Open':squelch+' dB above noise');
+  let note='Start reception before applying settings.';
+  if(active&&!sameTask)note='Start reception in this section before applying its settings.';
+  else if(active&&r.scan?.compare)note='Wait for the channel comparison to finish before applying settings.';
+  else if(active){
+    const applied=r.squelch_db===0?'Open (0 dB)':r.squelch_db+' dB above noise';
+    const dirty=squelch!==r.squelch_db||$('#vhf-gain').value!==(r.configured_gain_db===null?'auto':String(r.configured_gain_db))||Number($('#vhf-ppm').value)!==r.identity?.frequency_correction_ppm;
+    note='Applied squelch: '+applied+'. '+(dirty?'Changes not applied. ':'')+
+      (other?'Take control & apply settings transfers control to this browser. ':'')+
+      'Apply keeps the current frequency and listening timer; audio briefly reconnects.';
+  }
+  setText('vhf-settings-state',note);
+}
 function drawVHFSpectrum(r){
   const canvas=$('#vhf-spectrum');if(!canvas)return;
   const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
@@ -48,6 +68,7 @@ function renderVHF(state){
     setText('vhf-scan-state',r.scan?'Scan '+r.scan.phase+' · '+(r.scan.index+1)+' / '+r.scan.frequencies.length+' selected carriers':'Scan visits selected channels in sequence; it does not monitor them simultaneously.');
     const other=active&&r.owner_client_id!==controllerId;
     $('#vhf-takeover').hidden=!other;
+    renderReceiverSettings(state);
     $$('[data-vhf-action]').forEach(b=>{const action=b.dataset.vhfAction;b.disabled=radioCommandPending||!state.vhf_available||(!r.identity&&action!=='stop')||(other&&!b.dataset.takeover&&action!=='stop')||(['settings','stop'].includes(action)&&!active)||(action==='resume'&&(!r.scan||r.scan.compare||r.task!==page().dataset.page))||(action==='settings'&&(r.scan?.compare||r.task!==page().dataset.page));});
     const tbody=$('#vhf-history');tbody.replaceChildren();
     for(const observation of (r.history||[]).slice(0,12)){
@@ -95,7 +116,7 @@ async function sendVHF(action,takeover=false){
   if(action==='stop')localAudioStop();
   else if(liveWanted){audio.pause();audio.removeAttribute('src');audio.load();liveKey=null;}
   radioCommandPending=true;renderVHF(lastState);
-  try{await api('receiver/commands',{method:'POST',body:JSON.stringify(payload)});await refreshState();if(['tune','scan','seek','compare'].includes(action)){liveWanted=true;syncLive();}toast(action==='stop'?'Receiver stopped.':'Receiver command confirmed.');}
+  try{await api('receiver/commands',{method:'POST',body:JSON.stringify(payload)});await refreshState();if(['tune','scan','seek','compare'].includes(action)){liveWanted=true;syncLive();}toast(action==='stop'?'Receiver stopped.':action==='settings'?'Receiver settings applied.':'Receiver command confirmed.');}
   catch(error){await refreshState();toast(error.message);}
   finally{radioCommandPending=false;renderVHF(lastState);}
 }
@@ -123,6 +144,9 @@ document.addEventListener('click',async event=>{
     toast('Saved frequencies selected. Scan requires 2–32 valid carriers and squelch above zero.');
   }
 });
-document.addEventListener('input',event=>{if(event.target.id==='vhf-squelch')setText('vhf-squelch-value',Number(event.target.value)===0?'Open':event.target.value+' dB above noise');});
+document.addEventListener('input',event=>{
+  if(event.target.id==='vhf-squelch')setText('vhf-squelch-value',Number(event.target.value)===0?'Open':event.target.value+' dB above noise');
+  if(['vhf-squelch','vhf-gain','vhf-ppm'].includes(event.target.id)&&lastState)renderReceiverSettings(lastState);
+});
 audio.addEventListener('ended',()=>{if(liveWanted){liveKey=null;setTimeout(()=>syncLive(),1000);}});
 setupVHF();

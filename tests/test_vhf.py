@@ -89,6 +89,32 @@ def test_command_ownership_revision_idempotency_and_api_restart(engine):
     assert rx.data["state"] == "idle" and rx.data["frequency_hz"] is None
 
 
+@pytest.mark.parametrize('module,hz', [
+    ('marine-vhf', 156800000), ('marine-weather', 162450000),
+    ('aircraft-voice', 119850000),
+])
+def test_settings_takeover_keeps_carrier_and_deadline(engine, module, hz):
+    rx, device, clock = engine
+    rx.command(command(rx, module=module, frequency_hz=hz, squelch_db=0))
+    deadline, epoch, mode = rx.ends_at, rx.data['epoch'], rx.data['mode']
+    clock[0] += 2
+    settings = dict(module=module, action='settings', controller='b' * 64,
+                    client_id='new-browser', frequency_hz=118000000, squelch_db=10,
+                    duration_seconds=3600)
+    with pytest.raises(CommandError) as rejected:
+        rx.command(command(rx, **settings))
+    assert rejected.value.status == 409
+    assert rx.squelch_db == 0 and len(device.starts) == 1
+    rx.command(command(rx, takeover=True, **settings))
+    assert rx.data['owner_client_id'] == 'new-browser'
+    assert rx.data['squelch_db'] == 10
+    assert rx.data['frequency_hz'] == hz and device.starts[-1][0] == hz
+    assert rx.data['mode'] == mode and rx.ends_at == deadline
+    assert rx.data['epoch'] > epoch  # Old audio is discarded when settings change.
+    rx.command(command(rx, **{**settings, 'squelch_db': 0}))
+    assert rx.squelch_db == 0 and rx.ends_at == deadline
+
+
 def test_scan_hold_resume_seek_and_epoch_queue_flush(engine):
     rx, device, clock = engine
     rx.command(command(rx, action="scan", frequencies=[156800000, 156450000], squelch_db=6))

@@ -28,7 +28,12 @@ The owner next authorized **Aircraft Voice**, with five DCA/Potomac examples and
 an approximately three-mile-west-of-DCA listening location. Release 0.5.0 adds
 AM through the shared receiver, U.S. 25 kHz direct/step selection, personal
 presets, scan/seek/stop and browser audio. Preserve confirmed AM/NFM labels and
-flush filters/audio epochs on mode changes. 8.33 kHz channel designators and
+flush filters/audio epochs on mode changes. Current controls release is
+`aircraft-controls-20261206`, API 0.5.1 / unchanged radio 0.5.0. Squelch is a
+draft until Apply. Explicit **Take control & apply settings** preserves the
+confirmed carrier and timer; show the applied value and pending changes. Do not
+leave users with an unexplained disabled Apply after diagnostic sessions.
+8.33 kHz channel designators and
 ADS-B remain disabled. Read [Aircraft operations](docs/operations/aircraft.md),
 [validation](docs/testing/2026-12-06-aircraft.md) and
 [ADR 0005](docs/decisions/0005-aircraft-am.md). Weather voice is owner-confirmed;

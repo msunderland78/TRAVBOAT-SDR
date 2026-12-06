@@ -1,5 +1,31 @@
 # Session handoff
 
+## Squelch Apply control handoff — 2026-12-06
+
+Current release: `aircraft-controls-20261206`, API **0.5.1**, unchanged radio
+**0.5.0**. The owner hears aircraft-page audio but reported a nonworking slider/
+Apply button. The diagnostic session still owned the receiver, leaving Apply
+silently disabled while the slider remained editable. The shared VHF/Weather/
+Aircraft UI now offers **Take control & apply settings** for that case, preserves
+the confirmed carrier/timer and shows applied squelch versus unapplied changes.
+The slider remains selection-only until Apply. Reload the browser shell once.
+
+Thirty software tests pass. Chromium verified actual squelch 30 closes the gate,
+0 opens it, MP3 resumes and 119.850 MHz AM/timer are retained despite a different
+selected carrier. Firefox/WebKit verified enabled handoff, draft feedback,
+wrong-section disabling and 390-pixel layout without RF commands. Source audit
+(37 files), Compose/NGINX and all service health checks pass. Only the API
+container was recreated; radio/gateway/navigation runtime IDs remain unchanged.
+Protected `.before-controls` selectors and a database backup preserve rollback.
+
+119.850 MHz AM was explicitly restored after API recovery, open squelch, with a
+30-minute timer; no further automated retuning is needed. The owner can take
+control with Apply after reloading. Hearing audio is owner-reported; clear,
+intelligible aircraft voice remains a distinct acceptance question. See
+[Aircraft operations](operations/aircraft.md) and the
+[controls evidence](testing/2026-12-06-aircraft.md#squelch-control-handoff-fix).
+Earlier release checkpoints below are historical.
+
 ## Aircraft AM / DCA test channels — 2026-12-06
 
 The owner selected Aircraft Radio next and reports a location about three miles

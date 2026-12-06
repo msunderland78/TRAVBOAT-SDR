@@ -14,6 +14,9 @@ The NGINX/API/receiver Compose deployment now supports live NFM tuning, CH 16/CH
 U.S. ship/shore channel choices, squelch/gain/PPM, scan/seek/stop, current-passband
 spectrum, activity and shared browser audio. Explicit control handover protects
 another browser's task. Local mute/volume do not stop the receiver.
+Squelch changes require **Apply receiver settings**; when another browser owns
+control, **Take control & apply settings** keeps the current frequency and timer.
+The applied value and unapplied selection are shown separately (API 0.5.1).
 
 Weather now adds all seven NOAA carriers, direct/preset listening, scan/seek,
 open-squelch diagnosis and a bounded comparison that tunes the strongest measured
