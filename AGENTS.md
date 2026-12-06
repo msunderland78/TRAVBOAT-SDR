@@ -21,20 +21,176 @@ scanning, browser audio and possible decoded-data exports. These are requirement
 not proof of installation or working reception. The 12 supplied pictures guide
 appearance/interaction. Their V4 label and example system/data are not our setup.
 
-The owner prioritizes marine VHF and marine weather. Preserve all eleven page
-scopes in the website guide, including AM and ADS-B despite missing dedicated
-pictures. HAM means HF, even though its picture shows 2 m/70 cm. Sensor Sniffer
-must support unknown-device investigation, not only known decoders. Aircraft
-mapping uses received boat GPS, whose integration remains open. SDR AIS is a
-receive-only backup to the dedicated transceiver, with optional downstream
-exports; weather satellites require RF capture, decoding and image display.
+## Functional goals to preserve
+
+Build the boat's interactive receive-only listening, decoding and investigation
+website. **Marine VHF and Marine Weather are the first operational priorities.**
+Keep all eleven pages below in scope; missing screenshots do not remove AM or
+ADS-B. These are intended outcomes and implementation obligations, not claims
+that the current scaffold already works. Preserve optional features and unresolved
+choices as such; do not silently promote a design proposal to a tested capability.
+
+### 1. Home / RTL-SDR
+
+Display detected V3/USB identity, connected/absent/busy/error state, backend health,
+versions, uptime and active task/frequency/mode. Refresh status without restarting
+the receiver. Support an explicit bounded/cancelable reception survey with
+progress, signal/noise/activity by band, result age and history; disclose any
+interruption. Reception scores are observations, not antenna-health guarantees.
+An update-information button must not silently install packages or restart services.
+
+### 2. Marine VHF
+
+Implement verified regional marine channels with searchable channel/frequency/
+purpose, large confirmed tuning, previous/next, direct entry, favorites and CH 16/
+CH 9 shortcuts. Receive NFM voice and deliver it to browser speakers. Provide
+squelch, channel-list scan with visible hold/resume, seek, stop, signal meter,
+timestamped band sweep and activity history. Verify channel suffixes and ship/
+shore receive choices. Show sweep interruptions and receiver loss. Do not add PTT.
+
+### 3. Marine Weather
+
+Provide verified weather channels, direct/favorite selection, scan/seek/stop,
+squelch, signal comparison, spectrum/activity and continuous weather audio at
+the client. Make return to a usable channel simple. Identify active, quiet,
+interrupted and disconnected states. Keep optional alert/SAME decoding distinct
+from ordinary listening and separately tested; satellite imagery belongs on page 11.
+
+### 4. Aircraft Voice
+
+Provide AM aircraft voice using verified regional frequencies/channel spacing,
+presets, direct/step tuning, favorites, squelch, scan/seek/stop and spectrum/
+activity. Play the received audio on the browser device and show confirmed tuning
+and scan/hold state. Preserve the owner's interest/emergency-awareness purpose
+as received information only. Voice audio and ADS-B mapping are separate tasks.
+
+### 5. FM Radio
+
+Implement broadcast FM listening with large frequency display, interactive ruler,
+numeric entry, step arrows, seek/scan/stop, signal meter, spectrum snapshot and
+activity. Keep station/preset markers, display and audio synchronized. Provide
+initially six visible preset slots, named saved stations and local audio controls;
+persist presets. Treat SONG/FIND meanings, RDS/stereo and station metadata as
+features to define/verify, not reasons to require WAN for ordinary listening.
+
+### 6. AM Radio
+
+Create a separate AM destination despite its missing picture. Reuse the FM
+interaction pattern with kHz presentation, AM demodulation, verified regional
+range/step, direct/ruler/step tuning, seek/scan/stop, spectrum/history and separate
+AM presets. Verify V3 sampling and antenna suitability. FM/AM switching must
+preserve separate saved state and perform a deliberate receiver handover.
+
+### 7. HAM HF
+
+Deliver actual HF reception on the V3: HF band selection, precise entry, coarse/
+fine tuning, favorites, spectrum/waterfall and client audio. Evaluate upper/lower
+sideband (USB/LSB) voice and supported AM/CW listening with mode/filter/bandwidth
+controls. Verify the sampling path, antenna and intelligible audio. The picture's
+2 m/70 cm NFM controls provide layout ideas, not a substitute for HF. Do not make
+a V4 purchase a prerequisite; additional VHF/UHF ham choices remain possible.
+
+### 8. Sensor Sniffer
+
+Implement unknown-radio discovery and troubleshooting as well as supported-sensor
+decoding. Offer common-band presets, bounded custom surveys, dwell/hopping and
+hold/tune controls; show signal/noise, spectrum/waterfall and unidentified bursts
+even when no decoder recognizes a device. Do not infer identity from frequency alone.
+
+Preserve the workflow: survey → select/hold → capture → replay/analyze → compare
+decoder attempts → save evidence/profile. Keep raw IQ/burst samples with settings,
+times and annotations; support pulse/timing/bit inspection where extractable and
+repeatable decoder comparisons. Operators can annotate device actions for
+correlation; neither analysis nor replay transmits or actuates the device.
+
+Build the reference's discovery list, device fields/raw JSON, packet history and
+waterfall/raw-packet/decoded-instrument views. Show identity or investigation ID,
+band, readings/units, packet count and last-heard age. Preserve raw versus converted
+units and unknown versus zero values. Include known-device profiles, filters,
+acquisition start/stop, logging/recording status and selected result/capture exports.
+Bound storage, distinguish live from replay and keep clearing current results
+separate from deleting saved evidence. An unresolved decode is a valid outcome.
+
+### 9. Aircraft Map / ADS-B
+
+Provide received-aircraft decoding, a linked map/list and target detail with
+available identity/callsign, altitude/type/units, speed, track and last-seen/
+position age. Keep targets without positions in the list without invented markers.
+Use the boat's designated received GPS for own-boat marker, follow/recenter and
+range/true bearing. Show fix source/validity/age and disable live relative values
+when GPS is stale/missing; heading-based views additionally need valid heading.
+Include zoom/filter and an offline map or relative-plot fallback. Verify moving-
+boat geometry with synthetic/replay data before live integration. GPS transport,
+map data/library and ADS-B coverage/decoder choices remain open.
+
+### 10. Marine AIS
+
+Implement receive-only backup to the dedicated marine AIS transceiver: start/
+stop, validated channel coverage, decoder/signal/message state and aged target
+list/detail with available MMSI/name/position/course/speed. Optional maps reuse
+the agreed boat-position input. Display when another task interrupts backup AIS.
+
+Allow optional exports to agreed displays/websites, including BOATPI5 consumers,
+only with documented transport, source priority, duplicate/own-vessel handling
+and loop prevention. Show export connection/errors separately from reception.
+Automatic failover is undecided. Keep the dedicated transceiver/model-confirmation
+work separate and do not add transmitter configuration/control to the SDR page.
+
+### 11. Weather Satellites
+
+Support target/tune selection, bounded RF capture, decoding and weather-image
+display. Show capture progress/stop, signal/lock where supported, decoding,
+partial-result and failure states. Preserve source recording/settings/times and
+decoder provenance. Provide thumbnail gallery, fit/zoom/pan, product metadata,
+download/save and re-decoding of stored captures. Optional pass scheduling needs
+suitable position/time, dated orbit data, explicit enablement, receiver-conflict
+handling and storage limits. Distinguish waiting, recording, decoding and image
+ready. Verify active signals/antenna/decoder support; internet imagery is a
+different source from received RF products.
+
+## Shared website behavior and completion criteria
+
+- Match the reference's dark navy panels, colored navigation tiles, prominent
+  frequencies, signal/spectrum displays and stop controls. Keep all eleven
+  destinations accessible on desktop, tablet, phone and TV/Firestick with touch
+  and keyboard/remote operation; do not depend on hover/drag alone.
+- Deliver listening audio to the client device with explicit Play, local mute/
+  volume and buffering/disconnect state. Local audio controls must not stop the
+  receiver or affect other listeners. Verify actual audible output, not just a
+  successful stream connection.
+- Tune must display confirmed frequency/mode. Scan repeats a configured list/
+  range with defined hold/resume; seek finds and holds the next qualifying signal;
+  sweep produces a timestamped survey. Make interruptions and cancellation visible.
+  Stop ends the active receiver task; it is separate from local audio mute.
+- One V3 is shared across pages/users. Page navigation alone must not retune it.
+  Show task ownership, authorize control changes and disclose the displaced task.
+  Include scheduled captures and backup AIS in the same arbitration design.
+- Persist chosen presets/settings/profiles and bounded recordings/results. Core
+  onboard UI/listening must work without WAN; label optional online data loss.
+- Distinguish idle, quiet, no results, receiving, scanning, recording, decoding,
+  busy, stale, disconnected and error. Identify snapshots/replay and retain
+  observation times, source, units and validity; never fabricate successful data.
+- Validate frequency/mode/scan/capture inputs server-side and define browser
+  viewer/operator permissions. Implement hardware/DSP and export ownership on
+  the backend, independent of page rendering.
+- Complete a feature with a usable end-to-end path and honest failure handling.
+  Verify appropriate tuning/audio, cancel/contention, persistence, disconnect,
+  stale-data and offline behavior as code is implemented. Record actual evidence;
+  a styled page or synthetic replay is not proof of RF reception.
+
+`README.md` must remain a self-contained explanation of these product goals;
+this file must retain the functional obligations for future agents. Keep both
+aligned with changes to `docs/website-guide.md`, requirements and roadmap. The
+guide holds detailed picture observations and proposals; it supplements these
+page requirements rather than being their only location. Do not reduce either
+root file to links or repository/Git procedures alone.
 
 ## Implementation boundaries
 
 - This checkpoint contains scaffold and design documentation only. Select
   runtime packages, versions, framework, transport, authentication and device
-  permissions through documented
-  research and small verified changes. Verify current ARM64 support and licenses.
+  permissions through documented research and small verified changes. Verify
+  current ARM64 support and licenses.
 - Keep receiver ownership and DSP independent of browser rendering. A single
   dongle needs explicit arbitration across users, listening, scans and decoders;
   never imply simultaneous independent bands. Show interruption and stale states.

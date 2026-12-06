@@ -1,5 +1,30 @@
 # Session handoff
 
+## Self-contained README and agent requirements — 2026-12-06
+
+The owner pointed out that README/AGENTS did not spell out the website's
+functional goals sufficiently. Both root documents now contain dedicated
+numbered sections for all eleven pages, including purpose, controls, displayed
+data, listening/decoding workflows and relevant open choices. README puts the
+product behavior before development procedures; AGENTS records the same scope
+as implementation obligations and completion criteria for future agents.
+
+Shared sections cover visual/responsive behavior, scan/seek/stop, client audio,
+one-receiver ownership, persistence, offline operation, stale/error states and
+integration boundaries. Marine VHF/weather remain first priorities; HF,
+unknown-device investigation, boat-relative ADS-B, backup AIS and satellite
+capture/imagery retain the previously documented intent. The detailed picture
+guide supplements these root requirements and must not become their only home.
+Keep README, AGENTS and the guide aligned when functionality changes.
+
+`make check` and whitespace checks pass, including all original reference hashes.
+A focused review verifies exactly eleven numbered page sections in each root
+document. This changes documentation only; no host/radio/service work occurred,
+and the parent scope/registry require no change. The intended three-file change
+is committed/synchronized in this child using the CODEX/Matthew policy; compare
+HEAD with Gitea `main` for current synchronization. Next implementation work
+remains receiver inventory/backend selection and the marine listening proof.
+
 ## Detailed website guide — 2026-12-06
 
 The owner clarified the purpose of all eleven website pages and requested a
