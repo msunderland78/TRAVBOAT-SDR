@@ -1,5 +1,23 @@
 # Session handoff
 
+## Replacement Wi-Fi connection validated — 2026-12-06
+
+The owner supplied a replacement SSID. It advertises WPA2-Personal/CCMP and
+successfully associates on 5 GHz channel 36 at about −46 dBm. Isolated DHCP
+and gateway connectivity pass, including a separate probe with `wlan0` as the
+only member of an active/backup bond. All four gateway pings pass in each
+namespace test. This is not a WPA3, full failover or throughput acceptance.
+Read the [parent assessment](../../../docs/operations/boatpi5-wifi.md).
+
+Temporary test networks/leases were cleaned up and the radio restored to the
+host. The Pi still uses its original Ethernet address/routes; persistent Wi-Fi
+and the production bond/address migration are not installed. All app/navigation
+container IDs/start times remain unchanged and healthy with zero restarts.
+Credentials and raw `boatpi-*` evidence stay ignored under `local/`. No SDR
+retune or navigation restart occurred. Next is the parent-owned recoverable
+address migration and actual wired/Wi-Fi/application validation before moving.
+The initial Wi-Fi findings below remain historical context.
+
 ## Upstairs reception / Wi-Fi assessment — 2026-12-06
 
 The owner reports the receiver is in the basement and wants to move BOATPI5
