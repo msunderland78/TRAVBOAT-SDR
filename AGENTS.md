@@ -24,6 +24,15 @@ same NFM/MP3 path, seven NOAA carriers, presets, scan/seek and a bounded channel
 comparison; SAME/alerts remain disabled. Read [Weather operations](docs/operations/weather.md)
 and [validation](docs/testing/2026-12-06-weather.md). Preserve explicit tuning,
 interruption labeling and duration/idle-recovery limits.
+The owner next authorized **Aircraft Voice**, with five DCA/Potomac examples and
+an approximately three-mile-west-of-DCA listening location. Release 0.5.0 adds
+AM through the shared receiver, U.S. 25 kHz direct/step selection, personal
+presets, scan/seek/stop and browser audio. Preserve confirmed AM/NFM labels and
+flush filters/audio epochs on mode changes. 8.33 kHz channel designators and
+ADS-B remain disabled. Read [Aircraft operations](docs/operations/aircraft.md),
+[validation](docs/testing/2026-12-06-aircraft.md) and
+[ADR 0005](docs/decisions/0005-aircraft-am.md). Weather voice is owner-confirmed;
+aircraft and CH 16 intelligible voice remain separate acceptance goals.
 Read [VHF operations](docs/operations/vhf.md),
 [validation](docs/testing/2026-12-06-vhf.md) and
 [ADR 0004](docs/decisions/0004-vhf-acquisition-and-audio.md). The third container
@@ -234,7 +243,7 @@ root file to links or repository/Git procedures alone.
 ## Implementation boundaries
 
 - Preserve the selected Compose split: deployed NGINX gateway and Python web/API,
-  single-owner receiver/DSP service and future offline worker. See ADRs 0002–0004; package
+  single-owner receiver/DSP service and future offline worker. See ADRs 0002–0005; package
   availability is not measured Pi compatibility. Use modern Python with HTML,
   responsive CSS and JavaScript for browser interaction/audio. Preserve native
   DSP/decoder implementations where appropriate.
@@ -261,7 +270,7 @@ root file to links or repository/Git procedures alone.
   uses DELETE journaling until the actual library's WAL patch gate is verified.
   Do not mount USB or Docker's socket into API/gateway. The parent owns
   `sdr.service`, private bindings/certificates and the metadata-only sysfs timer.
-  Runtime is `/srv/travboat-sdr/releases/weather-20261206`; database state is
+  Runtime is `/srv/travboat-sdr/releases/aircraft-20261206`; database state is
   `/var/lib/travboat-sdr/app`. Actual access details stay in ignored `local/access/`.
 - The owner explicitly requires the SDR login to match the BOATPI5 username and
   sudo password. It is a local Argon2-hashed app account, not PAM or SSH login;

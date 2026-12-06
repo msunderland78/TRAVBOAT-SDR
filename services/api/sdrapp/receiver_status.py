@@ -48,7 +48,7 @@ class Observation(BaseModel):
     acquisition_enabled: bool
     task: str | None = None
     frequency_hz: int | None = None
-    mode: Literal["NFM"] | None = None
+    mode: Literal["NFM", "AM"] | None = None
     boot_id: str | None = None
     revision: int = 0
     epoch: int = 0

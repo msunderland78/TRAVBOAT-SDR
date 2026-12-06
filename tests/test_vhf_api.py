@@ -85,3 +85,36 @@ def test_weather_page_capability_presets_and_compare_command(configured):
         preset={'module':'marine-weather','name':'Weather test','frequency_hz':162450000,'mode':'NFM'}
         assert client.post('/api/v1/presets',json=preset,headers=auth).status_code==201
         assert 'Weather test' in client.get('/marine-weather').text
+
+
+def test_aircraft_pack_page_and_am_status(configured):
+    import time
+    from sdrapp.catalog import BY_ID, AIRCRAFT_PACK
+    from sdrapp.receiver_status import Observation
+    from test_receiver_status import IDENTITY
+    old_app, _ = configured
+    app = create_app(replace(old_app.state.settings, radio_socket=Path('/unused-test.sock')))
+    async def request(payload):
+        return {'ok': True}
+    app.state.radio.request = request
+    aircraft = BY_ID['aircraft-voice']
+    assert [(c.label,c.hz) for c in aircraft.channels] == [
+        ('DCA Tower',119100000),('Potomac Approach',119850000),
+        ('DCA Final Approach',124700000),('DCA ATIS',132650000),('Potomac Departure',118950000)]
+    assert AIRCRAFT_PACK['spacing_hz']==25000 and aircraft.mode=='AM'
+    Observation.model_validate(dict(state='receiving',reason='test',observed_at=time.time(),
+        identity=IDENTITY,opened_at=time.time(),open_attempts=1,backend_version='test',
+        driver_revision='test',bias_policy='off',acquisition_enabled=True,mode='AM',task='aircraft-voice'))
+    with TestClient(app, base_url=ORIGIN) as client:
+        sign_in(client)
+        auth=headers(client)
+        page=client.get('/aircraft-voice')
+        assert page.status_code==200 and 'DCA / Potomac channels' in page.text
+        assert '<option>AM</option>' in page.text and '8.33 kHz labels' in page.text
+        assert '<option>NFM</option>' not in page.text
+        state=client.get('/api/v1/state').json()
+        assert next(m for m in state['modules'] if m['id']=='aircraft-voice')['runtime']=='available'
+        assert next(m for m in state['modules'] if m['id']=='aircraft-map')['runtime']=='not_configured'
+        preset={'module':'aircraft-voice','name':'Test DCA','frequency_hz':119100000,'mode':'AM'}
+        assert client.post('/api/v1/presets',json=preset,headers=auth).status_code==201
+        assert 'Test DCA' in client.get('/aircraft-voice').text

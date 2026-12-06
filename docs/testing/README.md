@@ -1,5 +1,7 @@
 # Validation evidence
 
+Current Aircraft milestone: [Aircraft validation](2026-12-06-aircraft.md).
+
 Current Weather milestone: [Weather validation](2026-12-06-weather.md).
 
 The subsequent [Home hardware-status record](../operations/home-status.md) adds

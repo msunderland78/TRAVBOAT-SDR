@@ -249,6 +249,12 @@ save the usable channel and recover after USB or browser-stream interruption.
 
 ## 4. Aircraft Voice
 
+**Implementation checkpoint, 2026-12-06:** the first U.S. AM profile now has
+DCA/Potomac examples supplied by the owner and checked against dated FAA/AirNav
+sources. Direct/25 kHz step selection, presets, scan/seek/stop and live audio use
+the shared receiver UI. See [operations](operations/aircraft.md). The screenshot's
+generic frequencies are not used as nearby station assignments.
+
 **Owner requirement:** aircraft-frequency listening for interest and potential
 received information during an emergency.
 

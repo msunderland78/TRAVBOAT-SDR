@@ -40,8 +40,8 @@ function renderVHF(state){
     setText('vhf-remaining',active?Math.ceil((r.remaining_seconds||0)/60)+' min':'—');setText('vhf-reason',(active&&r.task!==page().dataset.page?'Another section is using the receiver ('+r.task+'). Start reception to switch. ':'')+r.reason);
     setText('vhf-frequency',active&&r.frequency_hz?(r.frequency_hz/1e6).toFixed(3):'—');
     const channel=$$('.channel-row').find(x=>Number(x.dataset.hz)===r.frequency_hz);
-    setText('vhf-channel',active?(channel?(page().dataset.page==='marine-weather'?'':'CH ')+channel.dataset.label:'Carrier · '+r.task):'No active carrier');
-    setText('vhf-rx-badge',listening?'LIVE NFM':r.state==='scanning'?'SCAN':'IDLE');
+    setText('vhf-channel',active?(channel?(page().dataset.page!=='marine-vhf'?'':'CH ')+channel.dataset.label:'Carrier · '+r.task):'No active carrier');
+    setText('vhf-rx-badge',listening?'LIVE '+r.mode:r.state==='scanning'?'SCAN':'IDLE');
     const metric=r.metrics;setText('vhf-level',metric?metric.signal_dbfs.toFixed(1)+' dBFS':'—');setText('vhf-snr',metric?metric.above_noise_db.toFixed(1)+' dB':'—');setText('vhf-gate',metric?(metric.squelch_open?'Open':'Closed'):'—');
     setText('vhf-samples',active?(r.samples_acquired||0).toLocaleString()+' IQ samples · '+(r.queue_dropped_samples||0)+' samples dropped by software queue · USB transport loss unmeasured':'Acquisition stopped. USB transport loss is not measured.');
     setText('vhf-spectrum-caption',metric?'Live ±96 kHz · relative dBFS per FFT bin · '+new Date(r.observed_at*1000).toLocaleTimeString():'No current spectrum.');
@@ -81,7 +81,7 @@ async function syncLive(state=lastState){
   const key=r.boot_id+':'+r.epoch;if(key===liveKey)return;
   audio.pause();audio.removeAttribute('src');audio.load();liveKey=key;
   audio.src='/api/v1/audio/live.mp3?boot_id='+encodeURIComponent(r.boot_id)+'&epoch='+r.epoch;
-  setText('player-state','Buffering live NFM · '+(r.frequency_hz/1e6).toFixed(3)+' MHz');
+  setText('player-state','Buffering live '+r.mode+' · '+(r.frequency_hz/1e6).toFixed(3)+' MHz');
   try{await audio.play();setText('live-play','Mute live');}catch(error){if(error.name==='NotAllowedError'){liveWanted=false;setText('player-state','Press Listen live to allow playback on this device.');}else if(error.name!=='AbortError'){liveKey=null;}}
 }
 async function sendVHF(action,takeover=false){
@@ -106,7 +106,22 @@ document.addEventListener('click',async event=>{
   if(b.id==='live-play'){if(liveWanted)localAudioStop();else{liveWanted=true;liveKey=null;syncLive();}}
   if(b.dataset.weatherHz)selectFrequency(Number(b.dataset.weatherHz),'Weather channel','Comparison result · selection only');
   if(b.dataset.vhfPrevious){const choices=$$('.channel-row'),index=choices.findIndex(x=>Number(x.dataset.hz)===selectedHz),next=choices[(Math.max(index,0)+Number(b.dataset.vhfPrevious)+choices.length)%choices.length];selectFrequency(Number(next.dataset.hz),next.dataset.label,next.dataset.purpose);}
-  if(b.id==='vhf-scan-presets'){const frequencies=new Set($$('.preset-load').map(x=>Number(x.dataset.hz)));$$('.vhf-scan-choice').forEach(x=>x.checked=!x.disabled&&frequencies.has(Number(x.value)));toast('Saved frequencies selected for scanning.');}
+  if(b.id==='vhf-scan-presets'){
+    const presets=$$('.preset-load');if(!presets.length){toast('Save a preset first.');return;}
+    const frequencies=new Set(presets.map(x=>Number(x.dataset.hz)));
+    for(const preset of presets){
+      if($$('.vhf-scan-choice').some(x=>Number(x.value)===Number(preset.dataset.hz)))continue;
+      const row=document.createElement('div');row.className='vhf-channel-choice';
+      const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.className='vhf-scan-choice';checkbox.value=preset.dataset.hz;checkbox.setAttribute('aria-label','Scan preset '+preset.dataset.label);
+      const button=document.createElement('button');button.className='channel-row';button.dataset.hz=preset.dataset.hz;button.dataset.label=preset.dataset.label;button.dataset.purpose='Saved preset';
+      const label=document.createElement('span');label.textContent=preset.dataset.label;
+      const frequency=document.createElement('strong');frequency.textContent=(Number(preset.dataset.hz)/1e6).toFixed(3);
+      const description=document.createElement('small');description.textContent='Your saved preset';
+      button.append(label,frequency,description);row.append(checkbox,button);$('.channel-list').append(row);
+    }
+    $$('.vhf-scan-choice').forEach(x=>x.checked=!x.disabled&&frequencies.has(Number(x.value)));
+    toast('Saved frequencies selected. Scan requires 2–32 valid carriers and squelch above zero.');
+  }
 });
 document.addEventListener('input',event=>{if(event.target.id==='vhf-squelch')setText('vhf-squelch-value',Number(event.target.value)===0?'Open':event.target.value+' dB above noise');});
 audio.addEventListener('ended',()=>{if(liveWanted){liveKey=null;setTimeout(()=>syncLive(),1000);}});

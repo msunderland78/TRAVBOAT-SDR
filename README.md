@@ -7,7 +7,7 @@ dongle connected directly to BOATPI5**. The goal is an interactive website at
 bands, plays received audio through the browser device's speakers, and can
 eventually share decoded AIS or other data with agreed consumers.
 
-**Status: Marine VHF and Weather listening are deployed on BOATPI5, 2026-12-06.**
+**Status: Marine VHF, Weather and Aircraft listening are deployed on BOATPI5, 2026-12-06.**
 All eleven pages, login, saved presets/preferences and synthetic audio remain
 available on HTTPS **9443**. After approving Home, the owner selected Marine VHF.
 The NGINX/API/receiver Compose deployment now supports live NFM tuning, CH 16/CH 9,
@@ -21,6 +21,15 @@ carrier. The first upstairs comparison favors **162.450 MHz (WX5)**, followed by
 **162.550 MHz (WX1)**. SAME/alerts remain unimplemented. See
 [Weather operations](docs/operations/weather.md) and
 [validation](docs/testing/2026-12-06-weather.md).
+
+Aircraft Voice now adds **AM** reception with your DCA Tower **119.100**, Potomac
+Approach **119.850** (west/south), Final Approach **124.700**, ATIS **132.650** and
+Departure **118.950 MHz** (west). Direct/25 kHz step selection, personal presets,
+scan/seek/stop and the shared player are available. AM and NFM changes flush the
+old audio stream; ADS-B remains separate and unfinished. See
+[Aircraft operations](docs/operations/aircraft.md) and
+[validation](docs/testing/2026-12-06-aircraft.md). The owner reports a location
+about three miles west of DCA; intelligible aircraft voice remains to confirm.
 
 Home continues to show actual dongle/tuner identity, current task/frequency,
 service freshness and host health without reopening USB. Acquisition starts only
@@ -70,7 +79,8 @@ bypass**, as the owner requests, expiring no earlier than the end of December
 2028; the installed leaf expires **2029-01-02 00:00 UTC**. The owner already has an internal
 CA for later migration. Do not create a new CA or require client trust installation
 now. Real-browser bypass and audible playback are separate acceptance checks
-from automation. The first NFM path uses native NumPy/SciPy operations under Python 3.14; other
+from automation. The first NFM path uses native NumPy/SciPy operations under Python 3.14;
+AM aircraft reception now uses the same native array/filter libraries; further
 DSP modes/decoders remain planned.
 
 Gitea: <https://gitea.sundesign.local:3500/sundema/TRAVBOAT-SDR.git>

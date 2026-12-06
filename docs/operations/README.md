@@ -1,5 +1,7 @@
 # Operations records
 
+Current Aircraft milestone: [Aircraft operations](aircraft.md).
+
 Current Weather milestone: [Weather operations](weather.md).
 
 The [foundation runbook](foundation.md) records the deployed HTTPS website,

@@ -125,6 +125,12 @@ background emergency alarm on a suspended phone.
 
 ## 4. Aircraft Voice
 
+**Current milestone:** U.S. 25 kHz AM listening, the five owner-selected DCA
+examples, direct/step selection, presets, scan/seek/stop, spectrum/activity and
+shared browser audio are deployed. 8.33 kHz mapping and adjustable filters remain
+open and are not claimed by this profile. See
+[Aircraft evidence](../testing/2026-12-06-aircraft.md).
+
 **Prerequisites:** common engine with AM; sourced regional aircraft channel pack.
 Research: [aircraft tuning](../research/aircraft-and-broadcast.md).
 

@@ -99,7 +99,7 @@ MODULES = [
         low=118000000,
         high=136975000,
         step=25000,
-        initial=121500000,
+        initial=119100000,
         channels=channels([("Guard", 121500000, "Civil emergency reference")]),
     ),
     Module(
@@ -191,7 +191,11 @@ marine = next(m for m in MODULES if m.id == "marine-vhf")
 marine.channels = sorted(marine_channels, key=lambda c:(0 if c.hz==156800000 else 1 if c.hz==156450000 else 2, c.hz, c.label))
 marine.implementation = "in_progress"
 next(m for m in MODULES if m.id == "marine-weather").implementation = "in_progress"
-LIVE_NFM_MODULES = {"marine-vhf", "marine-weather"}
+AIRCRAFT_PACK = json.loads((Path(__file__).resolve().parents[3]/"config/bands/us-dca-aircraft-2026-12.json").read_text())
+aircraft = next(m for m in MODULES if m.id == "aircraft-voice")
+aircraft.channels = [Channel(**record) for record in AIRCRAFT_PACK["channels"]]
+aircraft.implementation = "in_progress"
+LIVE_VOICE_MODULES = {"marine-vhf", "marine-weather", "aircraft-voice"}
 BY_ID = {m.id: m for m in MODULES}
 
 

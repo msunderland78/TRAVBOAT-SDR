@@ -1,0 +1,38 @@
+{
+  "id": "us-dca-aircraft-2026-12",
+  "region": "United States",
+  "airport": "KDCA",
+  "mode": "AM",
+  "spacing_hz": 25000,
+  "checked_at": "2026-12-06",
+  "sources": [
+    {
+      "url": "https://www.faa.gov/aero_docs/dtpp/2612/00443AD.PDF",
+      "title": "FAA DCA airport diagram",
+      "effective_from": "2026-11-26",
+      "effective_to": "2026-12-24",
+      "verification": "Direct PDF retrieval; Tower and D-ATIS."
+    },
+    {
+      "url": "https://aeronav.faa.gov/Upload_313-d/supplements/CS_NE_20261029.pdf",
+      "title": "FAA Northeast Chart Supplement, DCA",
+      "effective_from": "2026-10-29",
+      "effective_to": "2026-12-24",
+      "verification": "Indexed excerpt; direct PDF retrieval unavailable. Approach/departure frequencies and sectors."
+    },
+    {
+      "url": "https://www.airnav.com/airport/KDCA?simple=True",
+      "title": "AirNav KDCA communications",
+      "effective_from": "2026-10-01",
+      "verification": "Direct page retrieval; corroborates all five owner-selected test frequencies, including Final Approach label."
+    }
+  ],
+  "note": "Owner-selected listening examples, not a complete airport directory. Station reception and current sector use require listening; direct entry is a carrier grid, not a verified voice assignment list.",
+  "channels": [
+    {"label": "DCA Tower", "hz": 119100000, "purpose": "Washington Tower · AM voice", "scan_eligible": true},
+    {"label": "Potomac Approach", "hz": 119850000, "purpose": "Approach · west/south", "scan_eligible": true},
+    {"label": "DCA Final Approach", "hz": 124700000, "purpose": "Final approach · Potomac", "scan_eligible": true, "note": "FAA lists 124.7 for approach/departure; Final Approach label corroborated by AirNav."},
+    {"label": "DCA ATIS", "hz": 132650000, "purpose": "D-ATIS / airport information · repeating broadcast", "scan_eligible": true},
+    {"label": "Potomac Departure", "hz": 118950000, "purpose": "Departure · west", "scan_eligible": true}
+  ]
+}

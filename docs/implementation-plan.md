@@ -10,7 +10,9 @@ audio and channel scan/seek now run. Voice/coverage and remaining operational
 acceptance are open; surveys/other modules remain unfinished. See
 [VHF evidence](testing/2026-12-06-vhf.md). The owner subsequently selected Weather;
 its seven-channel listening/comparison is now deployed as 0.4.0. See
-[Weather evidence](testing/2026-12-06-weather.md).
+[Weather evidence](testing/2026-12-06-weather.md). Aircraft Voice is now selected
+and implemented as the 0.5.0 AM adapter with five dated DCA examples; see
+[Aircraft evidence](testing/2026-12-06-aircraft.md).
 The owner confirms the dongle is unused and authorizes setup/testing, including releasing
 its default driver at the receiver milestone.
 

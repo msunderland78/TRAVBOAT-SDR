@@ -203,7 +203,7 @@ document.addEventListener('submit',async event=>{
   }catch(error){toast(error.message);}
 });
 audio.volume=0.5;
-audio.addEventListener('playing',()=>{if(audio.paused||!audio.getAttribute('src'))return;const live=audio.getAttribute('src').includes('/live.mp3');$('#player-state').textContent=live?'Playing live NFM · this device only':'Playing synthetic test tone · this device only';$('#audio-play span').textContent=live?'Test audio':'Pause';});
+audio.addEventListener('playing',()=>{if(audio.paused||!audio.getAttribute('src'))return;const live=audio.getAttribute('src').includes('/live.mp3');$('#player-state').textContent=live?'Playing live '+(lastState?.receiver.mode||'audio')+' · this device only':'Playing synthetic test tone · this device only';$('#audio-play span').textContent=live?'Test audio':'Pause';});
 audio.addEventListener('pause',()=>{$('#audio-play span').textContent='Test audio';if(audio.getAttribute('src'))$('#player-state').textContent='Audio paused · this device only';});
 audio.addEventListener('ended',()=>{$('#audio-play span').textContent='Test audio';$('#player-state').textContent='Test complete · no radio reception';});
 audio.addEventListener('error',()=>{$('#player-state').textContent='Audio unavailable. Check connection and try again.';});

@@ -25,3 +25,6 @@
 @media(max-width:1200px){.vhf-workspace{grid-template-columns:200px minmax(0,1fr) 265px}}
 @media(max-width:980px){.vhf-workspace{display:grid!important;grid-template-columns:minmax(0,1fr)!important}.vhf-workspace>.tuning-main{display:contents}.vhf-workspace .tune-panel{order:0}.vhf-workspace .receiver-controls{order:1;display:block}.vhf-workspace .receiver-controls .detail-list,.vhf-workspace .receiver-controls hr,.vhf-workspace .receiver-controls>label{display:block}.vhf-workspace .receiver-controls>label{margin:16px 0 8px}.vhf-workspace .tuning-main>article:nth-child(2){order:2}.vhf-workspace .tuning-main>article:nth-child(3){order:3}.vhf-workspace>.channel-sidebar{order:4}.vhf-workspace .receiver-controls .detail-list div{flex-direction:row}.vhf-workspace .receiver-controls .detail-list dd{text-align:right}.vhf-metrics{gap:6px}.app-shell{padding-bottom:210px}}
 @media(max-width:700px){.player-bar{min-height:150px}.player-controls{justify-content:flex-start}.player-controls button{min-height:40px}.vhf-frequency-number{font-size:2.75rem}.player-label>span{display:block}.player-label small{margin-top:3px}}
+/* Aircraft station names need more room than numeric marine channel labels. */
+.band-aircraft-voice .channel-row{grid-template-columns:minmax(0,1fr) auto;column-gap:12px}
+.band-aircraft-voice .channel-row>span{overflow-wrap:anywhere}

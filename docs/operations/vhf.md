@@ -1,6 +1,6 @@
 # Marine VHF operations
 
-Current runtime is [Weather 0.4.0](weather.md), which preserves these VHF controls.
+Current runtime is [Aircraft 0.5.0](aircraft.md), which preserves these VHF controls.
 The release paths below describe the earlier VHF checkpoint.
 
 Selected on 2026-12-06 after the owner approved Home and authorized VHF.

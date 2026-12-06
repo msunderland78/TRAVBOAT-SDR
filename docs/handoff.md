@@ -1,5 +1,36 @@
 # Session handoff
 
+## Aircraft AM / DCA test channels — 2026-12-06
+
+The owner selected Aircraft Radio next and reports a location about three miles
+west of DCA. Their five frequencies are built-in dated choices: Tower 119.100,
+Potomac Approach west/south 119.850, Final Approach 124.700, D-ATIS 132.650 and
+Potomac Departure west 118.950 MHz. Aircraft uses real AM envelope demodulation;
+Weather/VHF retain NFM. Release is `aircraft-20261206`, API/radio 0.5.0.
+See [operations](operations/aircraft.md), [ADR 0005](decisions/0005-aircraft-am.md)
+and [evidence](testing/2026-12-06-aircraft.md).
+
+Direct/25 kHz step selection, presets, scanning/seek/Stop, spectrum/activity and
+shared MP3 are available. Page navigation/selection never tunes; mode changes
+reset filter/audio epochs. Tests pass (27); native ARM64 builds and initial
+Compose/NGINX/source checks pass. Five actual carriers were tuned; brief activity
+appeared on 119.850/124.700, while ATIS was weak. Actual understandable aircraft
+speech remains to confirm. ADS-B, 8.33 kHz labels, adjustable filters and exports
+remain disabled/unimplemented as described in the runbook.
+
+Only API/radio changed; navigation, gateway, USB/driver policy, Wi-Fi, TLS/login
+and database schema are preserved. Protected before-aircraft selectors and an
+online database backup retain Weather rollback. No reboot or network changes.
+Chromium control/AM↔NFM/navigation/Stop/mobile and Firefox/WebKit listener-only
+checks pass. Personal presets can add other valid carriers to the scan list;
+a real custom-list scan/Stop passes after an initial UI probe timeout, recorded
+in the evidence file. Final 37-file/Compose/NGINX audit passes; all services are
+healthy and gateway/navigation runtimes unchanged. Potomac Approach 119.850 MHz
+was left receiving in AM, squelch open, on a 30-minute timer for owner feedback.
+Do not restart/re-tune it solely for another routine test. Earlier checkpoints
+below are historical; the Aircraft task supersedes the request to leave Weather
+listening undisturbed.
+
 ## Weather Radio upstairs — 2026-12-06
 
 The owner moved BOATPI5 upstairs and requested weather listening. Wi-Fi default

@@ -14,7 +14,7 @@ import uuid
 
 from .__main__ import Receiver, atomic_write
 from .device import Device, DeviceError
-from .dsp import NFM
+from .dsp import NFM, AM
 
 
 class CommandError(Exception):
@@ -27,6 +27,8 @@ def frequency_valid(hz, module):
         return False
     if module == "marine-weather":
         return hz in range(162400000, 162550001, 25000)
+    if module == "aircraft-voice":
+        return 118000000 <= hz <= 136975000 and hz % 25000 == 0
     return module == "marine-vhf" and (
         156000000 <= hz <= 162025000
         and hz % 25000 == 0
@@ -120,10 +122,11 @@ class LiveReceiver(Receiver):
     def tune(self, hz):
         self.flush_audio()
         self.device.start(hz, self.gain_db, self.ppm)
-        self.dsp = NFM()
+        mode = "AM" if self.data["task"] == "aircraft-voice" else "NFM"
+        self.dsp = AM() if mode == "AM" else NFM()
         self.last_sample = self.clock()
         self.settle_until = self.clock() + 0.15
-        self.data.update(frequency_hz=hz, mode="NFM", acquisition_enabled=True, metrics=None)
+        self.data.update(frequency_hz=hz, mode=mode, acquisition_enabled=True, metrics=None)
         self.data["identity"] = self.device.describe()
         self.data["configured_gain_db"] = self.gain_db
         self.data["squelch_db"] = self.squelch_db
@@ -174,6 +177,7 @@ class LiveReceiver(Receiver):
         if action not in {"tune", "scan", "seek", "compare", "stop", "settings", "resume"} or module not in {
             "marine-vhf",
             "marine-weather",
+            "aircraft-voice",
         }:
             raise CommandError(422, "Unsupported receive task")
         if action == "compare" and module != "marine-weather":
@@ -206,8 +210,13 @@ class LiveReceiver(Receiver):
                 else self.data["frequency_hz"]
             )
             if not frequency_valid(hz, module):
+                hint = {
+                    "marine-weather": "Choose one of the seven weather carriers from 162.400 to 162.550 MHz.",
+                    "aircraft-voice": "Choose a U.S. 25 kHz carrier from 118.000 to 136.975 MHz. 8.33 kHz channel labels are not enabled.",
+                    "marine-vhf": "Choose a marine voice carrier; DSC and AIS have separate data modes.",
+                }
                 raise CommandError(
-                    422, "Choose a valid carrier for this band; weather uses seven 25 kHz steps from 162.400 to 162.550 MHz."
+                    422, hint[module]
                 )
             squelch = c.get("squelch_db", self.squelch_db)
             gain = c.get("gain_db", self.gain_db)

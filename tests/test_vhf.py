@@ -282,3 +282,56 @@ def test_weather_comparison_measures_all_carriers_and_can_be_cancelled(engine):
     rx.command({"kind": "heartbeat", "instance": "new-api"})
     assert rx.data["state"] == "idle"
     assert rx.data["weather_comparison"]["state"] == "interrupted"
+
+
+def test_aircraft_frequency_mode_and_scan_handover(engine):
+    from sdr_radio.dsp import AM
+    rx, device, _ = engine
+    carriers = [119100000, 119850000, 124700000, 132650000, 118950000]
+    for hz in [118000000, *carriers, 136975000]:
+        rx.command(command(rx, module="aircraft-voice", frequency_hz=hz))
+        assert rx.data["mode"] == "AM" and isinstance(rx.dsp, AM)
+    for hz in [117975000, 137000000, 119105000, 119108333, 119100001, 162450000, True]:
+        with pytest.raises(CommandError):
+            rx.command(command(rx, module="aircraft-voice", frequency_hz=hz))
+    epoch = rx.data["epoch"]
+    rx.command(command(rx, module="aircraft-voice", action="scan", frequency_hz=119100000,
+                       frequencies=carriers, squelch_db=6))
+    rx.command(command(rx, module="aircraft-voice", action="resume"))
+    assert rx.data["frequency_hz"] == 119850000 and rx.data["mode"] == "AM"
+    assert rx.data["epoch"] > epoch
+    rx.command(command(rx, module="marine-weather", frequency_hz=162450000))
+    assert rx.data["mode"] == "NFM" and not isinstance(rx.dsp, AM)
+    assert rx.scan is None and device.opens == 1
+    rx.command(command(rx, module="aircraft-voice", action="stop"))
+    assert rx.data["state"] == "idle"
+
+
+def test_am_recovers_modulation_with_offset_and_adjacent_channel():
+    from sdr_radio.dsp import AM
+    rng = np.random.default_rng(19)
+    length = BLOCK_BYTES // 2 * 32
+    t = np.arange(length) / IQ_RATE
+    wanted = .2 * (1 + .6*np.cos(2*np.pi*1000*t)) * np.exp(2j*np.pi*(-IQ_RATE/4+1500)*t)
+    adjacent = .3 * (1 + .4*np.cos(2*np.pi*2000*t)) * np.exp(2j*np.pi*(-IQ_RATE/4+25000)*t)
+    iq = wanted + adjacent + .002*(rng.normal(size=length)+1j*rng.normal(size=length))
+    raw = np.empty(length*2, dtype=np.uint8)
+    raw[::2] = np.clip(iq.real*128+127.5, 0, 255)
+    raw[1::2] = np.clip(iq.imag*128+127.5, 0, 255)
+    dsp = AM()
+    frames = []
+    for chunk in np.split(raw, 32):
+        pcm, metric = dsp.process(chunk.tobytes(), 6)
+        frames.append(np.frombuffer(pcm, dtype='<i2'))
+    audio = np.concatenate(frames).astype(float)[4800:]/32767
+    freq, psd = signal.periodogram(audio, 24000)
+    assert abs(freq[np.argmax(psd)]-1000) < 5
+    assert psd[np.argmin(abs(freq-1000))] > 100*psd[np.argmin(abs(freq-2000))]
+    assert .05 < np.sqrt(np.mean(audio**2)) < .4
+    assert np.max(abs(audio)) <= .901
+    assert metric['squelch_open'] and metric['above_noise_db'] > 15
+    # Noise must mute instead of passing stale samples from the previous carrier.
+    noise = np.clip(rng.normal(127.5, 4, BLOCK_BYTES), 0, 255).astype(np.uint8)
+    for _ in range(5):
+        pcm, metric = dsp.process(noise.tobytes(), 10)
+    assert not metric['squelch_open'] and not np.any(np.frombuffer(pcm, dtype='<i2'))

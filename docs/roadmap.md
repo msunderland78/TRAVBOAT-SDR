@@ -7,6 +7,8 @@ owner's request. Home was approved; Marine VHF now has live acquisition/audio,
 controls and scanning. Weather now adds seven-carrier listening and comparison;
 upstairs boot recovery and strong weather signals pass. The owner confirms clear, continuous weather speech on WX5. CH 16 voice and
 broader coverage/operational acceptance remain open. See [Weather evidence](testing/2026-12-06-weather.md).
+Aircraft Voice now adds U.S. 25 kHz AM controls and DCA presets; intelligible
+aircraft speech remains to confirm.
 Follow the [implementation plan](implementation-plan.md),
 [module workbook](planning/module-workbook.md) and
 [validation workbook](planning/validation-and-operations.md).
@@ -75,7 +77,9 @@ Marine Weather remains a priority; no preceding navigation tab must be completed
   remaining physical-device/operational gates in the validation record.
 - [x] Marine Weather NFM controls and seven-channel comparison deployed; browser
   stream checks pass; owner confirms clear continuous WX5 speech. SAME optional.
-- [ ] Aircraft Voice AM, regional 25/8.33 mapping and scan/audio.
+- [x] Aircraft Voice U.S. 25 kHz AM implementation, DCA examples and scan/audio.
+- [ ] Confirm intelligible aircraft speech with the owner; broader coverage/browser gates.
+- [ ] Add separately verified 8.33 kHz channel mapping and adjustable AM filters.
 - [ ] FM broadcast tuning/presets/audio; stereo/RDS/HD separate extensions.
 - [ ] AM broadcast with verified V3 path and independent presets; HD optional.
 - [ ] HAM HF with actual USB/LSB/filter/fine-tune audio and sampling evidence.

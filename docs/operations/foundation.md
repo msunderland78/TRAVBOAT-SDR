@@ -1,6 +1,6 @@
 # Website foundation operations
 
-Current selection is now [Weather](weather.md); this document retains the earlier
+Current selection is now [Aircraft](aircraft.md); this document retains the earlier
 milestone and still-applicable host/account boundaries.
 
 Historical foundation release, deployed on BOATPI5 ARM64 on 2026-12-06.

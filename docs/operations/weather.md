@@ -1,5 +1,8 @@
 # Marine Weather operations
 
+Current selected runtime is [Aircraft 0.5.0](aircraft.md), preserving Weather.
+The paths below retain the Weather milestone and its rollback history.
+
 Deployed on BOATPI5 ARM64 on 2026-12-06, release
 `/srv/travboat-sdr/releases/weather-20261206`, API/radio **0.4.0**. The owner
 requested Weather after moving the Pi upstairs. This extends the existing

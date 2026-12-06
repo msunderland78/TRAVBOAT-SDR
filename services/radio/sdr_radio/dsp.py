@@ -1,4 +1,4 @@
-"""Streaming NFM: native polyphase FIR, discriminator and voice filters.
+"""Streaming NFM/AM: native polyphase FIR, demodulation and voice filters.
 
 1536 ksample/s complex IQ -> 48 ksample/s discriminator -> 24 ksample/s mono.
 All levels are relative digital levels, never calibrated field strength.
@@ -28,9 +28,13 @@ class Decimator:
 
 
 class NFM:
-    def __init__(self):
+    def __init__(self, mode="NFM"):
+        if mode not in {"NFM", "AM"}:
+            raise ValueError("Unsupported voice mode")
+        self.mode = mode
+        self.cutoff_hz = 6000 if mode == "AM" else 8000
         self.channel = Decimator(
-            signal.firwin(1025, 8000, fs=IQ_RATE, window=("kaiser", 7)), 32, np.complex64
+            signal.firwin(1025, self.cutoff_hz, fs=IQ_RATE, window=("kaiser", 7)), 32, np.complex64
         )
         self.audio = Decimator(signal.firwin(65, 4000, fs=48000), 2, np.float64)
         self.voice = signal.butter(4, [250, 3400], btype="bandpass", fs=48000, output="sos")
@@ -49,16 +53,22 @@ class NFM:
         fft = np.fft.fftshift(np.fft.fft(iq[-2048:] * self.window))
         power = abs(fft) ** 2 / self.window.sum() ** 2
         freq = np.fft.fftshift(np.fft.fftfreq(2048, 1 / IQ_RATE))
-        signal_power = float(np.mean(power[abs(freq) <= 8000]))
+        signal_power = float(np.mean(power[abs(freq) <= self.cutoff_hz]))
         noise_power = float(np.median(power[(abs(freq) >= 24000) & (abs(freq) <= 60000)])) / np.log(
             2
         )
         above_noise = max(0.0, float(10 * np.log10((signal_power + 1e-15) / (noise_power + 1e-15))))
         channel = self.channel.process(iq)
         level = float(10 * np.log10(np.mean(abs(channel) ** 2) + 1e-15))
-        previous = np.concatenate(([self.previous], channel[:-1]))
-        demod = np.angle(channel * np.conjugate(previous)) * (48000 / (2 * np.pi * 5000))
-        self.previous = channel[-1]
+        if self.mode == "AM":
+            envelope = abs(channel)
+            # Normalize modulation to the local carrier, with a floor for weak/no signal.
+            # Voice filtering removes DC; output gain/limiting is shared with NFM.
+            demod = envelope / max(float(np.mean(envelope)), 0.005) - 1.0
+        else:
+            previous = np.concatenate(([self.previous], channel[:-1]))
+            demod = np.angle(channel * np.conjugate(previous)) * (48000 / (2 * np.pi * 5000))
+            self.previous = channel[-1]
         voice, self.voice_state = signal.sosfilt(self.voice, demod, zi=self.voice_state)
         audio = self.audio.process(voice)
         rms = float(np.sqrt(np.mean(audio**2) + 1e-12))
@@ -81,3 +91,10 @@ class NFM:
             "spectrum_start_offset_hz": -96000,
             "spectrum_step_hz": 1500,
         }
+
+
+class AM(NFM):
+    """12 kHz RF passband, envelope detection and 250–3400 Hz voice audio."""
+
+    def __init__(self):
+        super().__init__(mode="AM")
