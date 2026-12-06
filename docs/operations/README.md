@@ -1,18 +1,15 @@
 # Operations records
 
-No SDR deployment exists yet. The [planning observation](2026-12-06-planning-observation.md)
-records a scoped read-only SSH inventory, including DVB binding, permission
-limitation and free port 9443. Antenna/userspace driver/RF testing remain open.
-The [operations workbook](../planning/validation-and-operations.md) describes
-future deployment, certificate bypass, USB recovery, storage and restore gates. Store private addresses, device serials
-and raw command evidence in ignored `local/`; commit a redacted result summary.
+The [foundation runbook](foundation.md) records the deployed HTTPS website,
+credentials policy, parent/child ownership, paths, limits, startup, backups and
+certificate replacement. The earlier [planning observation](2026-12-06-planning-observation.md)
+is historical read-only evidence; its free-port/no-runtime state is superseded.
 
-Use existing keyed SSH and verified host keys. Parse only required connection
-keys from the parent's ignored `GLOBAL.env` as data. Never echo its values or
-load the file as shell code. This initialization did not require SSH or sudo.
+Use keyed SSH with verified host keys and explicitly authorized sudo. Parse
+only needed GLOBAL.env keys as data. Keep private addresses, device identifiers,
+credentials and raw evidence in ignored local storage. The default DVB driver
+is still bound; no RF acquisition or device permission change has been made.
 
-Before installation, document selected versions/digests, least-privilege USB
-access, TLS/login/network integration, persistent paths, health checks, startup,
-clean shutdown and rollback. Later record unplug/replug, bounded load, WAN-loss,
-backup/restore and boot recovery evidence. Avoid an unconditional privileged
-container or broad host changes before assessing the actual device requirements.
+See the [operations workbook](../planning/validation-and-operations.md) for the
+remaining USB, storage, upgrade, boot and physical-browser gates. No unattended
+scan, soak, reboot or backup schedule is enabled by these documents.

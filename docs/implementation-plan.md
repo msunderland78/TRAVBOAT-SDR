@@ -1,10 +1,12 @@
 # BOATPI5 implementation plan
 
-**2026-12-06 — proposed implementation, not deployed.** The owner has now
-requested planning, superseding the earlier research-only stopping point. The
-owner also confirms the dongle is unused and authorizes SDR setup/testing,
-including releasing its default driver. This document completes the planning
-task; it does not claim installation, reception or browser acceptance.
+**2026-12-06 — implementation underway.** The owner authorized starting this
+plan. The eleven-page F0/F1 website foundation is deployed; see the
+[validation record](testing/2026-12-06-foundation.md) for executed checks and
+remaining physical-browser gates. The stages below retain their planned scope;
+they are not all implemented. R0 and live modules have not started. The owner
+confirms the dongle is unused and authorizes setup/testing, including releasing
+its default driver at the receiver milestone.
 
 Build the complete website structure first. Then implement whichever radio
 section the owner selects, keeping working sections available throughout.
@@ -16,7 +18,7 @@ Read this alongside the [picture guide](website-guide.md),
 [module workbook](planning/module-workbook.md),
 [validation/operations plan](planning/validation-and-operations.md), and
 [architecture evidence](research/web-and-container-architecture.md).
-[ADR 0002](decisions/0002-container-website-architecture.md) records the proposed
+[ADR 0002](decisions/0002-container-website-architecture.md) records the selected and proposed
 architecture and its tradeoffs. Root README/AGENTS retain all eleven page goals.
 
 ## 1. Recommended architecture

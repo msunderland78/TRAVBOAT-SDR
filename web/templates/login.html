@@ -1,0 +1,7 @@
+{% from 'icons.html' import icon %}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Sign in · TRAVBOAT SDR</title><link rel="stylesheet" href="/static/app.css"></head>
+<body class="login-body"><main class="login-card panel">
+<div class="brand-mark">{{ icon('antenna') }}</div><p class="eyebrow">TRAVBOAT / RADIO</p><h1>Your listening station.</h1><p class="muted">Sign in to explore the boat’s receive-only radio workspace.</p>
+{% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+<form action="/login" method="post"><input type="hidden" name="nonce" value="{{ nonce }}"><label>Username<input name="username" autocomplete="username" maxlength="64" required autofocus></label><label>Password<input type="password" name="password" autocomplete="current-password" maxlength="256" required></label><button class="primary" type="submit">{{ icon('lock') }} Sign in</button></form>
+<p class="login-foot">Local access · Receive only · v{{ version }}</p></main></body></html>

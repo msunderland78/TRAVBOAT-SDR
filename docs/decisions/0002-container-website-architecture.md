@@ -1,8 +1,8 @@
 # ADR 0002 — Modular Compose website and one receiver owner
 
 - Date: 2026-12-06
-- Status: **proposed technical architecture**; explicit owner requirements below
-  are established, but software choices are not deployed or performance-accepted
+- Status: **accepted for the website foundation** following the owner's request
+  to start implementation. Radio/worker choices and RF performance remain proposed.
 - Scope: TRAVBOAT-SDR, coordinated with parent-owned host/network/TLS integration
 
 ## Context and established owner decisions
@@ -16,7 +16,7 @@ at least December 2028; migrate later to the owner's existing internal CA.
 The owner confirms the unused V3 is available for SDR setup/testing. All RF
 operation remains receive-only; navigation's existing services must be preserved.
 
-## Proposal
+## Decision and remaining proposals
 
 Adopt the [implementation plan](../implementation-plan.md): NGINX gateway,
 FastAPI/Jinja/HTML/CSS/JavaScript application, separate single-owner receiver
@@ -54,4 +54,20 @@ Costs include implementing typed adapter/process supervision, USB re-enumeration
 browser audio buffering and cross-device tests. GNU Radio performance, dependency
 licenses, self-signed bypass behavior and Pi coexistence are explicit validation
 gates. Parent coordination remains required for shared host changes. This ADR
-does not enable marine feeds, schedule unattended tests or claim RF/browser success.
+does not enable marine feeds, schedule unattended tests or claim RF success.
+
+## Foundation implementation
+
+NGINX 1.30.8 and Python 3.14.10/FastAPI 0.165.2 run on actual BOATPI5 ARM64.
+Both containers have read-only roots, fixed users, resource/log limits and no
+USB/Docker socket. The API owns SQLite and authenticated same-origin HTML/API/WSS;
+the parent sysfs timer publishes only USB presence/driver metadata. SQLite uses
+rollback/DELETE journaling pending verification of the actual library's WAL fix.
+Account passwords use Argon2; server-side session tokens are stored hashed.
+At the owner's request, the account matches the BOATPI5 username/sudo password;
+it is an independent app hash requiring coordinated password rotation.
+The synthetic diagnostic is one build-time encoded MP3 fixture, paced to at most
+four listeners. Live fan-out/encoding and PCM/worklets remain later work.
+The direct self-signed leaf expires 2029-01-02 00:00 UTC. See
+[operations](../operations/foundation.md) and
+[validation](../testing/2026-12-06-foundation.md) for exact boundaries/evidence.

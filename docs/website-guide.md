@@ -2,15 +2,18 @@
 
 Status: high-level build guide, 2026-12-06. Based on the owner's page-by-page
 clarification and close visual review of **all 12 supplied pictures**. This is
-the primary guide for the planned website; no page or radio feature is deployed.
+the primary guide for the intended website. The eleven-page foundation is now
+deployed; live radio features remain planned. See the
+[validation record](testing/2026-12-06-foundation.md) for implemented behavior.
 The target remains the RTL-SDR Blog **V3** attached to BOATPI5, with the browser
 entry on HTTPS **9443**. All radio functions are receive-only.
 
 The later [SDR research collection](research/README.md) supplements this guide
 with verified channel facts, driver/decoder candidates and dated service changes.
 It records the early CH 16 goal, optional nrsc5 HD Radio and Meteor LRPT evidence.
-The picture observations below are unchanged. Implementation planning is deferred
-until the owner requests it; this guide remains requirements/design context.
+The picture observations below are unchanged. The owner subsequently authorized
+the [implementation plan](implementation-plan.md) and website foundation build;
+this guide remains detailed requirements/design context.
 
 ## How to read this guide
 

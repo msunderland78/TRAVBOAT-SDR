@@ -1,0 +1,16 @@
+.git
+.venv
+local
+secrets
+certs
+data
+logs
+backups
+DOCUMENTS
+Website-Pictures
+**/__pycache__
+.pytest_cache
+.ruff_cache
+*.env
+*.env.*
+!*.env.example

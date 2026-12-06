@@ -1,6 +1,8 @@
 # Requirements and acceptance direction
 
-Status: owner requirements and planned acceptance; no runtime is implemented.
+Status: owner requirements and acceptance direction. The eleven-page website
+foundation is deployed; live RF modules remain planned. See the
+[validation record](testing/2026-12-06-foundation.md) for implemented behavior.
 Source: owner initialization and page-by-page clarification, 2026-12-06, and the
 supplied design pictures. The detailed [website guide](website-guide.md) is the
 primary page/interaction reference; it distinguishes observed details from

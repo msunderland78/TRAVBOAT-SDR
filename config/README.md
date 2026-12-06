@@ -1,10 +1,12 @@
 # Configuration
 
-`sdr.env.example` records proposed setting names and safe placeholders. Nothing
-loads it yet. Confirm the configuration contract with the selected backend.
-Real overrides belong in ignored `local/` or `*.env` files. Commit reviewed band
-plans/presets here later, with region, authoritative source and revision date.
+`runtime.env.example` documents the production Compose inputs; the parent owns
+the real file outside this repository. `sdr.env.example` retains broader future
+radio/deployment placeholders and is not loaded by the current runtime.
 
-Do not copy entire `GLOBAL.env` files. Device serial, host binding, TLS paths,
-identity/access policy, driver/sample settings and retention remain to be selected
-or inventoried. Port 9443 is an owner requirement, not a running listener.
+Only selected, explicit settings enter the containers. Credentials, private
+binding addresses, TLS files and runtime state stay outside Git. Do not source,
+print or copy GLOBAL.env wholesale. API settings are defined in
+`services/api/sdrapp/config.py`; the public origin must exactly match the browser
+entry. Current host paths/access behavior are in the
+[foundation runbook](../docs/operations/foundation.md).

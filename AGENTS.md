@@ -14,7 +14,11 @@ request authorizes planning and supersedes the earlier research-only stop.
 Read [docs/implementation-plan.md](docs/implementation-plan.md), the
 [module workbook](docs/planning/module-workbook.md) and
 [validation workbook](docs/planning/validation-and-operations.md) before building.
-This checkpoint completes planning; no application/runtime has been installed.
+The website foundation now runs on BOATPI5. Read the current
+[operations runbook](docs/operations/foundation.md) and
+[validation record](docs/testing/2026-12-06-foundation.md) before changing it.
+All eleven routes, login, presets/preferences, USB metadata and synthetic audio
+exist; live reception/decoding, GPS and exports remain disabled.
 
 This independent repo owns the RTL-SDR application at `PROJECTS/SD-RADIO-AIS`
 (registry ID `radio`). The parent owns shared host infrastructure, NGINX entry,
@@ -23,7 +27,7 @@ never force-add child files into the parent or introduce a submodule.
 
 Established requirements: RTL-SDR Blog **V3**, directly attached by USB to
 BOATPI5; Raspberry Pi 5 / 16 GB / Ubuntu Server 26.04 / Docker and Compose;
-receive-only operation; future browser HTTPS port **9443**; interactive tuning,
+receive-only operation; browser HTTPS port **9443**; interactive tuning,
 scanning, browser audio and possible decoded-data exports. These are requirements,
 not proof of installation or working reception. The 12 supplied pictures guide
 appearance/interaction. Their V4 label and example system/data are not our setup.
@@ -207,13 +211,13 @@ root file to links or repository/Git procedures alone.
 
 ## Implementation boundaries
 
-- Prefer the proposed Compose split: NGINX gateway, Python web/API, single-owner
-  radio supervisor, optional offline worker. See proposed ADR 0002; package
+- Preserve the selected Compose split: deployed NGINX gateway and Python web/API,
+  future single-owner radio supervisor and optional offline worker. See ADR 0002; package
   availability is not measured Pi compatibility. Use modern Python with HTML,
   responsive CSS and JavaScript for browser interaction/audio. Preserve native
   DSP/decoder implementations where appropriate.
 - Owner TLS decision: initially a directly self-signed server certificate and
-  browser warning bypass, valid through December 2028 (proposed expiry
+  browser warning bypass, valid through December 2028 (installed expiry
   2029-01-02 00:00 UTC). The owner has an existing internal CA for later migration.
   Do not create another CA or require client trust installation now. Test actual
   browser bypass, session, stream and secure-context behavior before audio claims;
@@ -229,10 +233,19 @@ root file to links or repository/Git procedures alone.
   server versus browser UI; digital nrsc5 programs versus analog FM/RDS; current
   Meteor LRPT versus retired NOAA APT; and dated regional weather services.
   Upstream revisions/ARM64 assets are evidence, not adopted dependencies.
-- This checkpoint contains scaffold, research and an implementation plan. Select
-  runtime packages, versions, framework, transport, authentication and device
-  permissions through documented research and small verified changes. Verify
-  current ARM64 support and licenses.
+- Foundation uses Python 3.14/FastAPI/Jinja, Argon2/session login, SQLite
+  migrations, and a pre-encoded synthetic MP3 diagnostic. Preserve dependency
+  locks/image digests; rebuild and test on ARM64 after runtime changes. SQLite
+  uses DELETE journaling until the actual library's WAL patch gate is verified.
+  Do not mount USB or Docker's socket into API/gateway. The parent owns
+  `sdr.service`, private bindings/certificates and the metadata-only sysfs timer.
+  Runtime is `/srv/travboat-sdr/releases/foundation-20261206`; database state is
+  `/var/lib/travboat-sdr/app`. Actual access details stay in ignored `local/access/`.
+- The owner explicitly requires the SDR login to match the BOATPI5 username and
+  sudo password. It is a local Argon2-hashed app account, not PAM or SSH login;
+  password rotation must update the app separately and revoke old sessions.
+  Preserve saved presets/preferences when changing that account. Do not put the
+  host password in Compose environment, image layers, process arguments or logs.
 - Keep receiver ownership and DSP independent of browser rendering. A single
   dongle needs explicit arbitration across users, listening, scans and decoders;
   never imply simultaneous independent bands. Show interruption and stale states.
@@ -281,7 +294,9 @@ root file to links or repository/Git procedures alone.
 
 Run `make check` and `git diff --check`. These check scaffold structure, reference
 integrity, JSON, documentation links and exclusions; they do not test hardware
-or comprehensively scan for secrets. Add focused runtime checks when code exists.
+or comprehensively scan for secrets. Run `make test` for API tests/lint; use the
+explicit browser smoke runner and validate affected Compose/NGINX configuration.
+Playwright WebKit is not physical Safari/iOS acceptance.
 Record actual tests and limitations in `docs/testing/`; do not claim reception,
 browser/audio/decoder success or Pi deployment without performing it.
 

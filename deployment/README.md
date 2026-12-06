@@ -1,17 +1,15 @@
 # Deployment
 
-Reserved for SDR-specific Dockerfiles, Compose definitions and deployment notes
-after runtime selection. BOATPI5 is ARM64; verify package/image support and pin
-tested versions/digests. No runnable Compose file exists at this checkpoint.
+The website foundation uses `compose.yaml`: NGINX gateway plus Python API, with
+no USB access. The parent provides the private 9443 binding, TLS paths, source
+policy, persistent paths and systemd startup. `Dockerfile.api` builds on ARM64;
+`requirements.lock` contains exact Python dependency hashes, exported from
+`uv.lock`. The gateway and Python base are pinned by digest. Do not use a floating
+image or load GLOBAL.env into a build/container.
 
-Required browser-facing application port is HTTPS **9443** on an agreed private binding.
-Coordinate shared NGINX, host permissions and boot integration in the parent
-repository. Record USB identity, privilege scope, storage, authentication,
-certificates, health and rollback before deployment. Do not mount GLOBAL.env.
-
-See the [implementation plan](../docs/implementation-plan.md) and proposed
-[ADR 0002](../docs/decisions/0002-container-website-architecture.md): gateway/API
-first, hardware and jobs optional. The owner requests a self-signed server
-certificate with browser bypass initially, through at least December 2028, and
-their existing internal CA later. Host bindings/certificates/USB startup belong
-to the parent deployment override; preserve navigation's current NGINX instance.
+See [the runbook](../docs/operations/foundation.md) for installed paths, validation,
+startup, accounts, backup/restore and certificate replacement. Only gateway/API
+exist now; receiver and offline worker services remain separate later milestones.
+Regenerate the production lock with `uv export --frozen --no-dev --no-emit-project
+--format requirements-txt --output-file deployment/requirements.lock` after an
+intentional dependency update, then rebuild and validate on BOATPI5.

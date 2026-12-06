@@ -1,0 +1,21 @@
+FROM python:3.14.10-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/opt/app/services/api
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg=7:7.1.6-0+deb13u1 \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --gid 10001 sdr && useradd --uid 10001 --gid sdr --no-create-home sdr
+WORKDIR /opt/app
+COPY deployment/requirements.lock /tmp/requirements.lock
+RUN pip install --no-cache-dir --require-hashes -r /tmp/requirements.lock
+COPY services/api services/api
+COPY web/templates web/templates
+COPY web/static web/static
+RUN mkdir -p assets /var/lib/sdr \
+    && ffmpeg -hide_banner -loglevel error -f lavfi -i 'sine=frequency=440:sample_rate=24000:duration=30' \
+       -af 'volume=1.0,afade=t=in:st=0:d=0.2,afade=t=out:st=29.5:d=0.5' \
+       -ac 1 -c:a libmp3lame -b:a 64k -write_xing 0 -id3v2_version 0 assets/test-tone.mp3 \
+    && dpkg-query -W > assets/system-packages.txt \
+    && chown sdr:sdr /var/lib/sdr
+ENV SDR_DATA_DIR=/var/lib/sdr SDR_AUDIO_FILE=/opt/app/assets/test-tone.mp3
+USER 10001:10001
+EXPOSE 8000
+CMD ["uvicorn", "sdrapp.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--no-access-log", "--proxy-headers", "--forwarded-allow-ips", "*"]

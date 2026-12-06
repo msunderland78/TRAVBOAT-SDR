@@ -1,7 +1,7 @@
 # Integration boundaries
 
-Status: scope and constraints, with proposed architecture in the
-[implementation plan](implementation-plan.md); no runtime or feeds are deployed.
+Status: website foundation deployed; receiver/decoder services remain proposed in
+the [implementation plan](implementation-plan.md). No marine feeds are enabled.
 
 | Owner | Responsibility |
 | --- | --- |
@@ -40,18 +40,18 @@ See the [website guide](website-guide.md) for detailed pages and failure states.
 ## Service and export boundaries
 
 Required application entry: `https://<BOATPI5-host>:9443/`. Proposed parent
-route: `/radio/`. Neither is installed. Recommend a dedicated SDR NGINX gateway
-container with parent-owned private bind, certificate files and startup override;
+route: `/radio/` remains undeployed. The dedicated SDR NGINX gateway on 9443 now
+runs with parent-owned private bind, certificate files and startup override;
 the child owns its application images/Compose and route template. API/radio are
 unpublished on a same-host private Docker network; the proposal terminates TLS
 at the gateway. Do not alter navigation's NGINX/backend-TLS configuration.
 
 The owner chooses an initial self-signed server certificate with browser bypass,
-valid through December 2028 (proposed 2029-01-02 00:00 UTC expiry), then a later
+valid through December 2028 (installed 2029-01-02 00:00 UTC expiry), then a later
 certificate from their existing internal CA. No new CA/client trust installation
 is planned. Preserve verification for Git/SSH and use explicit certificate trust
 for automated HTTPS checks. Resolve SANs, login, stream proxy behavior and
-private/routed bindings in the deployment milestone. Existing dedicated
+private/routed bindings in the [foundation runbook](operations/foundation.md). Existing dedicated
 Tailscale/DMVPN hardware remains external to BOATPI5.
 
 The parent also owns narrow host udev/driver/device-resolution changes. The owner

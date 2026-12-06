@@ -1,12 +1,11 @@
-# Receiver and data services
+# Application services
 
-Reserved for selected receiver control, demodulation/audio and decoder adapters.
-No service code or dependencies are installed yet. Research established upstream
-software before implementing DSP. Define one receiver owner, validated frequency
-and mode controls, bounded scans, cancellation, device-loss handling and health.
-Separate audio, spectrum and decoded-data interfaces; exports start disabled.
+`api/sdrapp` is the implemented Python 3.14 FastAPI/Jinja application. It owns
+local authentication, SQLite migrations, preferences/presets, module/state
+contracts, page rendering, WebSocket snapshots and synthetic audio diagnostics.
+It runs without USB hardware, decoders, marine feeds or WAN dependencies.
 
-The [implementation plan](../docs/implementation-plan.md) proposes separate
-`api`, `radio` and optional `jobs` packages/containers. Build contracts and
-replay adapters first; missing optional decoders must not prevent API startup.
-Native DSP/decoder children run under the exclusive receiver supervisor.
+`radio/` documents the future exclusive receiver service boundary; `jobs/`
+documents the future optional file-processing worker. Neither runs in the
+foundation. Follow the [implementation plan](../docs/implementation-plan.md) and
+[module workbook](../docs/planning/module-workbook.md) for selected live modules.

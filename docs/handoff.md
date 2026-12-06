@@ -1,5 +1,62 @@
 # Session handoff
 
+## Website foundation deployed — 2026-12-06
+
+The owner authorized starting the implementation plan. F0/F1 now runs on BOATPI5
+HTTPS 9443: all eleven responsive page shells, login, saved presets/preferences,
+USB-presence metadata, WSS state and synthetic browser audio. Live tuning/scans,
+receiver/DSP/decoders, GPS and exports remain disabled. Frequency choices are
+clearly labeled selected/not tuned. All original page goals remain in README,
+AGENTS and the detailed picture guide.
+
+Read the [operations runbook](operations/foundation.md) and
+[dated validation](testing/2026-12-06-foundation.md) before changing the deployment.
+Selected release is `/srv/travboat-sdr/releases/foundation-20261206`, Compose
+project `travboat-sdr`, with NGINX/API only. The parent owns enabled `sdr.service`,
+private IPv4 9443 binding/source policy, certificate/settings files and the
+30-second metadata-only sysfs timer. Both containers are healthy, run as fixed
+non-root users with read-only roots and have no USB/Docker socket. Navigation
+containers retain original IDs/start times and zero restarts; all observed
+navigation units remain active. The default DVB claim was not changed.
+
+Owner decisions and feedback applied:
+
+- Direct self-signed leaf/browser bypass, expiring **2029-01-02 00:00 UTC**.
+  No new CA/trust-store installation; owner internal CA later. Automated HTTPS
+  trusts the exact leaf with SAN verification; Git/SSH verification preserved.
+- **SDR login must match BOATPI5 username/sudo password.** The generated initial
+  account was renamed in place, its Argon2 hash replaced, saved settings retained
+  and old sessions revoked. This is an independent app account requiring
+  coordinated future rotation, not PAM/host authentication. There is one account.
+- URL copied to the workstation clipboard and saved in ignored
+  `local/access/website-url.txt`; actual credentials/instructions are in
+  `local/access/SDR-login.txt`. Never commit those files or GLOBAL.env values.
+- Owner reported a malformed page: actual Firefox showed a raw stale-login JSON
+  response. The form was reopened; the code now returns a styled retry form with
+  a fresh nonce. Focused regression and deployed verified login pass.
+- Owner hears the synthetic tone. Initial encoding was too quiet; raised gain
+  about 18.4 dB, measured −18.5 dBFS peak. Owner now reports it is pretty loud,
+  with slightly more volume desirable as a reference for later live-radio work.
+  No further gain change was requested. Physical Safari/iOS and other gates remain.
+
+Validation includes ten passing API tests, three browser engines across all
+11 pages and desktop/phone widths, saved preset roundtrips, audio/media-clock
+continuity, isolated two-client local controls, verified TLS, Compose/NGINX
+syntax, healthy containers, 7.5-second scoped API replacement with session/preset
+persistence, SQLite online backup/isolated restore, and observed navigation
+coexistence. Exact versions, limits, resolved failures and limitations are in the
+record. No real RF, full load/thermal, USB, host reboot or power-loss acceptance
+is claimed. SQLite 3.46.1 uses DELETE journaling pending the WAL patch gate.
+
+Next useful work: remaining owner browser feedback, then R0 shared receiver
+setup/ownership and the selected live section. Marine VHF CH 16 at 156.800 MHz
+NFM remains the early listening goal; Marine Weather is also a priority. The
+owner already authorizes setup/releasing the default DVB claim. Keep all eleven
+pages usable and work on chosen modules independently. No unattended work or
+marine feed enablement is scheduled. Parent ADR 0010/operations track the host
+boundary; commit/synchronize each repository separately and verify Gitea HEAD.
+Earlier planning-only stopping points below are historical.
+
 ## Implementation plan completed — 2026-12-06
 
 The owner requested implementation planning, superseding the earlier research-only

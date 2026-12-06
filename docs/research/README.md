@@ -3,8 +3,9 @@
 The original five radio notes were researched before planning. The owner has
 now requested the [implementation plan](../implementation-plan.md); the new
 architecture note and scoped read-only host observation extend that checkpoint.
-No application installation, driver change or RF test has occurred. The website
-requirements remain in the root README,
+No application installation, driver change or RF test occurred during that
+research checkpoint. The later [website foundation](../testing/2026-12-06-foundation.md)
+is now deployed; RF remains untested. Website requirements remain in the root README,
 AGENTS and [picture/feature guide](../website-guide.md). Software support below
 means upstream documentation/source evidence, not successful operation here.
 

@@ -7,15 +7,20 @@ dongle connected directly to BOATPI5**. The goal is an interactive website at
 bands, plays received audio through the browser device's speakers, and can
 eventually share decoded AIS or other data with agreed consumers.
 
-**Status: scaffold, research and implementation plan, 2026-12-06.** No SDR
-software, website, HTTPS listener, decoder or radio integration has been deployed
-by this project.
-Read-only SSH inspection found an RTL2838 USB device bound to the default DVB
-driver and port 9443 free. The owner confirms the V3 is unused and available for
-SDR setup/testing. Reception, antenna and driver changes remain untested.
-BOATPI5 is the existing Raspberry Pi 5 with 16 GB RAM, Ubuntu Server 26.04 and
-Docker/Compose. The [planning observation](docs/operations/2026-12-06-planning-observation.md)
-changed no host configuration or services.
+**Status: website foundation running on BOATPI5, 2026-12-06.** All eleven pages,
+local login, live USB-presence status, saved frequency presets/preferences and a
+synthetic browser-audio test are available on HTTPS **9443**. Unfinished
+reception/decoding controls are marked and disabled; selecting a frequency does
+not tune the dongle. NGINX and Python run in two ARM64 Compose containers.
+Live reception, decoders, GPS and exports remain disabled; the DVB driver is unchanged.
+
+The URL is saved in ignored `local/access/website-url.txt`, with login details in
+`local/access/SDR-login.txt` on this workstation. Per owner instruction, the SDR
+username/password match BOATPI5's username/sudo password. The application stores
+its own Argon2 password hash; future password changes must update both accounts.
+See [operations](docs/operations/foundation.md) and the
+[validation record](docs/testing/2026-12-06-foundation.md) for executed checks and
+remaining device/browser gates. Existing navigation services remain active.
 
 The [research collection](docs/research/README.md) now covers Linux/V3 drivers,
 SDR++, marine voice/weather channels, aircraft AM, broadcast AM/FM/HD Radio,
@@ -25,8 +30,8 @@ and upstream revisions. The owner subsequently requested the
 [step-by-step module workbook](docs/planning/module-workbook.md) and
 [testing/deployment workbook](docs/planning/validation-and-operations.md).
 
-The recommendation is **Docker Compose with NGINX, a Python web/API service,
-one receiver service, and an optional offline decoding worker**. Use FastAPI,
+The architecture is **Docker Compose with NGINX, a Python web/API service,
+one future receiver service, and an optional offline decoding worker**. Use FastAPI,
 HTML templates, responsive CSS and small JavaScript modules; native DSP/decoders
 run under Python control. Build the entire eleven-page shell first, including
 login, persistence, status and browser audio tests. Then select modules in any
@@ -35,10 +40,10 @@ remain usable while unfinished capabilities are clearly marked and disabled.
 
 **Initial HTTPS uses a self-signed server certificate with browser warning
 bypass**, as the owner requests, expiring no earlier than the end of December
-2028; the plan proposes **2029-01-02 00:00 UTC**. The owner already has an internal
+2028; the installed leaf expires **2029-01-02 00:00 UTC**. The owner already has an internal
 CA for later migration. Do not create a new CA or require client trust installation
-now. Test the bypass and audio paths on real browsers early. Technical stack
-choices are recommendations pending implementation checks, not deployed services.
+now. Real-browser bypass and audible playback are separate acceptance checks
+from automation. Receiver/decoder choices remain planned.
 
 Gitea: <https://gitea.sundesign.local:3500/sundema/TRAVBOAT-SDR.git>
 
@@ -262,13 +267,26 @@ links to supporting detail must not replace the page requirements above.
 
 Read [AGENTS.md](AGENTS.md), the [handoff](docs/handoff.md),
 [requirements](docs/requirements.md), [research](docs/research/README.md) and
-[roadmap](docs/roadmap.md). Planning is now complete. The next implementation
-milestone is the full website foundation (F0/F1), followed by shared hardware
-access and owner-selected modules. [ADR 0002](docs/decisions/0002-container-website-architecture.md)
-distinguishes the proposed stack from explicit owner requirements. Exact image
-digests, private bindings/accounts, antennas, regional packs and integration
-endpoints remain implementation inputs. There is no application install/build/run
-command yet; this milestone supplies the plan, not application code.
+[roadmap](docs/roadmap.md). F0/F1 is deployed; finish the physical-browser checks,
+then R0 shared receiver access and owner-selected modules.
+[ADR 0002](docs/decisions/0002-container-website-architecture.md) separates the
+selected website stack from proposed radio/decoder services. Python dependencies
+are locked and base images have exact digests. Antennas, regional packs and live
+integration endpoints remain inputs to their respective milestones.
+
+Local development uses Python 3.14 and uv. Account creation prompts for a password:
+
+```sh
+uv sync --frozen --python 3.14
+PYTHONPATH=services/api uv run python -m sdrapp.admin create-user --username developer
+PYTHONPATH=services/api uv run uvicorn sdrapp.main:create_app --factory --host 127.0.0.1 --port 9080
+make test
+```
+
+The default development origin is `http://127.0.0.1:9080`; HTTP is permitted only
+for loopback development. Local audio needs a configured diagnostic fixture; the
+production image generates one at build time. See [deployment](deployment/README.md)
+for the Pi Compose procedure. Local accounts/state are separate from BOATPI5.
 
 Research findings to carry forward: the owner's Airspy/SDR# guidance does not
 replace the V3's Linux `librtlsdr` path; SDR++ has ARM64 packaging but its native
@@ -300,16 +318,16 @@ or installed versions into live boat configuration. See
 ```text
 AGENTS.md               Instructions, ownership and Git attribution
 config/                 Placeholder settings; no live credentials
-deployment/             Future Compose and SDR-specific deployment work
+deployment/             ARM64 Dockerfile, Compose, NGINX and hashed dependencies
 docs/                   Requirements, sources, roadmap and session handoff
   decisions/            Accepted scope and future architecture decisions
-  operations/           Future inventory, deployment and recovery records
+  operations/           Inventory, deployment and recovery records
   planning/             Per-module steps, validation and operations workbook
   research/             Dated radio/driver/decoder findings and upstream snapshot
   testing/              Validation evidence and acceptance boundaries
-services/               Future receiver control, audio and decoder code
-web/                    Future browser interface and assets
-tests/                  Future focused software/replay tests
+services/               Python API; future receiver and worker contracts
+web/                    Eleven-page HTML templates, responsive CSS and JavaScript
+tests/                  API tests and explicit browser smoke runner
 scripts/                Scaffold checks, commit and sync helpers
 Website-Pictures/       12 unchanged owner-supplied design references
 DOCUMENTS/              Local manufacturer manuals; tracked catalog only

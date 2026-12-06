@@ -1,8 +1,8 @@
 # Roadmap
 
-**2026-12-06:** research and implementation planning are complete. No application
-or radio runtime is implemented. The owner's request for planning supersedes the
-earlier research-only stop. The unused dongle is authorized for SDR setup/testing.
+**2026-12-06:** research/planning and the deployed website foundation are complete
+as implementation milestones. Physical-browser acceptance is still in progress;
+R0/live reception is not implemented. The unused dongle is authorized for setup/testing.
 Follow the [implementation plan](implementation-plan.md),
 [module workbook](planning/module-workbook.md) and
 [validation workbook](planning/validation-and-operations.md).
@@ -24,15 +24,20 @@ Follow the [implementation plan](implementation-plan.md),
 
 ## F0/F1 — Entire website structure first
 
-- [ ] Implement typed contracts, capability registry and all eleven stable routes.
-- [ ] Build NGINX/API containers, responsive shell, shared player, local login,
+- [x] Implement typed contracts, capability registry and all eleven stable routes.
+- [x] Build NGINX/API containers, responsive shell, shared player, local login,
   role enforcement, persistence and clearly marked unfinished features.
-- [ ] Add synthetic/replay adapters; missing radio/decoder must not break the site.
-- [ ] Validate ARM64 images, dependency licenses, Compose/NGINX and migrations.
-- [ ] Deploy foundation on 9443 with parent-owned private bindings/certificate.
+- [x] Add synthetic audio and honest unavailable adapters; no radio/decoder dependency.
+- [ ] Add module-specific replay adapters when those modules are selected.
+- [x] Build/run ARM64 images; validate Compose/NGINX and initial migration.
+- [x] Inventory direct Python package licenses and actual FFmpeg build license.
+- [ ] Complete transitive/image redistribution review and select project license.
+- [x] Deploy foundation on 9443 with parent-owned private bindings/certificate.
 - [ ] Test actual certificate bypass, HTML audio and optional PCM/worklet on
   Mac/PC/tablet/iPhone browsers; record unsupported/unavailable device gates.
-- [ ] Validate offline assets, restart, two-client behavior and all page layouts.
+- [x] Validate offline assets, API replacement/persistence, two-client audio and all page layouts.
+- [x] Confirm owner hears the synthetic tone; adjust its initially low level.
+- [ ] Complete physical Safari/iOS/other-device checks and optional PCM/worklet proof.
 
 ## R0 — Shared receiver foundation
 
@@ -76,8 +81,8 @@ Marine Weather remains a priority; no preceding navigation tab must be completed
 - [ ] Agree designated GPS and any AIS consumer contracts before enabling feeds.
 - [ ] Later migrate the same HTTPS entry to the owner's existing internal CA.
 
-Next useful implementation milestone is F0/F1, the complete website foundation.
-Exact private SANs/accounts/bindings, antennas, regional packs, GPS source, AIS
-endpoints and quotas are resolved at their relevant milestone, not prerequisites
-for drawing/building the entire structure. Navigation inputs and SDR exports
+Next useful work is remaining physical-browser feedback, then R0 and a selected
+module (Marine VHF/CH 16 is the early listening goal). Private SANs, account and
+bindings are implemented. Antennas, regional packs, GPS source, AIS endpoints
+and capture quotas are resolved at their relevant milestone. Navigation inputs and SDR exports
 remain disabled. See the handoff for actual completed work, not these future gates.
