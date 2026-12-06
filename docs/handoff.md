@@ -1,5 +1,32 @@
 # Session handoff
 
+## Wi-Fi selected for upstairs SDR — 2026-12-06
+
+The owner clarified that dependable Wi-Fi for third-floor SDR work with USB-C
+power is the immediate need; fast automatic switching is unnecessary.
+The parent now selects `wlan0` only for the existing static management address,
+default route and unchanged DNS. The replacement SSID uses 5 GHz WPA2-Personal.
+Ethernet is unaddressed; no bond or failover helper remains. Read
+[parent operations/recovery](../../../docs/operations/boatpi5-wifi.md) and
+[ADR 0013](../../../docs/decisions/0013-boatpi5-selected-wifi.md).
+
+Fresh SSH, verified SDR login/Home/state, navigation HTTPS/native VNC login and
+SMB TCP reachability pass over Wi-Fi. All five app/navigation containers retain
+IDs/start times/images, are healthy and have zero restarts. No RF task, app
+release, certificate, account or navigation feed changed. The final transaction
+is confirmed and test/rollback timers are inactive. Earlier bond failback trials
+were unreliable; their host/controller changes were removed or restored.
+Do not resume automatic failover or assume a cable selects wired management.
+
+The URL/login files remain under ignored `local/access/` and keep the same
+address. Raw evidence is ignored under `local/validation/wifi/`, with final
+`selected-wifi-*` and `access-selected-wifi.json` records. No host reboot or
+physical move occurred; first upstairs/Wi-Fi-only boot, signal/coverage and
+recognizable CH 16 voice remain open. Use a clean shutdown before removing power,
+then verify website/receiver after the owner moves it. No unattended work is
+scheduled. Earlier networking checkpoints below are historical.
+
+
 ## Replacement Wi-Fi connection validated — 2026-12-06
 
 The owner supplied a replacement SSID. It advertises WPA2-Personal/CCMP and

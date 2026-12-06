@@ -29,6 +29,13 @@ browser-engine checks. The owner confirms hearing live CH 16 hiss with squelch 0
 previous browser shell. Intelligible received voice is not yet confirmed.
 Full-band sweep, Home survey, other modules, GPS and exports remain disabled.
 
+For upstairs SDR work, the parent now selects 5 GHz Wi-Fi at the existing static
+address, on `wlan0` only. Ethernet is unaddressed; automatic failover is deferred.
+See [parent operations/recovery](../../docs/operations/boatpi5-wifi.md). The
+confirmed Wi-Fi migration preserves app releases/access policy; first upstairs
+boot and reception remain untested. Do not recreate the rejected bond/helper
+or assume plugging in Ethernet changes the selected network.
+
 This independent repo owns the RTL-SDR application at `PROJECTS/SD-RADIO-AIS`
 (registry ID `radio`). The parent owns shared host infrastructure, NGINX entry,
 portal integration and shared marine services. Commit in the owning repository;

@@ -27,6 +27,12 @@ See [VHF operations](docs/operations/vhf.md),
 [validation](docs/testing/2026-12-06-vhf.md) and
 [ADR 0004](docs/decisions/0004-vhf-acquisition-and-audio.md).
 
+BOATPI5 now uses the replacement **5 GHz Wi-Fi at the same static address** for
+upstairs SDR work. Fresh website/navigation access passes. Ethernet is unaddressed
+and automatic switching is deferred at the owner's direction; the parent retains
+the original wired recovery configuration. See [network operations](../../docs/operations/boatpi5-wifi.md).
+The first upstairs/Wi-Fi-only boot and reception test remain open.
+
 The URL is saved in ignored `local/access/website-url.txt`, with login details in
 `local/access/SDR-login.txt` on this workstation. Per owner instruction, the SDR
 username/password match BOATPI5's username/sudo password. The application stores
