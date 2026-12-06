@@ -1,5 +1,44 @@
 # Session handoff
 
+## Detailed website guide — 2026-12-06
+
+The owner clarified the purpose of all eleven website pages and requested a
+close image review/high-level build guide. [docs/website-guide.md](website-guide.md)
+now records every supplied picture's layout, controls, fields and visible state,
+plus proposed behavior where pictures are incomplete. All 12 JPEGs were viewed
+again, including all four sensor views; the originals remain unchanged.
+
+Preserve the owner's priorities and additions: Marine VHF and Marine Weather
+first; Aircraft Voice plus separate FM/AM; actual HAM **HF** despite the picture's
+VHF/UHF content; unknown-device discovery/troubleshooting as well as known-sensor
+decoding; ADS-B mapping relative to received boat GPS; receive-only SDR AIS
+backup to the dedicated transceiver and possible display/web exports; satellite
+RF capture, decoding and imagery. AM and ADS-B lack dedicated pictures but are
+fully included as proposed designs, not omitted features.
+
+The guide distinguishes owner requirements, observed reference detail and build
+proposals. It includes shared audio/receiver ownership, snapshot/live/stale/error
+states, sensor capture/replay, GPS loss, offline maps, AIS duplicate/export policy
+and satellite scheduling/storage questions. The V3 guide and rtl_433 upstream
+documentation support limited feasibility notes; no backend/version is selected.
+README, requirements, roadmap, instructions and integration notes point to the
+guide. Parent scope/handoff are updated independently for GPS/AIS/priorities.
+
+This is documentation-only work. No SSH, USB/radio tests, installations, running
+website, host changes or feed enablement occurred. Child `make check` and
+whitespace checks pass, including local links and all 13 original reference
+hashes. A separate coverage check confirms exactly 11 numbered page sections
+and direct image links to all 12 JPEGs. Parent `make check` passes, including its
+four existing tests. No UI or hardware acceptance should be inferred.
+
+The reviewed documentation is committed/pushed through the shared attribution
+helper. Compare local HEAD with Gitea `main` for current synchronization; the
+parent closeout records the verified child commit. GitHub mirroring is unchanged.
+
+Next useful work remains the bounded host/receiver inventory and backend
+comparison, now guided by the marine listening priorities and the complete page
+requirements. This review does not start an automatic scan or test campaign.
+
 ## Initialization — 2026-12-06
 
 The owner requested `/init`, README and folder/file structure for a new SDR

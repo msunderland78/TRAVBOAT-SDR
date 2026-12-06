@@ -9,6 +9,35 @@ Status: scope and constraints; transports and runtime are undecided.
 | NMEA2000-ESP32 / shared Signal K | Agreed marine ingestion/mapping and source coordination |
 | Navigation and radar | Explicitly configured consumption of agreed AIS/boat data |
 
+## Boat position and page-specific data
+
+The owner requires the ADS-B aircraft map to relate received aircraft positions
+to the boat's GPS position. A designated boat-position feed is a planned input;
+its device, producer, transport and endpoint are not selected. Coordinate the
+source through the parent and relevant marine-data project. Do not use browser
+geolocation or assume a fixed BOATPI5 position. Carry fix validity, source and
+observation/receipt time; use fresh fixes for range/bearing and show missing/stale
+states. Heading-up/relative-to-bow display additionally needs valid heading;
+position alone does not provide it. Synthetic/replay input can prove UI geometry
+before real feeds are enabled. Optional AIS maps and satellite pass planning can
+reuse this agreed input without inventing independent GPS sources.
+
+SDR AIS is the owner's requested **receive-only backup** to the dedicated AIS
+transceiver. Optional delivery to displays/websites on BOATPI5 requires an agreed
+transport, source-priority/duplicate policy and explicit enablement. Automatic
+failover is undecided, and receiver use by another task must be visible. Keep
+local decoding and downstream connection health separate.
+
+Sensor discovery/capture results are diagnostic evidence until a device's fields,
+units and mapping are verified. The pictured wind dashboard does not choose a
+production consumer or authorize electrical/control actions. Satellite raw data
+and derived images stay in bounded application-owned storage; internet imagery
+and actual RF-derived products must retain different provenance.
+
+See the [website guide](website-guide.md) for detailed pages and failure states.
+
+## Service and export boundaries
+
 Required application entry: `https://<BOATPI5-host>:9443/`. Proposed parent
 route: `/radio/`. Neither is installed by initialization. Agree TLS termination,
 verified backend transport if applicable, login, stream proxy behavior and

@@ -7,8 +7,9 @@ dongle connected directly to BOATPI5**. The goal is an interactive website at
 bands, plays received audio through the browser device's speakers, and can
 eventually share decoded AIS or other data with agreed consumers.
 
-**Status: repository scaffold, 2026-12-06.** No SDR software, website, HTTPS
-listener, decoder or radio integration has been deployed by this project.
+**Status: repository scaffold and website feature guide, 2026-12-06.** No SDR
+software, website, HTTPS listener, decoder or radio integration has been deployed
+by this project.
 The owner reports the V3 is attached; USB identity and reception are unverified.
 BOATPI5 is the existing Raspberry Pi 5 with 16 GB RAM, Ubuntu Server 26.04 and
 Docker/Compose. The parent has a prior host inventory; this initialization did
@@ -24,7 +25,10 @@ submodule. Proposed parent portal route: `/radio/`; that route is not deployed.
 ## Start here
 
 Read [AGENTS.md](AGENTS.md), the [handoff](docs/handoff.md),
+[website feature guide](docs/website-guide.md),
 [requirements](docs/requirements.md) and [roadmap](docs/roadmap.md).
+The guide reviews all 12 pictures and covers all 11 destinations, including
+proposed AM and ADS-B map layouts where dedicated pictures were not supplied.
 Git, Python 3.9+ and Bash are sufficient for the scaffold checks; Make is optional.
 
 ```sh
@@ -45,10 +49,16 @@ decoded values or installed versions as this boat's configuration.
   direct tuning, scan/seek/stop, squelch, signal/spectrum views and activity.
 - Received audio delivered to each listening browser, including an explicit
   Play action where required by browser playback policies.
-- Marine VHF, weather, aviation voice, broadcast FM/AM and amateur reception,
-  subject to the V3, antenna, mode and regional band-plan verification.
-- Later AIS, sensor, aircraft-map and satellite capabilities evaluated separately;
-  a reference tab does not establish decoder support or service availability.
+- Marine VHF and marine weather are the first operational priorities. Aircraft
+  voice, separate FM/AM pages and HAM **HF** reception follow, subject to V3,
+  antenna, mode and regional band-plan verification.
+- Sensor Sniffer supports unknown-signal discovery, capture/replay, decoding
+  investigation and troubleshooting as well as known-device display.
+- ADS-B aircraft mapping uses the boat's received GPS position; its source and
+  transport remain open. SDR AIS is receive-only backup to the dedicated AIS
+  transceiver, with optional exports to agreed displays/websites.
+- Weather Satellites receives and records RF data, decodes it and displays
+  imagery, with optional scheduled capture. Decoder support is still unverified.
 - One physical receiver with explicit ownership and interruption rules.
   Browsers may share the same stream; independent tuning across bands is not
   promised. Core onboard operation must work without WAN access.

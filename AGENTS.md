@@ -6,7 +6,8 @@ Start every session with `docs/handoff.md`, `README.md` and `git status`.
 In the standard workspace also read `../../AGENTS.md`, the parent handoff,
 `../../config/projects.json` and the radio section of `../../docs/projects.md`.
 Read the parent's architecture/integration notes and relevant accepted ADRs
-before architectural changes. Follow this child's `docs/roadmap.md` for open work.
+before architectural changes. Read `docs/website-guide.md` before UI/feature work
+and follow this child's `docs/roadmap.md` for open work.
 
 This independent repo owns the RTL-SDR application at `PROJECTS/SD-RADIO-AIS`
 (registry ID `radio`). The parent owns shared host infrastructure, NGINX entry,
@@ -20,10 +21,19 @@ scanning, browser audio and possible decoded-data exports. These are requirement
 not proof of installation or working reception. The 12 supplied pictures guide
 appearance/interaction. Their V4 label and example system/data are not our setup.
 
+The owner prioritizes marine VHF and marine weather. Preserve all eleven page
+scopes in the website guide, including AM and ADS-B despite missing dedicated
+pictures. HAM means HF, even though its picture shows 2 m/70 cm. Sensor Sniffer
+must support unknown-device investigation, not only known decoders. Aircraft
+mapping uses received boat GPS, whose integration remains open. SDR AIS is a
+receive-only backup to the dedicated transceiver, with optional downstream
+exports; weather satellites require RF capture, decoding and image display.
+
 ## Implementation boundaries
 
-- This checkpoint is initialization only. Select runtime packages, versions,
-  framework, transport, authentication and device permissions through documented
+- This checkpoint contains scaffold and design documentation only. Select
+  runtime packages, versions, framework, transport, authentication and device
+  permissions through documented
   research and small verified changes. Verify current ARM64 support and licenses.
 - Keep receiver ownership and DSP independent of browser rendering. A single
   dongle needs explicit arbitration across users, listening, scans and decoders;

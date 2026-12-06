@@ -19,6 +19,18 @@ The V3 guide links the [RTL-SDR Blog driver repository](https://github.com/rtlsd
 It is a research candidate; no driver version, package/image, license decision
 or installation has been selected here. Verify those before adoption.
 
+The detailed [website guide](website-guide.md) adds the owner's clarified page
+purposes and a close review of all 12 images. Also reviewed on 2026-12-06:
+[rtl_433 upstream documentation](https://github.com/merbanan/rtl_433), covering
+known-device decoders, pulse analysis, flexible decoding, signal capture and
+file replay as candidate capabilities for the sensor investigation workflow.
+No complete backend or package version has been selected or installed.
+
+The [FAA ADS-B resources](https://www.faa.gov/air_traffic/technology/equipadsb/resources)
+were checked on 2026-12-06 for the distinction between 1090 MHz ADS-B equipment
+and 978 MHz UAT. This identifies receiver research questions; it does not select
+coverage, a decoder or a dual-band implementation for BOATPI5.
+
 The [picture catalog](../Website-Pictures/README.md) describes the 12 images
 visually reviewed during initialization. The [manual catalog](../DOCUMENTS/README.md)
 records the preserved local PDF. [reference-manifest.json](reference-manifest.json)

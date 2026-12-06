@@ -5,6 +5,12 @@ They guide design and interaction; they are not screenshots of BOATPI5 or
 implemented TRAVBOAT-SDR behavior. Authorship remains with the supplied source.
 Checksums are in [the manifest](../docs/reference-manifest.json).
 
+The [website feature guide](../docs/website-guide.md) now records the close review
+of every picture: controls, layouts, displayed fields, interactions and unresolved
+behavior, alongside the owner's intent for all eleven pages. It explicitly
+designs AM and ADS-B where dedicated screenshots are absent, prioritizes marine
+voice/weather, and preserves the requested HF and unknown-device research scope.
+
 | File | Observed design |
 | --- | --- |
 | `01 RTL-SDR HomePage.jpg` | Colored navigation tiles, receiver/system status, reception-check panel and history |
