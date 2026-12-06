@@ -1,5 +1,22 @@
 # Session handoff
 
+## Upstairs reception / Wi-Fi assessment — 2026-12-06
+
+The owner reports the receiver is in the basement and wants to move BOATPI5
+upstairs using a VLAN 5, 5 GHz WPA3-Personal/802.11r SSID, retaining its existing
+IP. Host networking belongs to the parent; read its
+[assessment and migration gates](../../../docs/operations/boatpi5-wifi.md).
+The Pi sees a strong channel-36 signal, but two bounded, address-free tests
+reject FT-SAE before password verification. Ordinary WPA3-SAE compatibility is
+still unproved; an AP comparison has been requested. A proposed Ethernet/Wi-Fi
+active/backup bond passes isolated Netplan generation, not live failover.
+No persistent host configuration, package, app release, Ethernet route or
+address changed. All five app/navigation containers remain healthy. Temporary
+probe units/configuration were removed. Private evidence/helpers and the
+mode-0600 Wi-Fi credential remain under ignored `local/`; never commit them.
+Keep the current wired connection until association and the migration are
+validated. No RF retune, navigation restart or physical move was performed.
+
 ## Marine VHF deployed for listening validation — 2026-12-06
 
 The owner approved Home and authorized VHF next. Selected release is
