@@ -1,5 +1,72 @@
 # Session handoff
 
+## Implementation plan completed — 2026-12-06
+
+The owner requested implementation planning, superseding the earlier research-only
+stop below. This milestone delivers the [implementation plan](implementation-plan.md),
+[eleven-module workbook](planning/module-workbook.md),
+[validation/operations workbook](planning/validation-and-operations.md),
+[architecture evidence](research/web-and-container-architecture.md) and proposed
+[ADR 0002](decisions/0002-container-website-architecture.md). No application code,
+Compose runtime, certificate, package install, driver change or RF test was made.
+
+Preserve these new owner decisions:
+
+- Build the **whole eleven-page website structure first**, then work on selected
+  sections in any supported order. VHF → AIS → Aircraft Voice → ADS-B is an
+  example, not mandatory sequencing. Working capabilities stay available while
+  unfinished ones are clearly marked and disabled. Marine Weather remains a priority.
+- Prefer Compose and modern Python/HTML, with responsive Mac/PC/tablet/iPhone
+  behavior across Chrome/Safari/Firefox. The recommended split is NGINX, Python
+  API, single-owner receiver supervisor, and an optional offline worker.
+- **Self-signed server certificate with browser warning bypass initially.** The
+  owner has an existing internal CA for a later switch. Do not create a new CA or
+  require trust-store installation now. Certificate must cover the full end of
+  December 2028; proposed expiry is **2029-01-02 00:00 UTC**. This browser exception
+  does not disable Git/SSH/automated verification. Test physical-browser session,
+  stream and secure-context behavior early; HTML audio is the compatibility
+  baseline, PCM/worklet an independently verified lower-latency option.
+- The owner explicitly confirms the dongle is unused and authorizes SDR setup/
+  testing, including releasing its default DVB claim. No further permission is
+  needed solely because Linux bound that driver. Preserve navigation and scope
+  device changes with rollback when implementing the hardware milestone.
+
+The [read-only SSH observation](operations/2026-12-06-planning-observation.md)
+found aarch64/Ubuntu 26.04, an RTL2838 descriptor bound to `dvb_usb_rtl28xxu`,
+current USB access limitations and no listener on 9443. Only connection host/user
+keys were parsed from GLOBAL.env; no secret values were printed. USB was not
+claimed/opened for reception. The descriptor does not independently prove V3
+tuner/antenna/bias-tee status. Fresh Docker inventory was unavailable without
+sudo authentication; no password was read for that attempt. The note excludes
+an incorrectly named native-VNC unit probe from service conclusions. No host
+configuration, running service or navigation feed was changed.
+
+The proposed API uses Python 3.14/FastAPI/Jinja; the GNU Radio container uses
+Debian-compatible Python 3.13 bindings. Typed module states, exclusive ownership,
+bounded storage, offline UI/map fallback, recoverability and per-module gates
+are documented. Exact runtime builds, RF performance and browser compatibility
+remain unvalidated. Additional research records ARM64/package/license evidence
+and a SQLite WAL patch-level gate. None is a dependency lock or acceptance proof.
+
+README and AGENTS retain all eleven functional page sections and now summarize
+the plan and owner corrections. Requirements, roadmap, integration, research
+index and folder guides are aligned. Parent metadata/scopes are updated in their
+own repository; the child tree remains ignored there. Child `make check` and
+whitespace checks pass, including local links and all 13 reference hashes;
+focused checks confirm eleven root page sections and eleven module cards with
+validation/readiness gates. Parent `make check` passes for six registered projects
+and four existing tests. No
+browser/audio/RF/deployment validation is claimed by these documentation checks.
+
+Next useful implementation task: **F0/F1, the complete website foundation**,
+including synthetic audio and requested self-signed bypass tests. Then R0 shared
+receiver access and independently selected module cards. Antenna, actual channel
+region, private SANs/accounts, GPS producer and export endpoints are resolved at
+the relevant milestone. SDR exports and navigation inputs remain disabled; no
+unattended scan, soak or reboot is scheduled. Commit/push this unit with the
+CODEX/Matthew helper and confirm HEAD against Gitea; parent closeout records the
+verified child commit. Earlier “next work” directions below are historical.
+
 ## SDR research completed; planning deferred — 2026-12-06
 
 **Owner stopping point:** this task was research/documentation only. Do not

@@ -1,76 +1,83 @@
 # Roadmap
 
-**Owner checkpoint — 2026-12-06:** the requested SDR research is documented in
-[research/README.md](research/README.md). Do not start implementation planning,
-host inventory, installation or reception until the owner requests the next
-task. The existing phases below remain a backlog, not a new implementation plan.
+**2026-12-06:** research and implementation planning are complete. No application
+or radio runtime is implemented. The owner's request for planning supersedes the
+earlier research-only stop. The unused dongle is authorized for SDR setup/testing.
+Follow the [implementation plan](implementation-plan.md),
+[module workbook](planning/module-workbook.md) and
+[validation workbook](planning/validation-and-operations.md).
 
-## Research completed before planning
+## Completed foundations and evidence
 
-- [x] Read the supplied quick start, SDR++, ADS-B, satellite and nrsc5 sources;
-  correct the duplicated AIS link and record the Airspy/SDR# clarification.
-- [x] Compare driver/DSP/browser roles, current source revisions, ARM64 evidence
-  and licenses without choosing a deployment stack.
-- [x] Document CH 16 as an early future goal, the U.S. marine channel table,
-  regional differences and NOAA weather frequencies/service status.
-- [x] Research aircraft AM and channel designators, FM/AM tuning and HD Radio.
-- [x] Research AIS/OpenCPN boundaries, boat-relative ADS-B and Meteor LRPT,
-  including NOAA APT retirement and actual evidence limits.
+- [x] Independent Git repository, exclusions, scaffold checks and attribution/sync.
+- [x] Preserve/catalog all 12 design images and local manufacturer PDF.
+- [x] Review every picture and document all eleven page goals in README/AGENTS
+  and the detailed website guide, including AM/ADS-B without dedicated pictures.
+- [x] Research drivers, SDR++, marine/weather channels, aircraft AM, FM/AM/HD,
+  AIS, ADS-B and current weather-satellite candidates with dated sources.
+- [x] Read-only host observation: RTL2838 descriptor, DVB driver claim, current USB
+  permission limitation, free port 9443 and resource snapshot; no RF/host changes.
+- [x] Propose Compose architecture, Python/HTML stack, browser audio, ownership,
+  storage/recovery, independent modules and step-by-step testing gates.
+- [x] Record owner's initial self-signed server certificate/browser bypass and
+  later existing-internal-CA migration; propose expiry 2029-01-02 00:00 UTC.
 
-## 0 — Initialize
+## F0/F1 — Entire website structure first
 
-- [x] Independent Git repository, README, AGENTS and folders.
-- [x] Document V3, BOATPI5, receive-only scope and HTTPS 9443 requirement.
-- [x] Catalog 12 design references and the local manufacturer PDF.
-- [x] Add exclusions, scaffold checks and shared attribution/sync helpers.
-- [x] Closely review all 12 images and document all 11 website pages, including
-  AM/ADS-B without pictures and the owner's priorities, in the
-  [website feature guide](website-guide.md).
+- [ ] Implement typed contracts, capability registry and all eleven stable routes.
+- [ ] Build NGINX/API containers, responsive shell, shared player, local login,
+  role enforcement, persistence and clearly marked unfinished features.
+- [ ] Add synthetic/replay adapters; missing radio/decoder must not break the site.
+- [ ] Validate ARM64 images, dependency licenses, Compose/NGINX and migrations.
+- [ ] Deploy foundation on 9443 with parent-owned private bindings/certificate.
+- [ ] Test actual certificate bypass, HTML audio and optional PCM/worklet on
+  Mac/PC/tablet/iPhone browsers; record unsupported/unavailable device gates.
+- [ ] Validate offline assets, restart, two-client behavior and all page layouts.
 
-## 1 — Inventory and choose the first proof
+## R0 — Shared receiver foundation
 
-- [ ] Read-only BOATPI5/USB inventory: identity, driver, permissions, existing
-  receiver processes, host capacity and whether port 9443 is available.
-- [ ] Record antenna/filter/LNA arrangement and intended listening area.
-- [ ] Use the completed research to select and validate drivers, demodulators
-  and browser/audio components; pin chosen versions and dependency licenses.
-- [ ] Define receiver ownership, host/container permission scope and rollback.
-- [ ] Define SDR TLS/login/network boundaries with the parent.
-- [ ] Identify the future boat GPS source/transport and mapping requirements;
-  use synthetic/replay position data for UI development before live integration.
+- [ ] Record actual antenna/coax/filter/LNA, tuner/library/mode and regional targets.
+- [ ] Release default DVB claim, establish scoped USB permission/mapping and
+  rollback; no repeated permission request needed solely for this authorized work.
+- [ ] Prove bounded acquisition, bias-tee-off settings, ownership, Stop, crash
+  recovery and exact-device hotplug without disturbing navigation.
+- [ ] Add shared live audio/FFT path for listening modules; measure load/loss.
+- [ ] Verify HF/Q-branch sampling separately before AM/HF acceptance.
 
-## 2 — One complete listening path
+## M — Select modules independently
 
-- [ ] Bounded receive test with one suitable broadcast signal and measured load.
-- [ ] Local web proof: status, direct tune, scan/stop and audio to the client.
-- [ ] Prioritize working Marine VHF and Marine Weather pages and their verified
-  regional channel plans after the basic listening proof.
-- [ ] Apply the reference appearance and validate responsive layouts.
-- [ ] Authenticated HTTPS 9443 with verified trust and explicit audio playback.
-- [ ] Exercise disconnect, contention, restart, stale state and WAN loss.
+These checkboxes mean full applicable base capability acceptance, not just a
+working page shell. Optional enhancements remain separately tracked per card.
+The order is the owner's choice: VHF → AIS → Aircraft Voice → ADS-B is supported.
+Marine Weather remains a priority; no preceding navigation tab must be completed.
 
-## 3 — Expand reception and decoding
+- [ ] Home live status and bounded survey (separate capability gates).
+- [ ] Marine VHF NFM/audio, CH 16 observation, channels and scan/seek/stop.
+- [ ] Marine Weather continuous audio/channel comparison; SAME optional.
+- [ ] Aircraft Voice AM, regional 25/8.33 mapping and scan/audio.
+- [ ] FM broadcast tuning/presets/audio; stereo/RDS/HD separate extensions.
+- [ ] AM broadcast with verified V3 path and independent presets; HD optional.
+- [ ] HAM HF with actual USB/LSB/filter/fine-tune audio and sampling evidence.
+- [ ] Sensor discovery/known-device views, then unknown-signal capture/replay/
+  pulse/decoder comparisons and saved investigation profiles.
+- [ ] ADS-B live targets/map/list; offline fallback and boat-GPS freshness;
+  actual GPS integration separate from replay geometry.
+- [ ] AIS backup reception; optional maps/exports accepted separately.
+- [ ] Satellite manual capture/decode/gallery; scheduling optional afterward.
 
-- [ ] Add verified regional band/channel plans, presets, squelch and sweeps.
-- [ ] Add Aircraft Voice, separate FM and AM tuning, then actual HAM HF with
-  suitable sampling, antenna, sideband/filter controls and fine tuning.
-- [ ] Build Sensor Sniffer in stages: known-device views, unidentified signal
-  survey/capture, replay/pulse/decoder investigation and saved troubleshooting profiles.
-- [ ] Build ADS-B map/table with boat-relative position, missing/stale GPS,
-  target age and an onboard-usable map strategy; prove geometry with replay.
-- [ ] Prove receive-only AIS backup and its visible receiver availability,
-  separate from the dedicated transceiver and optional downstream export.
-- [ ] Prove satellite recording, decoding, image gallery and optional scheduling
-  against current signals, antenna needs, receiver conflicts and Pi capacity.
-- [ ] Agree source/freshness/duplicate policy and test isolated exports before
-  enabling any shared marine-data consumer. Keep Digital Yacht work distinct.
+## O — Operational gates for each selected release
 
-## 4 — Operations and acceptance
+- [ ] Measure CPU/memory/USB/temperature/I/O and navigation coexistence.
+- [ ] Agree storage quotas; verify low-space/retention and bounded logs/captures.
+- [ ] Test consistent backup/isolated restore, upgrades and image/schema rollback.
+- [ ] Validate device/browser regression, WAN loss and USB recovery.
+- [ ] Coordinate controlled host boot/recovery when appropriate; no unattended
+  soak, reboot or hard power test is scheduled by this roadmap.
+- [ ] Agree designated GPS and any AIS consumer contracts before enabling feeds.
+- [ ] Later migrate the same HTTPS entry to the owner's existing internal CA.
 
-- [ ] Bound recordings/logs and test settings backup, restore and upgrades.
-- [ ] Validate host boot/USB recovery and concurrency with existing workloads.
-- [ ] Complete browser/device and routed access checks, then owner acceptance.
-
-Next useful work is the owner's review of the research. Implementation planning
-is explicitly deferred to a subsequent request. No installation, driver change,
-radio scan or automatic background campaign is scheduled by this roadmap.
+Next useful implementation milestone is F0/F1, the complete website foundation.
+Exact private SANs/accounts/bindings, antennas, regional packs, GPS source, AIS
+endpoints and quotas are resolved at their relevant milestone, not prerequisites
+for drawing/building the entire structure. Navigation inputs and SDR exports
+remain disabled. See the handoff for actual completed work, not these future gates.

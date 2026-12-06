@@ -1,6 +1,7 @@
 # Integration boundaries
 
-Status: scope and constraints; transports and runtime are undecided.
+Status: scope and constraints, with proposed architecture in the
+[implementation plan](implementation-plan.md); no runtime or feeds are deployed.
 
 | Owner | Responsibility |
 | --- | --- |
@@ -39,10 +40,25 @@ See the [website guide](website-guide.md) for detailed pages and failure states.
 ## Service and export boundaries
 
 Required application entry: `https://<BOATPI5-host>:9443/`. Proposed parent
-route: `/radio/`. Neither is installed by initialization. Agree TLS termination,
-verified backend transport if applicable, login, stream proxy behavior and
-private/routed bindings with the parent before deployment. Existing dedicated
+route: `/radio/`. Neither is installed. Recommend a dedicated SDR NGINX gateway
+container with parent-owned private bind, certificate files and startup override;
+the child owns its application images/Compose and route template. API/radio are
+unpublished on a same-host private Docker network; the proposal terminates TLS
+at the gateway. Do not alter navigation's NGINX/backend-TLS configuration.
+
+The owner chooses an initial self-signed server certificate with browser bypass,
+valid through December 2028 (proposed 2029-01-02 00:00 UTC expiry), then a later
+certificate from their existing internal CA. No new CA/client trust installation
+is planned. Preserve verification for Git/SSH and use explicit certificate trust
+for automated HTTPS checks. Resolve SANs, login, stream proxy behavior and
+private/routed bindings in the deployment milestone. Existing dedicated
 Tailscale/DMVPN hardware remains external to BOATPI5.
+
+The parent also owns narrow host udev/driver/device-resolution changes. The owner
+authorizes SDR setup/testing on the unused dongle; the observed default DVB claim
+does not require another permission question. The child owns the receiver process
+and exclusive adapter contract. No host changes occurred in planning. Recovery
+must keep the website available and avoid restarting navigation.
 
 Keep receiver acquisition independent of a browser connection. Separate audio
 and spectrum from structured decoded telemetry and large IQ recordings. Define

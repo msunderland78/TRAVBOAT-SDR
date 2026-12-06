@@ -9,9 +9,12 @@ Read the parent's architecture/integration notes and relevant accepted ADRs
 before architectural changes. Read `docs/website-guide.md` before UI/feature work
 and follow this child's `docs/roadmap.md` for open work.
 Read [docs/research/README.md](docs/research/README.md) and relevant topic notes
-before choosing drivers, channel plans, DSP or decoders. **Owner stopping point,
-2026-12-06: research only; do not begin implementation planning or BOATPI5 work
-until the owner requests it.** Existing roadmap phases are backlog context.
+before choosing drivers, channel plans, DSP or decoders. The subsequent owner
+request authorizes planning and supersedes the earlier research-only stop.
+Read [docs/implementation-plan.md](docs/implementation-plan.md), the
+[module workbook](docs/planning/module-workbook.md) and
+[validation workbook](docs/planning/validation-and-operations.md) before building.
+This checkpoint completes planning; no application/runtime has been installed.
 
 This independent repo owns the RTL-SDR application at `PROJECTS/SD-RADIO-AIS`
 (registry ID `radio`). The parent owns shared host infrastructure, NGINX entry,
@@ -162,6 +165,11 @@ different source from received RF products.
 
 ## Shared website behavior and completion criteria
 
+- Build the entire eleven-page shell first. Then implement owner-selected modules
+  independently of navigation order; VHF → AIS → Aircraft Voice → ADS-B is a
+  supported example. Working sections remain functional when other capabilities
+  are unfinished, disabled, missing a decoder or in error. Expose capability and
+  runtime states separately, and enforce unavailable actions on the backend.
 - Match the reference's dark navy panels, colored navigation tiles, prominent
   frequencies, signal/spectrum displays and stop controls. Keep all eleven
   destinations accessible on desktop, tablet, phone and TV/Firestick with touch
@@ -199,12 +207,29 @@ root file to links or repository/Git procedures alone.
 
 ## Implementation boundaries
 
+- Prefer the proposed Compose split: NGINX gateway, Python web/API, single-owner
+  radio supervisor, optional offline worker. See proposed ADR 0002; package
+  availability is not measured Pi compatibility. Use modern Python with HTML,
+  responsive CSS and JavaScript for browser interaction/audio. Preserve native
+  DSP/decoder implementations where appropriate.
+- Owner TLS decision: initially a directly self-signed server certificate and
+  browser warning bypass, valid through December 2028 (proposed expiry
+  2029-01-02 00:00 UTC). The owner has an existing internal CA for later migration.
+  Do not create another CA or require client trust installation now. Test actual
+  browser bypass, session, stream and secure-context behavior before audio claims;
+  keep an HTML audio path alongside any supported worklet option. This exception
+  is scoped to the SDR browser entry, not Git, SSH or general TLS verification.
+- The owner confirms the dongle is unused and explicitly available for setup/
+  testing, including release of the default DVB claim. Do not ask permission
+  again solely because Linux bound that driver. Make scoped changes with rollback
+  during the hardware milestone; preserve unrelated devices/navigation. The
+  read-only planning inventory did not change drivers or test RF.
 - Preserve the research distinctions: Airspy/SDR# branding versus RTL-SDR's
   `librtlsdr`; driver-specific V3 direct-sampling thresholds; SDR++ native/IQ
   server versus browser UI; digital nrsc5 programs versus analog FM/RDS; current
   Meteor LRPT versus retired NOAA APT; and dated regional weather services.
   Upstream revisions/ARM64 assets are evidence, not adopted dependencies.
-- This checkpoint contains scaffold and design documentation only. Select
+- This checkpoint contains scaffold, research and an implementation plan. Select
   runtime packages, versions, framework, transport, authentication and device
   permissions through documented research and small verified changes. Verify
   current ARM64 support and licenses.
@@ -214,8 +239,9 @@ root file to links or repository/Git procedures alone.
 - Keep all functions receive-only. Bias tee supplies DC despite RF reception
   being passive; leave it off unless a verified antenna/LNA task requires it.
 - Preserve existing BOATPI5 navigation services and paused navigation work.
-  Do not reboot, redeploy navigation, change host drivers or run an unattended
-  scan/soak just to initialize/resume this repository.
+  Do not reboot, redeploy navigation or run an unattended scan/soak just to
+  initialize/resume this repository. Authorized SDR driver work must be scoped
+  to this dongle and recorded in the parent-owned host operations boundary.
 - Keep onboard core behavior independent of WAN/CDNs/cloud authentication.
   Separate audio, spectrum, decoded telemetry and bounded IQ/recording storage.
 - Validate all tuning/scan parameters server-side. Define viewer/operator rights

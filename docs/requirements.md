@@ -28,13 +28,26 @@ The subsequent research request explicitly makes CH 16 (156.800 MHz, NFM)
 reception an early future goal and adds investigation of optional nrsc5 HD Radio
 and current Meteor LRPT imagery. The [research collection](research/README.md)
 documents the evidence, tuning/driver distinctions and software candidates.
-Implementation planning is deferred at the owner's request; no research candidate
-has been adopted as a deployed component.
+The owner subsequently requested the [implementation plan](implementation-plan.md).
+No research candidate has been adopted as a deployed component.
+
+Build the whole eleven-page structure before individual radio modules. Support
+independent selection of sections (for example VHF, AIS, Aircraft Voice, ADS-B),
+keeping working sections available with honest under-construction states elsewhere.
+Prefer Docker Compose and modern Python/HTML/CSS/JavaScript; recommend container
+boundaries and NGINX rather than assuming one container per page. Validate real
+Mac/PC/tablet/iPhone use across Chrome, Safari and Firefox.
+
+Start with a **self-signed server certificate and browser warning bypass**, valid
+through at least the end of December 2028. Proposed expiry is 2029-01-02 00:00 UTC.
+The owner already has an internal CA for a later switch; creating a new CA or
+requiring client trust installation is not the initial requirement. The owner
+also confirms the dongle is unused and authorizes its SDR setup/testing.
 
 The parent already establishes local/offline use plus routed WAN access, PCs,
 tablets, phones and TV/Firestick browsers. Use responsive layouts, accessible
-focus/touch controls and clear connection/age state. TLS trust, login mechanism,
-bind address, users/roles and endpoint firewall policy are still open for SDR;
+focus/touch controls and clear connection/age state. Exact SANs, login accounts,
+bind address, role assignments and endpoint firewall policy remain deployment inputs;
 navigation's existing credentials/access policy do not automatically apply.
 
 ## Interface behavior to implement
@@ -77,10 +90,12 @@ antenna or copy an uncalibrated score as a reliable measurement.
 
 ## Open choices
 
-USB identity/driver binding, antenna/filter/LNA and DC-power suitability; usable
-sample rates and modes; regional channel plans; software/framework/licenses;
-audio codec/transport; device access and container design; resource budgets;
-multi-user arbitration; storage retention; TLS/login policy; source priorities
+The read-only inventory found an RTL2838 descriptor, DVB binding and current
+permission limitation; full V3/tuner identity, antenna/filter/LNA and DC-power
+suitability remain unverified. Other open implementation inputs: usable sample
+rates and modes; regional channel plans; exact versions/licenses; measured audio
+transport/browser behavior; device hotplug and resource budgets; storage retention;
+private TLS/login deployment values; source priorities
 and downstream endpoints; boat GPS source/transport, map/offline data and target
 freshness; unknown-signal analysis tools; current satellite signals/decoders and
 scheduling. No actual AIS/navigation export or boat-position input is enabled.

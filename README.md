@@ -7,19 +7,38 @@ dongle connected directly to BOATPI5**. The goal is an interactive website at
 bands, plays received audio through the browser device's speakers, and can
 eventually share decoded AIS or other data with agreed consumers.
 
-**Status: scaffold, website feature guide and SDR research, 2026-12-06.** No SDR
+**Status: scaffold, research and implementation plan, 2026-12-06.** No SDR
 software, website, HTTPS listener, decoder or radio integration has been deployed
 by this project.
-The owner reports the V3 is attached; USB identity and reception are unverified.
+Read-only SSH inspection found an RTL2838 USB device bound to the default DVB
+driver and port 9443 free. The owner confirms the V3 is unused and available for
+SDR setup/testing. Reception, antenna and driver changes remain untested.
 BOATPI5 is the existing Raspberry Pi 5 with 16 GB RAM, Ubuntu Server 26.04 and
-Docker/Compose. The parent has a prior host inventory; this initialization did
-not access or change BOATPI5.
+Docker/Compose. The [planning observation](docs/operations/2026-12-06-planning-observation.md)
+changed no host configuration or services.
 
 The [research collection](docs/research/README.md) now covers Linux/V3 drivers,
 SDR++, marine voice/weather channels, aircraft AM, broadcast AM/FM/HD Radio,
 AIS/OpenCPN, boat-relative ADS-B and Meteor weather images, with dated sources
-and upstream revisions. **The owner requested research only: implementation
-planning and BOATPI5 work have not started and await a subsequent request.**
+and upstream revisions. The owner subsequently requested the
+[implementation plan](docs/implementation-plan.md), with a
+[step-by-step module workbook](docs/planning/module-workbook.md) and
+[testing/deployment workbook](docs/planning/validation-and-operations.md).
+
+The recommendation is **Docker Compose with NGINX, a Python web/API service,
+one receiver service, and an optional offline decoding worker**. Use FastAPI,
+HTML templates, responsive CSS and small JavaScript modules; native DSP/decoders
+run under Python control. Build the entire eleven-page shell first, including
+login, persistence, status and browser audio tests. Then select modules in any
+supported order—for example VHF → AIS → Aircraft Voice → ADS-B. Working pages
+remain usable while unfinished capabilities are clearly marked and disabled.
+
+**Initial HTTPS uses a self-signed server certificate with browser warning
+bypass**, as the owner requests, expiring no earlier than the end of December
+2028; the plan proposes **2029-01-02 00:00 UTC**. The owner already has an internal
+CA for later migration. Do not create a new CA or require client trust installation
+now. Test the bypass and audio paths on real browsers early. Technical stack
+choices are recommendations pending implementation checks, not deployed services.
 
 Gitea: <https://gitea.sundesign.local:3500/sundema/TRAVBOAT-SDR.git>
 
@@ -243,11 +262,13 @@ links to supporting detail must not replace the page requirements above.
 
 Read [AGENTS.md](AGENTS.md), the [handoff](docs/handoff.md),
 [requirements](docs/requirements.md), [research](docs/research/README.md) and
-[roadmap](docs/roadmap.md). The current stopping point is completed research;
-the existing roadmap is a backlog, not authorization to start planning or
-implementation. Runtime packages, framework, audio transport, TLS/login, device
-permissions and integration endpoints remain open. There is no application
-install/build/run command yet.
+[roadmap](docs/roadmap.md). Planning is now complete. The next implementation
+milestone is the full website foundation (F0/F1), followed by shared hardware
+access and owner-selected modules. [ADR 0002](docs/decisions/0002-container-website-architecture.md)
+distinguishes the proposed stack from explicit owner requirements. Exact image
+digests, private bindings/accounts, antennas, regional packs and integration
+endpoints remain implementation inputs. There is no application install/build/run
+command yet; this milestone supplies the plan, not application code.
 
 Research findings to carry forward: the owner's Airspy/SDR# guidance does not
 replace the V3's Linux `librtlsdr` path; SDR++ has ARM64 packaging but its native
@@ -283,6 +304,7 @@ deployment/             Future Compose and SDR-specific deployment work
 docs/                   Requirements, sources, roadmap and session handoff
   decisions/            Accepted scope and future architecture decisions
   operations/           Future inventory, deployment and recovery records
+  planning/             Per-module steps, validation and operations workbook
   research/             Dated radio/driver/decoder findings and upstream snapshot
   testing/              Validation evidence and acceptance boundaries
 services/               Future receiver control, audio and decoder code

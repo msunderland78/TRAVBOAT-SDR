@@ -1,8 +1,10 @@
 # SDR research — 2026-12-06
 
-This is the evidence base requested before implementation planning. **No
-implementation plan, package selection, installation, BOATPI5 inspection or RF
-test was performed.** The website requirements remain in the root README,
+The original five radio notes were researched before planning. The owner has
+now requested the [implementation plan](../implementation-plan.md); the new
+architecture note and scoped read-only host observation extend that checkpoint.
+No application installation, driver change or RF test has occurred. The website
+requirements remain in the root README,
 AGENTS and [picture/feature guide](../website-guide.md). Software support below
 means upstream documentation/source evidence, not successful operation here.
 
@@ -13,6 +15,7 @@ means upstream documentation/source evidence, not successful operation here.
 | [Aircraft voice and broadcast radio](aircraft-and-broadcast.md) | Aircraft services and 25/8.33 kHz tuning, AM/FM grids and demodulation, RDS, nrsc5 HD Radio |
 | [AIS and ADS-B](ais-and-adsb.md) | Decoder candidates, OpenCPN boundary, moving-boat GPS, target data and offline maps |
 | [Weather satellites](weather-satellites.md) | NOAA retirement, Meteor M2-3/M2-4, LRPT/SatDump, capture and image provenance |
+| [Web/container architecture](web-and-container-architecture.md) | Compose/Python/NGINX, ARM64 packaging, browser/audio and self-signed certificate evidence for the implementation plan |
 | [Upstream snapshot](upstream-snapshot.json) | Repository commits, release metadata, selected ARM64 assets and license evidence retrieved this date |
 
 The owner's “airplay” clarification means **Airspy / SDR# guidance**. For our
@@ -32,8 +35,9 @@ needed to distinguish tuning, reception and audible output.
 The supplied AIS link was a duplicate weather-satellite link. The correct
 historical article is [Cheap AIS Ship Tracking](https://www.rtl-sdr.com/rtl-sdr-tutorial-cheap-ais-ship-tracking/).
 Current Linux candidates include AIS-catcher, readsb and SatDump. `nrsc5` is a
-separate digital-broadcast decoder, not an ordinary FM audio setting. None is
-selected for deployment; see the individual notes for compatibility boundaries.
+separate digital-broadcast decoder, not an ordinary FM audio setting. They are
+proposed adapters in the implementation plan, not installed components;
+see the individual notes for compatibility boundaries.
 
 Two dated changes matter to boat use: the three remaining NOAA APT spacecraft
 were decommissioned in 2025, and Canada's Weatheradio service ended in March
@@ -61,9 +65,12 @@ and [weather](marine-vhf-and-weather.md) notes.
 
 U.S. channel plans are a research baseline, not a confirmed cruising-region
 selection. The boat/bench location, local station choices, antenna/coax/filter/LNA
-arrangement, USB identity, existing driver/library paths and host access policy
-remain uninspected. GPS source/transport, browser audio transport, TLS/login,
-mapping data, process ownership and integration endpoints remain undecided.
+arrangement and loaded userspace library remain unverified. A subsequent
+[read-only observation](../operations/2026-12-06-planning-observation.md) records
+the RTL2838 descriptor, DVB binding and current permission limitation. The plan
+now proposes audio, process and map approaches; the owner selects self-signed
+browser bypass initially, with their existing CA later. GPS source, private
+deployment values and consumer endpoints remain open.
 
 Upstream branches and rolling releases can change. The JSON snapshot records
 what was read; it is **not a dependency lockfile**. Exact binaries, image digests,
@@ -74,6 +81,8 @@ observations; catalog “active” flags alone are insufficient.
 
 This work used public documentation, release metadata and limited source-file
 inspection. Downloads are in ignored local research storage. No source code was
-installed, built or executed. No SSH, USB claims, scans, streams, navigation
-connections or radio transmissions occurred. **Stop here until the owner asks
-for implementation planning.** Existing roadmap phases remain a backlog.
+installed, built or executed. The original radio research did not use SSH.
+The subsequent planning task used
+read-only SSH, with no USB claims, scans, streams, navigation feed connections or
+radio transmissions. Its current outcome and next milestone are in the
+[handoff](../handoff.md); the earlier instruction to defer planning is superseded.

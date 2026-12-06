@@ -1,8 +1,10 @@
 # Operations records
 
-No SDR deployment exists yet. The next inventory should record host/USB identity,
-driver binding, relevant permissions/processes, current listeners and available
-resources without disturbing navigation. Store private addresses, device serials
+No SDR deployment exists yet. The [planning observation](2026-12-06-planning-observation.md)
+records a scoped read-only SSH inventory, including DVB binding, permission
+limitation and free port 9443. Antenna/userspace driver/RF testing remain open.
+The [operations workbook](../planning/validation-and-operations.md) describes
+future deployment, certificate bypass, USB recovery, storage and restore gates. Store private addresses, device serials
 and raw command evidence in ignored `local/`; commit a redacted result summary.
 
 Use existing keyed SSH and verified host keys. Parse only required connection
