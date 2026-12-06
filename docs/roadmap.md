@@ -5,8 +5,8 @@ as implementation milestones. Physical-browser acceptance is still in progress.
 Live Home identity/readiness and exact-device access are now implemented at the
 owner's request. Home was approved; Marine VHF now has live acquisition/audio,
 controls and scanning. Weather now adds seven-carrier listening and comparison;
-upstairs boot recovery and strong weather signals pass. Sustained intelligible
-voice/coverage acceptance remains open. See [Weather evidence](testing/2026-12-06-weather.md).
+upstairs boot recovery and strong weather signals pass. The owner confirms clear, continuous weather speech on WX5. CH 16 voice and
+broader coverage/operational acceptance remain open. See [Weather evidence](testing/2026-12-06-weather.md).
 Follow the [implementation plan](implementation-plan.md),
 [module workbook](planning/module-workbook.md) and
 [validation workbook](planning/validation-and-operations.md).
@@ -74,7 +74,7 @@ Marine Weather remains a priority; no preceding navigation tab must be completed
 - [ ] Marine VHF acceptance: intelligible voice/coverage, full-band sweep and
   remaining physical-device/operational gates in the validation record.
 - [x] Marine Weather NFM controls and seven-channel comparison deployed; browser
-  stream checks pass. Sustained intelligible weather reception remains open; SAME optional.
+  stream checks pass; owner confirms clear continuous WX5 speech. SAME optional.
 - [ ] Aircraft Voice AM, regional 25/8.33 mapping and scan/audio.
 - [ ] FM broadcast tuning/presets/audio; stereo/RDS/HD separate extensions.
 - [ ] AM broadcast with verified V3 path and independent presets; HD optional.

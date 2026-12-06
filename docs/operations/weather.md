@@ -48,6 +48,10 @@ Listening is bounded to 10/30/60 minutes, remains active across page navigation,
 and returns idle after service recovery. SAME/alert decoding, background alarms,
 Canadian station packs and satellite images are not enabled by this module.
 
+The owner confirmed clear, continuous weather speech on **WX5 / 162.450 MHz**
+after the upstairs move. This is the first confirmed useful weather channel;
+recheck reception when the boat or antenna moves.
+
 ## Selected runtime and rollback
 
 Only API/radio were recreated. NGINX, certificates, accounts, SQLite schema,

@@ -97,7 +97,8 @@ track CH 16 reception if no traffic is heard during the bounded observation.
 
 **Current milestone:** seven-channel NFM listening, scan/seek/stop, presets,
 comparison with strongest-carrier tuning, spectrum/activity are deployed.
-Upstairs RF comparison passes; sustained intelligible weather audio remains open.
+Upstairs RF comparison passes; the owner confirms clear continuous WX5 speech.
+Broader coverage/physical-browser and operational gates remain open.
 See [Weather evidence](../testing/2026-12-06-weather.md).
 
 **Prerequisites:** common NFM/audio engine; no dependency on completing every

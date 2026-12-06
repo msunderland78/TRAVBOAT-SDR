@@ -39,7 +39,7 @@ address, on `wlan0` only. Ethernet is unaddressed; automatic failover is deferre
 See [parent operations/recovery](../../docs/operations/boatpi5-wifi.md). The
 confirmed Wi-Fi migration preserves app releases/access policy; first upstairs
 boot recovered the services, and strong weather carriers were measured. The owner
-heard a brief burst; sustained intelligible forecast audio remains to confirm. Do not recreate the rejected bond/helper
+subsequently confirmed clear, continuous weather speech on WX5 / 162.450 MHz. Do not recreate the rejected bond/helper
 or assume plugging in Ethernet changes the selected network.
 
 This independent repo owns the RTL-SDR application at `PROJECTS/SD-RADIO-AIS`

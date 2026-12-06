@@ -39,7 +39,7 @@ upstairs SDR work. Fresh website/navigation access passes. Ethernet is unaddress
 and automatic switching is deferred at the owner's direction; the parent retains
 the original wired recovery configuration. See [network operations](../../docs/operations/boatpi5-wifi.md).
 The owner moved it upstairs; Wi-Fi boot recovery and strong weather carriers now pass.
-Sustained intelligible weather audio still needs owner confirmation.
+The owner confirms clear, continuous weather speech on WX5 / 162.450 MHz.
 
 The URL is saved in ignored `local/access/website-url.txt`, with login details in
 `local/access/SDR-login.txt` on this workstation. Per owner instruction, the SDR

@@ -21,9 +21,10 @@ Firefox/WebKit subsequently passed listener-only audio/navigation/mute/mobile
 checks without RF commands. Final services remain healthy and gateway/navigation
 runtimes unchanged. Automated tuning ended; WX5 was left running with squelch 0
 and a 30-minute limit.
-Do not interrupt owner listening to rerun tests. Next useful work is their
-confirmation of sustained intelligible weather speech, then the next selected
-radio task. SAME/alerts, other decoders and all marine exports remain disabled.
+The owner subsequently confirmed **clear, continuous weather speech** on WX5.
+This establishes the first end-to-end weather voice reception/browser-speaker
+proof. Do not interrupt owner listening to rerun tests. Next useful work is
+the owner-selected radio task; CH 16 voice remains a separate open goal. SAME/alerts, other decoders and all marine exports remain disabled.
 Earlier network/release checkpoints below are historical.
 
 ## Wi-Fi selected for upstairs SDR — 2026-12-06
