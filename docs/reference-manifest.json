@@ -1,0 +1,97 @@
+{
+  "manifest_version": 1,
+  "inventoried_on": "2026-12-06",
+  "files": [
+    {
+      "path": "Website-Pictures/01 RTL-SDR HomePage.jpg",
+      "bytes": 127331,
+      "sha256": "b028b6f75f2946408fa8ea6553e9da59f81ea4a1e155702aa5183c2c0cf34063",
+      "tracked": true,
+      "provenance": "Owner-supplied reference, preserved unchanged"
+    },
+    {
+      "path": "Website-Pictures/02 RTL-SDR Marine VHF.jpg",
+      "bytes": 177920,
+      "sha256": "f1021954f9a944e4c42874bb37cd54c48c53b8acac77edacb0bf28ada5e2f9ba",
+      "tracked": true,
+      "provenance": "Owner-supplied reference, preserved unchanged"
+    },
+    {
+      "path": "Website-Pictures/03 RTL-SDR Weather.jpg",
+      "bytes": 163326,
+      "sha256": "f6f6c3fbb1096dd423b91e63782ab787a4cb13e6c9b1541a365d3e9131a18940",
+      "tracked": true,
+      "provenance": "Owner-supplied reference, preserved unchanged"
+    },
+    {
+      "path": "Website-Pictures/04 RTL-SDR Aircraft.jpg",
+      "bytes": 171165,
+      "sha256": "d6355279e1f5d238bd231a8529d608470b2a70f570bdeddad29febed6c60eda1",
+      "tracked": true,
+      "provenance": "Owner-supplied reference, preserved unchanged"
+    },
+    {
+      "path": "Website-Pictures/05 RTL-SDR FM Radio.jpg",
+      "bytes": 149548,
+      "sha256": "9f7200c382292e7c1c59fbd9e1eef0fd6baa31b3337c53a9dfec6547115c505d",
+      "tracked": true,
+      "provenance": "Owner-supplied reference, preserved unchanged"
+    },
+    {
+      "path": "Website-Pictures/07 RTL-SDR HF Ham Radio.jpg",
+      "bytes": 167988,
+      "sha256": "44da65c581e93186e806851facb69367758a694d4c2998c6c442f0bb2fc5c327",
+      "tracked": true,
+      "provenance": "Owner-supplied reference, preserved unchanged"
+    },
+    {
+      "path": "Website-Pictures/08 RTL-SDR Sensor Sniffer 02.jpg",
+      "bytes": 155658,
+      "sha256": "cc050414de469c34b548c593d0d186b0d6917cf7a8c21dfc9f11bfc9ebc00030",
+      "tracked": true,
+      "provenance": "Owner-supplied reference, preserved unchanged"
+    },
+    {
+      "path": "Website-Pictures/08 RTL-SDR Sensor Sniffer 03.jpg",
+      "bytes": 190888,
+      "sha256": "8e70c9a811d5ed03f3fd4ad740782233b864c10cd6085342aa548c65697b7749",
+      "tracked": true,
+      "provenance": "Owner-supplied reference, preserved unchanged"
+    },
+    {
+      "path": "Website-Pictures/08 RTL-SDR Sensor Sniffer Signal.jpg",
+      "bytes": 130210,
+      "sha256": "c7aef7b128d3ca2bfedebf57f21616e98e818c2d5015b38a958c451b732078d4",
+      "tracked": true,
+      "provenance": "Owner-supplied reference, preserved unchanged"
+    },
+    {
+      "path": "Website-Pictures/08 RTL-SDR Sensor Sniffer.jpg",
+      "bytes": 144140,
+      "sha256": "e13f30135ce9a25e1cf501061e3b7c1937ce2ef299a339da1e29f97505dd5c44",
+      "tracked": true,
+      "provenance": "Owner-supplied reference, preserved unchanged"
+    },
+    {
+      "path": "Website-Pictures/10 RTL-SDR Marine AIS.jpg",
+      "bytes": 69160,
+      "sha256": "5b31ca2e5925744611f797d49553c8c745b14db47ad3820979a6956518a0c18e",
+      "tracked": true,
+      "provenance": "Owner-supplied reference, preserved unchanged"
+    },
+    {
+      "path": "Website-Pictures/11 RTL-SDR Satellite.jpg",
+      "bytes": 97813,
+      "sha256": "d6f3ff87eeb577ff94f3141a4260202a489ccca8f6608b40ddd3d0416ed039de",
+      "tracked": true,
+      "provenance": "Owner-supplied reference, preserved unchanged"
+    },
+    {
+      "path": "DOCUMENTS/RTL-SDR-Blog-V3-Datasheet.pdf",
+      "bytes": 996644,
+      "sha256": "0f0f71d8a9b12a4f389950f108a550b72d4a4e1f886f5e06cd04e375b33033cf",
+      "tracked": false,
+      "provenance": "Owner-supplied reference, preserved unchanged"
+    }
+  ]
+}
