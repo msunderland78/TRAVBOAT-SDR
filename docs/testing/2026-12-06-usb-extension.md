@@ -38,7 +38,7 @@ image, network, certificate or account change was made. Each diagnostic task
 was bounded and stopped afterward. Private PCM WAVs and summaries are under
 `local/validation/usb-extension/`; the receiver is left idle.
 
-## Next comparison
+## Requested comparison (before the next owner update)
 
 The owner has been asked to restore the previous wiring: SDR directly into the
 Pi, SMA extension to the horizontal antenna. Hold location and receiver settings
@@ -46,3 +46,44 @@ steady, then repeat the same short capture. This restores the known working
 arrangement before isolating USB extension versus antenna/cable coupling.
 Cause and recovery remain unconfirmed; do not install a notch filter to conceal
 the tone or claim the USB extension is defective from these observations alone.
+
+
+## Direct USB comparison and listening restoration
+
+The owner removed the USB extension and plugged the SDR directly into BOATPI5.
+They moved the Pi closer to the antenna, retaining the direct antenna connection;
+the SMA extension is **still removed**. Thus this is not a complete restoration
+of the earlier arrangement, and Pi placement changed along with the USB path.
+The owner explicitly requested the next test.
+
+The resolver mapped the reconnected selected device and the receiver returned
+ready/idle with a new boot ID and a 480 Mbit/s link. A fresh 8-second PCM capture
+used the same 119.100 MHz AM, gain 28 dB, squelch 0 settings. The dominant whine
+is absent in that capture. For identical ±5 Hz analysis windows:
+
+| Audio frequency | USB-extension capture: fraction of audio power | Direct USB capture: fraction of audio power |
+| --- | --- | --- |
+| 817 Hz | 14.632% | 0.402% |
+| 1,634 Hz | 55.740% | 0.397% |
+| 2,451 Hz | 24.965% | 0.220% |
+| 3,268 Hz | 4.466% | 0.121% |
+
+The sample-rail metric returned to 0.00000, with zero software queue drops.
+These percentages compare concentration of audio energy, not calibrated RF SNR
+or station intelligibility. Automatic audio leveling remains enabled. This
+supports keeping the direct USB setup for current listening; it does not isolate
+cable defects, power, interference coupling or hardware state as the mechanism.
+No software/driver/image change was needed for this comparison.
+
+After the bounded capture stopped, DCA Tower was explicitly restored at
+119.100 MHz AM / gain 28 dB / squelch 0 on a 30-minute duration. Readback confirms
+reception and unclipped sample metrics. The owner has been asked to join with
+Listen live and confirm that the whine is gone through their speakers. No more
+automatic tuning is needed while they listen. Raw results are
+`whine-direct-usb.{wav,json}` and `comparison.json` in the existing private folder.
+
+Final read-only health checks show five healthy containers and all seven checked
+parent units/timers active. API/gateway and both navigation containers retain
+the prior IDs, start times, image IDs and restart counts. Only the radio runtime
+changed during the physical reconnections/scoped restart. Documentation checks
+pass; no new software tests were needed because no implementation changed.

@@ -1,22 +1,26 @@
 # Session handoff
 
-## Active aircraft whine investigation — 2026-12-06
+## Direct USB restores aircraft audio capture — 2026-12-06
 
-The owner changed cabling to a USB extension with the SDR connected directly to
-the antenna (SMA extension removed), then reported a high-pitched live sound.
-Direct PCM capture confirms dominant 1,634/2,451 Hz tones; this is not the
-website's 440 Hz test tone or solely a browser problem. Gain 28→0 dB and a scoped
-receiver restart leave it unchanged. USB detection/high-speed enumeration,
-healthy containers and zero software queue drops do not prove valid RF data.
-See [incident evidence](testing/2026-12-06-usb-extension.md).
+The owner removed the USB extension, plugged the SDR directly into BOATPI5 and
+moved the Pi closer to the antenna. The SMA extension remains removed. The
+requested same-setting test at 119.100 MHz AM / gain 28 dB / squelch 0 no longer
+shows the dominant 1,634/2,451 Hz whine. Sample-rail readings returned to zero,
+with zero software queue drops. Prior gain reduction and receiver restart had
+not cleared it with the USB extension. See [incident evidence](testing/2026-12-06-usb-extension.md).
 
-The receiver is stopped, resolver timer restored, and the owner has been asked
-to restore the earlier direct-USB / SMA-extension arrangement for comparison.
-Do not restart reception until the physical step is confirmed. No software
-release changed. Horizontal antenna positioning was reported clearer than
-vertical in this room; final rod length after the suggested longer-length test
-is unconfirmed. Preserve those listening observations rather than insisting on
-vertical orientation or blaming the test-audio button.
+Keep the direct USB arrangement for current bench listening. Pi placement and
+USB connection changed together, so the cable alone is not proven defective.
+The physical reconnection was detected by the resolver; no driver, image,
+account, network or navigation change was made. Current release remains
+`aircraft-controls-20261206`, API 0.5.1 / radio 0.5.0.
+
+DCA Tower is now left receiving at 119.100 MHz AM, 28 dB gain, open squelch, on
+a 30-minute timer for owner listening. The owner was asked to confirm whine-free
+browser audio; capture recovery is verified, human feedback is pending. Do not
+run more automated tuning while they listen. Horizontal antenna positioning
+was reported clearer than vertical in this room; final rod length after the
+suggested longer-length test remains unconfirmed.
 
 ## Squelch Apply control handoff — 2026-12-06
 
