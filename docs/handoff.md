@@ -1,5 +1,31 @@
 # Session handoff
 
+## Aircraft 8 kHz / PPM / manual gain — 2026-12-06
+
+Selected release is **`aircraft-filter-20261206`, API/radio 0.5.2**. The owner
+requested 8 kHz AM bandwidth and PPM verification, then raised DNR and manual
+RF gain. AM now has a 2,049-tap ±4 kHz channel filter; NFM remains unchanged.
+The UI shows applied total bandwidth, PPM and hardware AGC configuration. RTL
+AGC is explicitly disabled; new Aircraft selections start at manual 28 dB when
+supported, squelch 0 and PPM 0. Numeric gain disables tuner AGC. Active settings
+are retained. Audio leveling remains enabled; DNR/noise blanking are future work.
+
+33 software tests, native ARM64 builds, source/Compose/NGINX checks and three
+browser-engine playback/layout checks pass. Live UI PPM **0 → +1 → 0** at
+119.100 MHz preserves carrier/timer and resumes MP3. This proves configuration,
+not absolute RF calibration. Zero software drops in the short live snapshot;
+receiver used about half of one CPU core and 70 MiB. All containers/units healthy;
+only API/radio were recreated. Prior selectors/database backup retain rollback.
+See [filter validation](testing/2026-12-06-aircraft-filter.md) for evidence,
+limitations and the two private test-harness fixes.
+
+The diagnostic task is **stopped/unclaimed**, PPM restored to **0**. Owner should
+reload Aircraft, select DCA Tower 119.100, then Start reception to own the trial.
+Do not resume automated tuning while they listen. Keep direct USB and current
+antenna placement; human comparison of speech quality is pending. DNR/blanker
+research and future evaluation are recorded; neither feature was enabled.
+Earlier checkpoints below are historical.
+
 ## Direct USB restores aircraft audio capture — 2026-12-06
 
 The owner removed the USB extension, plugged the SDR directly into BOATPI5 and

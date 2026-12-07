@@ -61,6 +61,37 @@ spacing needs a suitable narrower filter. Aircraft can be audible when the
 ground station is not because of antenna height/terrain. A one-sided conversation
 is not automatically a decoder fault. ADS-B data at 1090 MHz is a different task.
 
+### Aircraft noise controls
+
+Owner-requested refinement, 2026-12-06: use an 8 kHz total AM channel filter,
+check PPM calibration and disable hardware AGC for a manual-gain listening trial.
+RF channel width, audio voice bandwidth and 25 kHz channel spacing are distinct.
+An IQ low-pass cutoff of 4 kHz corresponds to −4…+4 kHz, 8 kHz total;
+[RTLSDR-Airband bandwidth guidance](https://github.com/rtl-airband/RTLSDR-Airband/wiki/Limiting-channel-bandwidth)
+uses this same total-width convention. Our code uses its own FIR/envelope DSP,
+not that package. Current implementation details are in [ADR 0005](../decisions/0005-aircraft-am.md).
+
+The pinned [RTL-SDR Blog API header](https://github.com/rtlsdrblog/rtl-sdr-blog/blob/67d4a4ed54e964be128a69c05bf95625a16c52d2/include/rtl-sdr.h)
+defines separate RTL digital AGC and tuner automatic/manual gain calls; manual
+mode is required for numeric tuner gain. It also defines PPM setter/getter.
+PPM is oscillator calibration, not a per-channel Hz control. A successful setter
+and matching getter establish configuration, not externally measured RF accuracy.
+There is no blanket guarantee that all AGC worsens every aircraft signal. Manual
+gain offers a repeatable comparison; receiver dynamic range, local interference
+and the desired signal matter. Preserve audio gain/leveling as a separate concept.
+
+DNR reduces background noise; a noise blanker removes short high-energy impulses.
+See [SDR Console receive DSP](https://www.sdr-radio.com/receive-dsp) and
+[wideband DSP](https://www.sdr-radio.com/wideband-dsp). These are examples of
+features in other applications, not installed plugins in this website. Our
+current software has neither. Proposed DNR needs an Off setting, conservative
+adjustable strength, latency/CPU bounds, and equal-level comparisons using the
+same weak/strong recorded speech and silence. Check lost consonants, pumping,
+musical artifacts and intelligibility rather than equating quieter output with
+better reception. DNR cannot be assumed to recover speech absent from the RF
+capture or undo clipping. Do not select a dependency or claim speech preservation
+before testing it on the Pi and actual aircraft audio.
+
 ## Broadcast FM
 
 The standard U.S. broadcast band is 88–108 MHz, with carriers **88.1–107.9 MHz

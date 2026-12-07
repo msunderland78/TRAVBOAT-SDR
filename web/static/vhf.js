@@ -9,6 +9,7 @@ function setupVHF(){
   const r=lastState?.receiver;
   const gains=r?.identity?.gain_steps_db||[];
   if($('#vhf-gain').options.length===1)for(const gain of gains){const option=document.createElement('option');option.value=gain;option.textContent=gain.toFixed(1)+' dB';$('#vhf-gain').append(option);}
+  if(page().dataset.page==='aircraft-voice'&&r?.task!=='aircraft-voice'&&gains.includes(28))$('#vhf-gain').value='28';
   if(r?.task===page().dataset.page){
     $('#vhf-gain').value=r.configured_gain_db===null?'auto':String(r.configured_gain_db);
     $('#vhf-squelch').value=r.squelch_db??6;
@@ -32,7 +33,7 @@ function renderReceiverSettings(state){
   else if(active){
     const applied=r.squelch_db===0?'Open (0 dB)':r.squelch_db+' dB above noise';
     const dirty=squelch!==r.squelch_db||$('#vhf-gain').value!==(r.configured_gain_db===null?'auto':String(r.configured_gain_db))||Number($('#vhf-ppm').value)!==r.identity?.frequency_correction_ppm;
-    note='Applied squelch: '+applied+'. '+(dirty?'Changes not applied. ':'')+
+    note='Applied squelch: '+applied+'. Calibration: '+r.identity.frequency_correction_ppm+' ppm. '+(dirty?'Changes not applied. ':'')+
       (other?'Take control & apply settings transfers control to this browser. ':'')+
       'Apply keeps the current frequency and listening timer; audio briefly reconnects.';
   }
@@ -59,6 +60,9 @@ function renderVHF(state){
     setText('vhf-state',labels[r.state]||r.state.replaceAll('_',' '));setText('vhf-owner',r.owner?(r.owner+(r.owner_client_id===controllerId?' · this browser':' · another browser')):'Unclaimed');
     setText('vhf-remaining',active?Math.ceil((r.remaining_seconds||0)/60)+' min':'—');setText('vhf-reason',(active&&r.task!==page().dataset.page?'Another section is using the receiver ('+r.task+'). Start reception to switch. ':'')+r.reason);
     setText('vhf-frequency',active&&r.frequency_hz?(r.frequency_hz/1e6).toFixed(3):'—');
+    setText('vhf-bandwidth',active&&r.rf_bandwidth_hz?'Applied RF filter: '+(r.rf_bandwidth_hz/1000)+' kHz total (±'+(r.rf_bandwidth_hz/2000)+' kHz) · voice audio: 250–3,400 Hz.':'RF filter: '+(page().dataset.page==='aircraft-voice'?'8':'16')+' kHz total · applies when reception starts.');
+    setText('vhf-gain-state',active&&r.rtl_agc!==null?'RTL AGC: '+(r.rtl_agc?'On':'Off')+' · Tuner AGC: '+(r.tuner_agc?'On':'Off · manual '+r.configured_gain_db+' dB')+'. Audio leveling is separate.':'Numeric gain disables tuner AGC. RTL AGC is off during reception.');
+    setText('vhf-ppm-help','Receiver clock calibration, not a per-channel tuning step. 1 ppm ≈ '+((r.frequency_hz||selectedHz)/1e6).toFixed(1)+' Hz here. Leave at 0 unless calibrated; change then Apply.');
     const channel=$$('.channel-row').find(x=>Number(x.dataset.hz)===r.frequency_hz);
     setText('vhf-channel',active?(channel?(page().dataset.page!=='marine-vhf'?'':'CH ')+channel.dataset.label:'Carrier · '+r.task):'No active carrier');
     setText('vhf-rx-badge',listening?'LIVE '+r.mode:r.state==='scanning'?'SCAN':'IDLE');

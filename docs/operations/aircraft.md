@@ -1,7 +1,7 @@
 # Aircraft Voice operations
 
-Selected release: `/srv/travboat-sdr/releases/aircraft-controls-20261206`, API
-**0.5.1** / radio **0.5.0**, built natively on BOATPI5 ARM64. Aircraft AM extends the existing
+Selected release: `/srv/travboat-sdr/releases/aircraft-filter-20261206`, API
+**0.5.2** / radio **0.5.2**, built natively on BOATPI5 ARM64. Aircraft AM extends the existing
 three-service Compose stack; see [ADR 0005](../decisions/0005-aircraft-am.md).
 Weather/VHF retain their NFM demodulation and controls. ADS-B remains unfinished.
 
@@ -43,8 +43,10 @@ confirms Tower/ATIS; the
 indexed entry supplies sector assignments, corroborated by
 [AirNav KDCA](https://www.airnav.com/airport/KDCA?simple=True).
 
-AM uses a nominal 12 kHz RF passband and 250–3,400 Hz voice audio. Automatic RF
-gain, 0 ppm and open squelch are initial settings for diagnosis. Increase squelch
+AM uses a nominal **8 kHz total RF bandwidth** (±4 kHz) and 250–3,400 Hz
+voice audio. The applied RF bandwidth appears below the confirmed frequency.
+Manual **28 dB** RF gain (when supported), 0 ppm and open squelch are the new
+Aircraft starting selections; active receiver settings are retained. Increase squelch
 to suppress idle noise after confirming reception; scan/seek require a value
 above zero. Scan defaults to the four intermittent voice channels, with ATIS
 unchecked because its continuous carrier can hold the scan. Resume skips a held
@@ -63,19 +65,19 @@ listening. Home and page navigation preserve the current task and audio.
 
 ## Deployment and rollback
 
-Images: `travboat/sdr-api:aircraft-controls-20261206` and
-`travboat/sdr-radio:aircraft-20261206`. Protected release/image selectors are
+Images: `travboat/sdr-api:aircraft-filter-20261206` and
+`travboat/sdr-radio:aircraft-filter-20261206`. Protected release/image selectors are
 updated, but gateway/TLS, login, SQLite schema, USB policy, parent services,
 Wi-Fi and navigation are unchanged. The source commit/image IDs are recorded
 privately in the release's `RELEASE.json`.
 
-The controls update recreates only the API; the radio image/container remains
-unchanged. Its recovery heartbeat returns acquisition idle; the test carrier was
-explicitly restored. Pre-controls selectors are retained as
-`/etc/travboat/sdr/{runtime.env,service.env}.before-controls`, with an online
-SQLite backup. Restoring these selectors and recreating only the API rolls back
-the UI patch to 0.5.0; stop the resolver timer during the operation, restart it
-afterward and verify idle/Home/login. This rollback has not been exercised.
+The filter update recreates API and radio only. Both recover idle. Pre-filter
+selectors are retained as `/etc/travboat/sdr/{runtime.env,service.env}.before-filter`,
+with an online SQLite backup. Stop RF and the resolver timer, restore those two
+selectors, recreate only API/radio using the restored base/private/receiver/
+generated Compose selection, then restart the timer and verify idle/Home/login.
+This returns API 0.5.1 / radio 0.5.0 and the 12 kHz AM profile. Rollback is prepared
+but untested. Earlier `.before-controls` selectors are retained separately.
 
 Pre-aircraft selectors are retained as
 `/etc/travboat/sdr/{runtime.env,service.env}.before-aircraft`; an online database
@@ -85,4 +87,31 @@ Weather base/private/receiver/generated Compose files, restart the resolver time
 and verify idle/Home/login. Do not restart navigation. Rollback remains an
 untested procedure. The [Weather runbook](weather.md) retains the shared stream,
 control and earlier recovery details. Actual checks are recorded in
-[Aircraft validation](../testing/2026-12-06-aircraft.md).
+[Aircraft validation](../testing/2026-12-06-aircraft.md) and
+[8 kHz/calibration evidence](../testing/2026-12-06-aircraft-filter.md).
+
+## Calibration, gain and noise
+
+**Frequency calibration · ppm** is connected to `librtlsdr`. Change the number,
+then Apply; the applied readback appears below the button. The driver readback
+must match or acquisition fails. At 119.100 MHz, 1 ppm corresponds to about
+119.1 Hz. It corrects the receiver clock across frequencies, not an individual
+station's nominal channel. Leave 0 until a known reference establishes an error.
+The live +1/0 check verifies setting delivery/readback, not RF frequency accuracy.
+
+**RTL AGC** is explicitly disabled before each acquisition. Selecting numeric
+**RF gain** disables **tuner AGC** and applies that gain; selecting Automatic
+re-enables tuner AGC. The status text reports the successfully configured modes;
+the library provides no AGC-mode getter for independent register readback.
+28 dB is only a repeatable starting point. Compare gain steps with squelch open,
+use the lowest gain that gives useful weak-signal reception, and back down if
+strong stations distort or the noise/interference rises without improving speech.
+Do not tune gain using speaker loudness alone: audio leveling is separate.
+
+The current AM path normalizes each block's envelope to its mean carrier level,
+then uses bounded audio leveling/limiting. That can still raise audible noise
+between transmissions even with both hardware AGCs off. There is **no DNR or
+noise blanker** yet. A proposed optional DNR should offer Off/adjustable strength
+and same-recording comparisons; weak speech can be damaged by strong suppression.
+A noise blanker is a separate tool for short impulsive interference, not ordinary
+steady hiss. See [research](../research/aircraft-and-broadcast.md#aircraft-noise-controls).

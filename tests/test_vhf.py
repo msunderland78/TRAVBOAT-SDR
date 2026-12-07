@@ -98,9 +98,10 @@ def test_settings_takeover_keeps_carrier_and_deadline(engine, module, hz):
     rx.command(command(rx, module=module, frequency_hz=hz, squelch_db=0))
     deadline, epoch, mode = rx.ends_at, rx.data['epoch'], rx.data['mode']
     clock[0] += 2
+    gain = IDENTITY['gain_steps_db'][-1]
     settings = dict(module=module, action='settings', controller='b' * 64,
                     client_id='new-browser', frequency_hz=118000000, squelch_db=10,
-                    duration_seconds=3600)
+                    duration_seconds=3600, ppm=2, gain_db=gain)
     with pytest.raises(CommandError) as rejected:
         rx.command(command(rx, **settings))
     assert rejected.value.status == 409
@@ -109,6 +110,9 @@ def test_settings_takeover_keeps_carrier_and_deadline(engine, module, hz):
     assert rx.data['owner_client_id'] == 'new-browser'
     assert rx.data['squelch_db'] == 10
     assert rx.data['frequency_hz'] == hz and device.starts[-1][0] == hz
+    assert device.starts[-1] == (hz, gain, 2)
+    assert rx.data['rtl_agc'] is False and rx.data['tuner_agc'] is False
+    assert rx.data['rf_bandwidth_hz'] == (8000 if module == 'aircraft-voice' else 16000)
     assert rx.data['mode'] == mode and rx.ends_at == deadline
     assert rx.data['epoch'] > epoch  # Old audio is discarded when settings change.
     rx.command(command(rx, **{**settings, 'squelch_db': 0}))
@@ -361,3 +365,32 @@ def test_am_recovers_modulation_with_offset_and_adjacent_channel():
     for _ in range(5):
         pcm, metric = dsp.process(noise.tobytes(), 10)
     assert not metric['squelch_open'] and not np.any(np.frombuffer(pcm, dtype='<i2'))
+
+
+def test_am_eight_khz_filter_retains_voice_and_rejects_outside_channel():
+    from sdr_radio.dsp import AM
+    dsp = AM()
+    _, response = signal.freqz(dsp.channel.taps, worN=np.array([3000, 3400, 4000, 5000, 6000]),
+                              fs=IQ_RATE)
+    db = 20 * np.log10(abs(response))
+    assert db[0] > -.5 and db[1] > -1.8
+    assert -6.1 < db[2] < -5.9  # Nominal full width spans -4 to +4 kHz.
+    assert db[3] < -25 and db[4] < -70
+
+
+@pytest.mark.parametrize('fault', ['ppm_readback', 'rtl_agc'])
+def test_device_rejects_unconfirmed_calibration_or_failed_agc_disable(fault):
+    from unittest.mock import Mock
+    from sdr_radio.device import Device, DeviceError
+    device = Device.__new__(Device)
+    device.handle = object()
+    device.stop = Mock()
+    device.lib = Mock()
+    device.lib.rtlsdr_get_freq_correction.side_effect = [0, 0 if fault == 'ppm_readback' else 2]
+    device.lib.rtlsdr_set_freq_correction.return_value = 0
+    device.lib.rtlsdr_set_sample_rate.return_value = 0
+    device.lib.rtlsdr_set_agc_mode.return_value = -1
+    with pytest.raises(DeviceError, match='Frequency correction readback' if fault == 'ppm_readback' else 'RTL digital AGC off'):
+        device.start(119100000, 28, 2)
+    device.lib.rtlsdr_read_async.assert_not_called()
+    device.lib.rtlsdr_set_tuner_gain_mode.assert_not_called()

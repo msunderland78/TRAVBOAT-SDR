@@ -106,6 +106,9 @@ class LiveReceiver(Receiver):
             task=None,
             frequency_hz=None,
             mode=None,
+            rf_bandwidth_hz=None,
+            rtl_agc=None,
+            tuner_agc=None,
             acquisition_enabled=False,
             owner=None,
             owner_client_id=None,
@@ -126,7 +129,11 @@ class LiveReceiver(Receiver):
         self.dsp = AM() if mode == "AM" else NFM()
         self.last_sample = self.clock()
         self.settle_until = self.clock() + 0.15
-        self.data.update(frequency_hz=hz, mode=mode, acquisition_enabled=True, metrics=None)
+        self.data.update(
+            frequency_hz=hz, mode=mode, acquisition_enabled=True, metrics=None,
+            rf_bandwidth_hz=2 * self.dsp.cutoff_hz,
+            rtl_agc=False, tuner_agc=self.gain_db is None,
+        )
         self.data["identity"] = self.device.describe()
         self.data["configured_gain_db"] = self.gain_db
         self.data["squelch_db"] = self.squelch_db

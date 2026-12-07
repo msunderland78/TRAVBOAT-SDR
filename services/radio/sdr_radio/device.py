@@ -56,6 +56,7 @@ class Device:
         self._bind("rtlsdr_set_sample_rate", [c.c_void_p, c.c_uint32])
         self._bind("rtlsdr_set_tuner_gain_mode", [c.c_void_p, c.c_int])
         self._bind("rtlsdr_set_tuner_gain", [c.c_void_p, c.c_int])
+        self._bind("rtlsdr_set_agc_mode", [c.c_void_p, c.c_int])
         self._bind("rtlsdr_set_freq_correction", [c.c_void_p, c.c_int])
         self._bind("rtlsdr_reset_buffer", [c.c_void_p])
         self._bind(
@@ -147,7 +148,10 @@ class Device:
             self._check(
                 self.lib.rtlsdr_set_freq_correction(self.handle, ppm), "Frequency correction"
             )
+        if self.lib.rtlsdr_get_freq_correction(self.handle) != ppm:
+            raise DeviceError(-99, "Frequency correction readback")
         self._check(self.lib.rtlsdr_set_sample_rate(self.handle, IQ_RATE), "Sample rate")
+        self._check(self.lib.rtlsdr_set_agc_mode(self.handle, 0), "RTL digital AGC off")
         self._check(
             self.lib.rtlsdr_set_tuner_gain_mode(self.handle, int(gain_db is not None)), "Gain mode"
         )

@@ -79,7 +79,10 @@ Marine Weather remains a priority; no preceding navigation tab must be completed
   stream checks pass; owner confirms clear continuous WX5 speech. SAME optional.
 - [x] Aircraft Voice U.S. 25 kHz AM implementation, DCA examples and scan/audio.
 - [ ] Confirm intelligible aircraft speech with the owner; broader coverage/browser gates.
+- [x] Owner-selected fixed 8 kHz AM profile, applied PPM feedback and explicit RTL AGC off/manual-gain trial.
 - [ ] Add separately verified 8.33 kHz channel mapping and adjustable AM filters.
+- [ ] Evaluate optional adjustable voice DNR with Off/A–B comparison and weak-speech evidence; noise blanker is a separate impulse-noise feature.
+- [ ] Evaluate audio leveling controls separately from hardware RF AGC.
 - [ ] FM broadcast tuning/presets/audio; stereo/RDS/HD separate extensions.
 - [ ] AM broadcast with verified V3 path and independent presets; HD optional.
 - [ ] HAM HF with actual USB/LSB/filter/fine-tune audio and sampling evidence.

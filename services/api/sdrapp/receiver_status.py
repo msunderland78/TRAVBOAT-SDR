@@ -49,6 +49,9 @@ class Observation(BaseModel):
     task: str | None = None
     frequency_hz: int | None = None
     mode: Literal["NFM", "AM"] | None = None
+    rf_bandwidth_hz: int | None = None
+    rtl_agc: bool | None = None
+    tuner_agc: bool | None = None
     boot_id: str | None = None
     revision: int = 0
     epoch: int = 0

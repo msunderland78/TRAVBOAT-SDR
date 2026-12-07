@@ -29,7 +29,13 @@ an approximately three-mile-west-of-DCA listening location. Release 0.5.0 adds
 AM through the shared receiver, U.S. 25 kHz direct/step selection, personal
 presets, scan/seek/stop and browser audio. Preserve confirmed AM/NFM labels and
 flush filters/audio epochs on mode changes. Current controls release is
-`aircraft-controls-20261206`, API 0.5.1 / unchanged radio 0.5.0. Squelch is a
+`aircraft-filter-20261206`, API/radio 0.5.2. AM is fixed at 8 kHz total RF
+bandwidth (2,049-tap FIR, ±4 kHz nominal edges); retain NFM filtering. Show
+applied bandwidth, hardware AGC configuration and PPM readback. RTL digital
+AGC is explicitly off; numeric RF gain disables tuner AGC. New Aircraft starts
+use manual 28 dB when supported; retain active settings. PPM is clock calibration,
+not per-channel fine tuning; reject a readback mismatch. Separate audio leveling
+remains enabled. DNR/noise blanking are future work, not installed plugins. Squelch is a
 draft until Apply. Explicit **Take control & apply settings** preserves the
 confirmed carrier and timer; show the applied value and pending changes. Do not
 leave users with an unexplained disabled Apply after diagnostic sessions.
@@ -275,7 +281,7 @@ root file to links or repository/Git procedures alone.
   uses DELETE journaling until the actual library's WAL patch gate is verified.
   Do not mount USB or Docker's socket into API/gateway. The parent owns
   `sdr.service`, private bindings/certificates and the metadata-only sysfs timer.
-  Runtime is `/srv/travboat-sdr/releases/aircraft-20261206`; database state is
+  Runtime is `/srv/travboat-sdr/releases/aircraft-filter-20261206`; database state is
   `/var/lib/travboat-sdr/app`. Actual access details stay in ignored `local/access/`.
 - The owner explicitly requires the SDR login to match the BOATPI5 username and
   sudo password. It is a local Argon2-hashed app account, not PAM or SSH login;

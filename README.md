@@ -16,7 +16,7 @@ spectrum, activity and shared browser audio. Explicit control handover protects
 another browser's task. Local mute/volume do not stop the receiver.
 Squelch changes require **Apply receiver settings**; when another browser owns
 control, **Take control & apply settings** keeps the current frequency and timer.
-The applied value and unapplied selection are shown separately (API 0.5.1).
+The applied value and unapplied selection are shown separately (API/radio 0.5.2).
 
 Weather now adds all seven NOAA carriers, direct/preset listening, scan/seek,
 open-squelch diagnosis and a bounded comparison that tunes the strongest measured
@@ -29,7 +29,13 @@ Aircraft Voice now adds **AM** reception with your DCA Tower **119.100**, Potoma
 Approach **119.850** (west/south), Final Approach **124.700**, ATIS **132.650** and
 Departure **118.950 MHz** (west). Direct/25 kHz step selection, personal presets,
 scan/seek/stop and the shared player are available. AM and NFM changes flush the
-old audio stream; ADS-B remains separate and unfinished. See
+old audio stream; ADS-B remains separate and unfinished. Aircraft now uses an
+**8 kHz total RF filter**, with applied bandwidth shown on screen. New Aircraft
+selections start at manual **28 dB** gain; numeric gain disables tuner AGC and
+RTL digital AGC is explicitly off. PPM calibration reaches the driver, is checked
+against its readback and is shown separately from draft changes. It calibrates
+the receiver clock, not a per-channel fine-tuning step. Audio leveling remains
+active; DNR and noise blanking are proposed, not implemented. See
 [Aircraft operations](docs/operations/aircraft.md) and
 [validation](docs/testing/2026-12-06-aircraft.md). The owner reports a location
 about three miles west of DCA; intelligible aircraft voice remains to confirm.

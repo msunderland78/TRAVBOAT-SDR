@@ -32,9 +32,11 @@ class NFM:
         if mode not in {"NFM", "AM"}:
             raise ValueError("Unsupported voice mode")
         self.mode = mode
-        self.cutoff_hz = 6000 if mode == "AM" else 8000
+        self.cutoff_hz = 4000 if mode == "AM" else 8000
+        # AM's narrower transition needs more taps to retain the voice band.
+        taps = 2049 if mode == "AM" else 1025
         self.channel = Decimator(
-            signal.firwin(1025, self.cutoff_hz, fs=IQ_RATE, window=("kaiser", 7)), 32, np.complex64
+            signal.firwin(taps, self.cutoff_hz, fs=IQ_RATE, window=("kaiser", 7)), 32, np.complex64
         )
         self.audio = Decimator(signal.firwin(65, 4000, fs=48000), 2, np.float64)
         self.voice = signal.butter(4, [250, 3400], btype="bandpass", fs=48000, output="sos")
@@ -94,7 +96,7 @@ class NFM:
 
 
 class AM(NFM):
-    """12 kHz RF passband, envelope detection and 250–3400 Hz voice audio."""
+    """8 kHz total RF bandwidth, envelope detection and 250–3400 Hz voice audio."""
 
     def __init__(self):
         super().__init__(mode="AM")

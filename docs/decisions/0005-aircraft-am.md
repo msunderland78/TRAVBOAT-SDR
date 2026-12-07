@@ -12,8 +12,8 @@ must remain usable.
 
 Reuse the same single-owner receiver, pinned bias-tee-off library, asynchronous
 1.536 Msample/s IQ, command arbitration, bounded task duration, 24 kHz mono PCM
-and shared MP3 path. Add an AM envelope detector after a 1,025-tap channel FIR
-with 6 kHz low-pass cutoff (nominal 12 kHz total RF passband), decimating to
+and shared MP3 path. Add an AM envelope detector after a 2,049-tap channel FIR
+with 4 kHz low-pass cutoff (nominal 8 kHz total RF bandwidth), decimating to
 48 ksample/s. Normalize the envelope to its block mean with a 0.005 full-scale
 floor, remove DC through the existing 250–3,400 Hz voice filter, then reuse the
 bounded audio leveling, limiting, smooth squelch and 24 kHz decimation. NFM's
@@ -44,3 +44,22 @@ checks cover carrier limits, scan/resume and AM↔NFM switching without reopenin
 USB. Actual reception/browser evidence belongs in the
 [validation record](../testing/2026-12-06-aircraft.md); quiet channels cannot
 establish failure or successful speech reception.
+
+## Owner-selected filter and gain refinement — 2026-12-06
+
+Release 0.5.2 replaces the original 12 kHz AM filter with **8 kHz total**
+(−4 to +4 kHz, nominal −6 dB edges). Increasing FIR length from 1,025 to 2,049
+retains the upper voice frequencies while steepening rejection beyond the
+channel. This is a fixed AM profile, not an adjustable-filter feature; NFM keeps
+its original filter. Actual active bandwidth is published to the webpage.
+
+Explicitly disable RTL digital AGC with a checked library call on each start.
+Numeric RF gain already selects manual tuner mode. New Aircraft selections use
+28 dB when that step is available, a bench starting point rather than an optimum;
+existing active settings are retained. Automatic tuner gain remains an explicit
+option. The separate bounded audio leveling remains active and is not DNR.
+
+Verify PPM readback after setting it and reject a mismatch before acquisition.
+Show applied calibration separately from its draft input. PPM corrects oscillator
+error across carriers; this does not implement per-channel Hz fine tuning or
+prove absolute frequency calibration. DNR/noise blanking remain future work.
