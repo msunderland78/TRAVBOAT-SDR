@@ -89,3 +89,14 @@ dongle-wide error. No large correction is indicated.
   retunes the device. Sign is additionally checked by a live small-step test.
 - [SDR# guide](https://www.rtl-sdr.com/sdrsharp-users-guide/): TCXO receivers may
   need no correction; software-specific controls differ from this application.
+
+## Automated sample-clock check
+
+`rtl_test -p` is already installed in the radio image. It measures delivered
+sample rate against BOATPI5's Linux clock using the device test pattern; it does
+not measure a weather carrier or automatically save correction. Use it as a
+cross-check, especially for large errors. Integer output, host-clock uncertainty
+and USB timing limit its usefulness for choosing 0 versus +1 ppm. Read
+[the investigation and bounded trial](../research/automated-clock-calibration.md)
+before running it: it needs exclusive USB ownership and interrupts listening.
+The research used only help/status/linkage/source reads; no PPM benchmark ran.

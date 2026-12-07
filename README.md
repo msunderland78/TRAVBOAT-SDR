@@ -26,6 +26,9 @@ See the [weather calibration workflow](docs/operations/calibration.md); a peak
 may be a speech sideband, and someone else’s 27 ppm is not this receiver’s setting.
 The current shared baseline remains 0 ppm: WX5 centers more closely at +1, but
 WX1 centers more closely at 0; these are practical reference measurements.
+An [automated-clock investigation](docs/research/automated-clock-calibration.md)
+confirms `rtl_test -p` is installed, but it estimates sample rate against the
+Pi clock and cannot by itself establish a sub-ppm RF correction.
 Squelch changes require **Apply receiver settings**; when another browser owns
 control, **Take control & apply settings** keeps the current frequency and timer.
 The applied value and unapplied selection are shown separately (API/radio 0.6.0).

@@ -54,6 +54,10 @@ Read [calibration operations](docs/operations/calibration.md) and
 [ADR 0006](docs/decisions/0006-fine-spectrum-and-calibration.md). Run
 `make test-waterfall` for the offline three-engine
 history/rendering checks when changing this behavior.
+Read [automated clock research](docs/research/automated-clock-calibration.md)
+before using `rtl_test -p`: it is a host-clock-relative counter-pattern test,
+requires exclusive USB ownership, and does not justify automatic correction.
+Its presence/help/linkage are verified; a device-owning benchmark has not run.
 8.33 kHz channel designators and
 ADS-B remain disabled. Read [Aircraft operations](docs/operations/aircraft.md),
 [validation](docs/testing/2026-12-06-aircraft.md) and
@@ -296,7 +300,7 @@ root file to links or repository/Git procedures alone.
   uses DELETE journaling until the actual library's WAL patch gate is verified.
   Do not mount USB or Docker's socket into API/gateway. The parent owns
   `sdr.service`, private bindings/certificates and the metadata-only sysfs timer.
-  Runtime is `/srv/travboat-sdr/releases/waterfall-20261206`; database state is
+  Runtime is `/srv/travboat-sdr/releases/calibration-20261206`; database state is
   `/var/lib/travboat-sdr/app`. Actual access details stay in ignored `local/access/`.
 - The owner explicitly requires the SDR login to match the BOATPI5 username and
   sudo password. It is a local Argon2-hashed app account, not PAM or SSH login;

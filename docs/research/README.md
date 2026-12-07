@@ -5,7 +5,8 @@ now requested the [implementation plan](../implementation-plan.md); the new
 architecture note and scoped read-only host observation extend that checkpoint.
 No application installation, driver change or RF test occurred during that
 research checkpoint. The later [website foundation](../testing/2026-12-06-foundation.md)
-is now deployed; RF remains untested. Website requirements remain in the root README,
+is now deployed; later live VHF/Weather/Aircraft work is recorded in the
+[current handoff](../handoff.md). Website requirements remain in the root README,
 AGENTS and [picture/feature guide](../website-guide.md). Software support below
 means upstream documentation/source evidence, not successful operation here.
 
@@ -17,6 +18,7 @@ means upstream documentation/source evidence, not successful operation here.
 | [AIS and ADS-B](ais-and-adsb.md) | Decoder candidates, OpenCPN boundary, moving-boat GPS, target data and offline maps |
 | [Weather satellites](weather-satellites.md) | NOAA retirement, Meteor M2-3/M2-4, LRPT/SatDump, capture and image provenance |
 | [Web/container architecture](web-and-container-architecture.md) | Compose/Python/NGINX, ARM64 packaging, browser/audio and self-signed certificate evidence for the implementation plan |
+| [Automated clock calibration](automated-clock-calibration.md) | Installed rtl_test PPM method, host-clock limits, read-only Pi findings, bounded diagnostic procedure and GSM/LTE alternatives |
 | [Upstream snapshot](upstream-snapshot.json) | Repository commits, release metadata, selected ARM64 assets and license evidence retrieved this date |
 
 The owner's “airplay” clarification means **Airspy / SDR# guidance**. For our

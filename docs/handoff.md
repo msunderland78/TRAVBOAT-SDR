@@ -1,5 +1,31 @@
 # Session handoff
 
+## Automated clock-tool investigation — 2026-12-06
+
+The owner asked about `rtl_test -p`. [Research and a concrete bounded trial](research/automated-clock-calibration.md)
+now document its sample-count-versus-host-clock method, integer current/cumulative
+PPM, optional `-p60` reporting interval, USB timing/loss limitations and possible
+GSM/LTE reference alternatives. Do not treat a reported integer as an automatic
+new correction, especially when deciding 0 versus +1 ppm.
+
+Read-only BOATPI5 checks verify `/opt/rtlsdr/bin/rtl_test -h`, expected library
+linkage and matching archived pinned source. NTP/chrony were synchronized; skew
+was 1.032 ppm in the snapshot, not a measurement of the SDR. Archived-source
+review also found a suspected inverted startup-discard condition; no patch was
+made. No packages/images/source runtime, time service or device owner changed.
+WX5 remained active at 162.450 MHz, manual 28 dB, open squelch and saved PPM 0.
+No benchmark, RF command, restart or new calibration occurred. The existing
+`calibration-20261206` API/radio 0.6.0 release remains selected.
+
+README, AGENTS and calibration operations link the findings. Child scaffold/
+link/hash and whitespace checks pass; application code is unchanged. Raw native
+observations are ignored in `local/validation/rtl-test/`. The prepared next
+experiment is a roughly ten-minute, 60-second-report test with exclusive USB,
+reference-clock observations and guaranteed receiver/resolver cleanup. It will
+interrupt live SDR audio; it is not started or scheduled by this investigation.
+A more accurate RF reference would be needed for stronger calibration claims.
+Continue the owner's selected next task; preserve their current listening.
+
 ## Fine spectrum and weather PPM inspection — 2026-12-06
 
 Selected release: **`calibration-20261206`, API/radio 0.6.0**. The owner supplied
