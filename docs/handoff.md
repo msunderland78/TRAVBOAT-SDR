@@ -1,5 +1,31 @@
 # Session handoff
 
+## Voice waterfall — 2026-12-06
+
+Selected release is **`waterfall-20261206`, API 0.5.3 / unchanged radio 0.5.2**.
+The owner requested a waterfall for the tuned frequency. Aircraft, Marine VHF
+and Weather now display a two-minute local history of existing FFT snapshots,
+with ±24/48/96 kHz display span, color floor, Pause/Resume and Clear. White/cyan
+markers show carrier/filter edges. These controls never tune RF or alter audio.
+The display uses ~1 Hz snapshots / 1.5 kHz spacing; it is not continuous capture
+or fine PPM measurement. History is cleared on tuning/settings epochs and labeled
+historical when stopped/stale. No RF/DSP/image changes were made to the receiver.
+
+33 software tests and offline three-engine waterfall behavior checks pass.
+Deployed three-engine UI/390-pixel layout checks pass without RF commands;
+initial deployed checks saw an idle receiver, so live-row acceptance is pending.
+Source audit (38 files), Compose/NGINX and service health pass. Only API was
+recreated; radio/gateway/navigation runtimes are preserved. The API recovery rule
+stopped reception as designed. Prior selectors/database backup retain rollback.
+See [waterfall validation](testing/2026-12-06-waterfall.md) and
+[operations](operations/aircraft.md#waterfall).
+
+The owner was most recently on WX1 / 162.550 MHz, automatic tuner gain, squelch 0,
+PPM 0, and was asked to reload Weather and Start again. No diagnostic client owns
+the radio. A live-waterfall feedback question is pending; do not automatically
+retune for tests. Continue with their listening feedback or selected next work.
+Earlier checkpoints below are historical.
+
 ## Aircraft 8 kHz / PPM / manual gain — 2026-12-06
 
 Selected release is **`aircraft-filter-20261206`, API/radio 0.5.2**. The owner

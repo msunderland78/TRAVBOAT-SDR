@@ -1,7 +1,7 @@
 # Aircraft Voice operations
 
-Selected release: `/srv/travboat-sdr/releases/aircraft-filter-20261206`, API
-**0.5.2** / radio **0.5.2**, built natively on BOATPI5 ARM64. Aircraft AM extends the existing
+Selected release: `/srv/travboat-sdr/releases/waterfall-20261206`, API
+**0.5.3** / radio **0.5.2**, built natively on BOATPI5 ARM64. Aircraft AM extends the existing
 three-service Compose stack; see [ADR 0005](../decisions/0005-aircraft-am.md).
 Weather/VHF retain their NFM demodulation and controls. ADS-B remains unfinished.
 
@@ -65,11 +65,18 @@ listening. Home and page navigation preserve the current task and audio.
 
 ## Deployment and rollback
 
-Images: `travboat/sdr-api:aircraft-filter-20261206` and
+Images: `travboat/sdr-api:waterfall-20261206` and
 `travboat/sdr-radio:aircraft-filter-20261206`. Protected release/image selectors are
 updated, but gateway/TLS, login, SQLite schema, USB policy, parent services,
 Wi-Fi and navigation are unchanged. The source commit/image IDs are recorded
 privately in the release's `RELEASE.json`.
+
+The waterfall update recreates only API; radio remains 0.5.2. Protected
+`/etc/travboat/sdr/{runtime.env,service.env}.before-waterfall` plus an online
+SQLite backup retain the prior selection. Restore those selectors while the
+resolver timer is stopped, recreate only API, restart the timer and verify
+idle/Home/login. Recovery stops acquisition; Start is explicit. Rollback has
+not been exercised. The earlier filter rollback below remains historical.
 
 The filter update recreates API and radio only. Both recover idle. Pre-filter
 selectors are retained as `/etc/travboat/sdr/{runtime.env,service.env}.before-filter`,
@@ -115,3 +122,27 @@ noise blanker** yet. A proposed optional DNR should offer Off/adjustable strengt
 and same-recording comparisons; weak speech can be damaged by strong suppression.
 A noise blanker is a separate tool for short impulsive interference, not ordinary
 steady hiss. See [research](../research/aircraft-and-broadcast.md#aircraft-noise-controls).
+
+## Waterfall
+
+API 0.5.3 adds a browser-only waterfall below the spectrum on Aircraft, Marine
+VHF and Weather. It uses the existing FFT snapshots, arriving about once per
+second, and stores up to two minutes / 240 observations in this page's memory.
+Frequency runs left to right; newest snapshots appear at the top. Brightness/
+color indicates relative dBFS per FFT bin. White marks the confirmed carrier;
+cyan dashed lines mark the current receive-filter edges.
+
+Choose ±24/48/96 kHz display span, adjust Color floor, Pause/Resume display or
+Clear history. These controls never issue a receiver command or alter audio.
+They do not change RF bandwidth or sample rate. Gaps between snapshots remain
+blank. Current 1.5 kHz display spacing cannot establish small PPM errors, and
+about-one-second snapshots can miss short transmissions. This is a view of
+spectrum snapshots, not recorded audio/IQ or a continuous waterfall capture.
+
+History resets when frequency, mode, receiver boot or audio epoch changes,
+including gain/PPM/squelch Apply. A stopped/stale receiver leaves clearly labeled
+history, not a live claim. Browser reload or leaving this page discards history;
+paused display does not pause the receiver or listening timer. Display height
+and labels remain readable on narrow screens. No WAN/chart/CDN is required.
+
+Validation: [waterfall behavior and deployment checks](../testing/2026-12-06-waterfall.md).

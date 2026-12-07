@@ -80,6 +80,7 @@ function renderVHF(state){
     }
     if(!tbody.children.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=4;td.textContent='No observations yet.';tr.append(td);tbody.append(tr);}
     drawVHFSpectrum(r);
+    renderWaterfall(r);
     renderWeatherComparison(r.weather_comparison);
   }
   syncLive(state);

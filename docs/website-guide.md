@@ -278,6 +278,17 @@ above; viewing the map alone should not take a listening session away.
 **First visible proof:** a valid AM tune reaches browser speakers, and scanning,
 signal holds and frequency/mode changes are reflected consistently in the UI.
 
+### Implemented voice waterfall refinement — 2026-12-06
+
+At the owner's request, API 0.5.3 adds a waterfall to all three live voice pages,
+below the existing spectrum. It displays the current carrier neighborhood with
+newest snapshots at top, a two-minute time axis, color strength scale, carrier/
+receive-filter markers, ±24/48/96 kHz display span, color floor, local Pause and
+Clear. A retune/receiver-settings epoch clears incompatible history. Stopped or
+stale data is labeled history. This uses existing ~1 Hz FFT snapshots at 1.5 kHz
+display spacing, not continuous IQ capture; higher-resolution/denser waterfall
+streaming remains a future enhancement. Display controls must not affect RF/audio.
+
 ## 5. FM Radio
 
 **Owner requirement:** broadcast entertainment and news.

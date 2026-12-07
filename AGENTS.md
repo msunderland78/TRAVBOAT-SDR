@@ -29,7 +29,7 @@ an approximately three-mile-west-of-DCA listening location. Release 0.5.0 adds
 AM through the shared receiver, U.S. 25 kHz direct/step selection, personal
 presets, scan/seek/stop and browser audio. Preserve confirmed AM/NFM labels and
 flush filters/audio epochs on mode changes. Current controls release is
-`aircraft-filter-20261206`, API/radio 0.5.2. AM is fixed at 8 kHz total RF
+`waterfall-20261206`, API 0.5.3 / radio 0.5.2. AM is fixed at 8 kHz total RF
 bandwidth (2,049-tap FIR, ±4 kHz nominal edges); retain NFM filtering. Show
 applied bandwidth, hardware AGC configuration and PPM readback. RTL digital
 AGC is explicitly off; numeric RF gain disables tuner AGC. New Aircraft starts
@@ -39,6 +39,13 @@ remains enabled. DNR/noise blanking are future work, not installed plugins. Sque
 draft until Apply. Explicit **Take control & apply settings** preserves the
 confirmed carrier and timer; show the applied value and pending changes. Do not
 leave users with an unexplained disabled Apply after diagnostic sessions.
+The three voice pages now have a browser-only two-minute FFT snapshot waterfall.
+Preserve frequency/epoch isolation, duplicate suppression, real timestamp gaps,
+stale/history labels, bounded memory and local-only Pause/Clear/zoom/color
+controls. No waterfall interaction may tune RF or alter audio. The existing
+about-1 Hz snapshots/1.5 kHz display spacing are not a continuous recording or
+PPM calibration instrument. Run `make test-waterfall` for the offline three-engine
+history/rendering checks when changing this behavior.
 8.33 kHz channel designators and
 ADS-B remain disabled. Read [Aircraft operations](docs/operations/aircraft.md),
 [validation](docs/testing/2026-12-06-aircraft.md) and
@@ -281,7 +288,7 @@ root file to links or repository/Git procedures alone.
   uses DELETE journaling until the actual library's WAL patch gate is verified.
   Do not mount USB or Docker's socket into API/gateway. The parent owns
   `sdr.service`, private bindings/certificates and the metadata-only sysfs timer.
-  Runtime is `/srv/travboat-sdr/releases/aircraft-filter-20261206`; database state is
+  Runtime is `/srv/travboat-sdr/releases/waterfall-20261206`; database state is
   `/var/lib/travboat-sdr/app`. Actual access details stay in ignored `local/access/`.
 - The owner explicitly requires the SDR login to match the BOATPI5 username and
   sudo password. It is a local Argon2-hashed app account, not PAM or SSH login;
