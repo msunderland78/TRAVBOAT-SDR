@@ -8,6 +8,7 @@ function setupVHF(){
   if(!$('#vhf-state'))return;
   const r=lastState?.receiver;
   const gains=r?.identity?.gain_steps_db||[];
+  $('#vhf-ppm').value=r?.calibration_ppm??0;
   if($('#vhf-gain').options.length===1)for(const gain of gains){const option=document.createElement('option');option.value=gain;option.textContent=gain.toFixed(1)+' dB';$('#vhf-gain').append(option);}
   if(page().dataset.page==='aircraft-voice'&&r?.task!=='aircraft-voice'&&gains.includes(28))$('#vhf-gain').value='28';
   if(r?.task===page().dataset.page){
@@ -39,17 +40,6 @@ function renderReceiverSettings(state){
   }
   setText('vhf-settings-state',note);
 }
-function drawVHFSpectrum(r){
-  const canvas=$('#vhf-spectrum');if(!canvas)return;
-  const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
-  ctx.clearRect(0,0,w,h);ctx.font='16px system-ui';ctx.strokeStyle='#223349';ctx.fillStyle='#8293ac';
-  for(let db=-100;db<=0;db+=20){const y=20+(0-db)/100*(h-55);ctx.beginPath();ctx.moveTo(50,y);ctx.lineTo(w-15,y);ctx.stroke();ctx.fillText(String(db),3,y+5);}
-  if(!r.metrics?.spectrum_dbfs){ctx.fillText('Waiting for live samples',w/2-90,h/2);return;}
-  const bins=r.metrics.spectrum_dbfs;
-  ctx.beginPath();ctx.strokeStyle='#4dd9c0';ctx.lineWidth=2;
-  bins.forEach((db,i)=>{const x=50+i/(bins.length-1)*(w-65),y=20+(0-Math.max(-100,Math.min(0,db)))/100*(h-55);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.stroke();
-  ctx.fillStyle='#acbed5';[-96000,0,96000].forEach((delta,i)=>ctx.fillText(((r.frequency_hz+delta)/1e6).toFixed(3),50+i*(w-145)/2,h-7));
-}
 function renderVHF(state){
   const r=state.receiver,active=liveStates.includes(r.state),listening=['receiving','holding'].includes(r.state);
   $('#global-radio-stop').disabled=!active||radioCommandPending;
@@ -62,7 +52,7 @@ function renderVHF(state){
     setText('vhf-frequency',active&&r.frequency_hz?(r.frequency_hz/1e6).toFixed(3):'—');
     setText('vhf-bandwidth',active&&r.rf_bandwidth_hz?'Applied RF filter: '+(r.rf_bandwidth_hz/1000)+' kHz total (±'+(r.rf_bandwidth_hz/2000)+' kHz) · voice audio: 250–3,400 Hz.':'RF filter: '+(page().dataset.page==='aircraft-voice'?'8':'16')+' kHz total · applies when reception starts.');
     setText('vhf-gain-state',active&&r.rtl_agc!==null?'RTL AGC: '+(r.rtl_agc?'On':'Off')+' · Tuner AGC: '+(r.tuner_agc?'On':'Off · manual '+r.configured_gain_db+' dB')+'. Audio leveling is separate.':'Numeric gain disables tuner AGC. RTL AGC is off during reception.');
-    setText('vhf-ppm-help','Receiver clock calibration, not a per-channel tuning step. 1 ppm ≈ '+((r.frequency_hz||selectedHz)/1e6).toFixed(1)+' Hz here. Leave at 0 unless calibrated; change then Apply.');
+    setText('vhf-ppm-help','Receiver clock calibration, not a per-channel tuning step. 1 ppm ≈ '+((r.frequency_hz||selectedHz)/1e6).toFixed(1)+' Hz here. Applied changes are saved for this dongle across pages/restarts.'+(r.calibration_error?' '+r.calibration_error:''));
     const channel=$$('.channel-row').find(x=>Number(x.dataset.hz)===r.frequency_hz);
     setText('vhf-channel',active?(channel?(page().dataset.page!=='marine-vhf'?'':'CH ')+channel.dataset.label:'Carrier · '+r.task):'No active carrier');
     setText('vhf-rx-badge',listening?'LIVE '+r.mode:r.state==='scanning'?'SCAN':'IDLE');
@@ -79,7 +69,6 @@ function renderVHF(state){
       const tr=document.createElement('tr');for(const value of [new Date(observation.at*1000).toLocaleTimeString(),(observation.frequency_hz/1e6).toFixed(3),observation.signal_dbfs+' dBFS',observation.above_noise_db+' dB']){const td=document.createElement('td');td.textContent=value;tr.append(td);}tbody.append(tr);
     }
     if(!tbody.children.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=4;td.textContent='No observations yet.';tr.append(td);tbody.append(tr);}
-    drawVHFSpectrum(r);
     renderWaterfall(r);
     renderWeatherComparison(r.weather_comparison);
   }

@@ -394,3 +394,62 @@ def test_device_rejects_unconfirmed_calibration_or_failed_agc_disable(fault):
         device.start(119100000, 28, 2)
     device.lib.rtlsdr_read_async.assert_not_called()
     device.lib.rtlsdr_set_tuner_gain_mode.assert_not_called()
+
+
+@pytest.mark.parametrize('offset', [-4400, -162.55, 0, 162.55, 4400])
+def test_fine_spectrum_resolves_weather_ppm_offsets(offset):
+    from sdr_radio.dsp import FineSpectrum
+    spectrum = FineSpectrum()
+    length = BLOCK_BYTES // 2
+    for frame in range(12):
+        t = (np.arange(length) + frame * length) / IQ_RATE
+        iq = .2 * np.exp(2j*np.pi*offset*t) + .1 * np.exp(2j*np.pi*25000*t)
+        observed = spectrum.process(iq)
+    bins = observed['fine_spectrum_dbfs']
+    step = observed['fine_spectrum_step_hz']
+    peak = observed['fine_spectrum_start_offset_hz'] + np.argmax(bins)*step
+    assert step == 23.4375 and len(bins) == 2049
+    assert abs(peak-offset) <= step/2
+    assert max(bins) - np.median(bins) > 30
+
+
+def test_calibration_survives_restart_and_module_change(tmp_path):
+    from sdr_radio.calibration import load_calibration
+    path = tmp_path / 'calibration.json'
+    device = StreamingDevice()
+    rx = LiveReceiver(lambda: device, tmp_path/'status.json', lambda: 100,
+                      calibration_path=path, serial='test-receiver')
+    rx.tick()
+    rx.command({'kind':'heartbeat','instance':'test-api'})
+    rx.command(command(rx, module='marine-weather', frequency_hz=162550000, ppm=2))
+    assert load_calibration(path, 'test-receiver') == (2, None)
+    assert path.stat().st_mode & 0o777 == 0o600
+    rx.command(command(rx, module='aircraft-voice', frequency_hz=119100000))
+    assert device.starts[-1][2] == 2
+    rx.stop_task()
+    restarted = LiveReceiver(lambda: device, tmp_path/'status.json', lambda: 100,
+                             calibration_path=path, serial='test-receiver')
+    restarted.tick()
+    assert restarted.data['state'] == 'idle' and restarted.data['calibration_ppm'] == 2
+    restarted.command({'kind':'heartbeat','instance':'test-api'})
+    restarted.command(command(restarted))
+    assert device.starts[-1][2] == 2
+    with pytest.raises(CommandError):
+        restarted.command(command(restarted, frequency_hz=1, ppm=27))
+    assert load_calibration(path, 'test-receiver') == (2, None)
+    assert load_calibration(path, 'different-receiver')[0] == 0
+    path.write_text('{broken')
+    assert load_calibration(path, 'test-receiver')[0] == 0
+    assert load_calibration(path, 'test-receiver')[1]
+
+
+def test_failed_calibration_save_stops_and_retains_previous(engine, monkeypatch):
+    rx, _, _ = engine
+    def fail(*args):
+        raise OSError('Disk unavailable')
+    monkeypatch.setattr('sdr_radio.live.save_calibration', fail)
+    with pytest.raises(CommandError) as result:
+        rx.command(command(rx, ppm=1))
+    assert result.value.status == 503
+    assert rx.data['state'] == 'idle'
+    assert rx.ppm == rx.data['calibration_ppm'] == 0

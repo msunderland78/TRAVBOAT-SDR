@@ -58,3 +58,9 @@ records the preserved local PDF. [reference-manifest.json](reference-manifest.js
 stores byte sizes and SHA-256 hashes. The PDF was inventoried, not parsed or
 rendered in this session. Original authorship/rights remain with their sources;
 reference import is not a project-wide license grant.
+
+## Owner PPM screenshots
+
+The [two calibration photos](../PPM%20Photos/README.md) illustrate aligning a
+weather carrier with its nominal frequency. They are preserved unchanged and
+manifested; their 27 ppm value is not a setting for our dongle.

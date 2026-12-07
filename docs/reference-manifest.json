@@ -92,6 +92,20 @@
       "sha256": "0f0f71d8a9b12a4f389950f108a550b72d4a4e1f886f5e06cd04e375b33033cf",
       "tracked": false,
       "provenance": "Owner-supplied reference, preserved unchanged"
+    },
+    {
+      "path": "PPM Photos/Screenshot 2026-12-06 at 8.57.19 PM.png",
+      "bytes": 668555,
+      "sha256": "2011a9e95da7e355a0c288686f8a758fc814eea46c31ecfb94f5a2f88130a804",
+      "tracked": true,
+      "provenance": "Owner-supplied SDR# calibration screenshot, preserved unchanged; not an image of BOATPI5"
+    },
+    {
+      "path": "PPM Photos/Screenshot 2026-12-06 at 8.57.39 PM.png",
+      "bytes": 628849,
+      "sha256": "0e17e7e945997c9dcdf3035bbc3829690327659d80920ce6168e5000b7042d98",
+      "tracked": true,
+      "provenance": "Owner-supplied SDR# calibration screenshot, preserved unchanged; not an image of BOATPI5"
     }
   ]
 }

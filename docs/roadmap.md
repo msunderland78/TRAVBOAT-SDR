@@ -79,6 +79,7 @@ Marine Weather remains a priority; no preceding navigation tab must be completed
   stream checks pass; owner confirms clear continuous WX5 speech. SAME optional.
 - [x] Aircraft Voice U.S. 25 kHz AM implementation, DCA examples and scan/audio.
 - [x] Shared voice waterfall with local bounded snapshot history, display zoom/color/Pause/Clear and stale/retune handling.
+- [x] Fine 23.44 Hz FFT, shared zoom to ±1 kHz, weather measurement marker and explicit serial-bound persisted PPM calibration; continuous IQ streaming remains separate future work.
 - [ ] Evaluate denser/higher-resolution FFT streaming if needed for short bursts or fine-frequency inspection.
 - [ ] Confirm intelligible aircraft speech with the owner; broader coverage/browser gates.
 - [x] Owner-selected fixed 8 kHz AM profile, applied PPM feedback and explicit RTL AGC off/manual-gain trial.

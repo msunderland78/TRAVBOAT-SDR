@@ -18,7 +18,7 @@ def main():
         for name in ['chromium', 'firefox', 'webkit']:
             browser = getattr(p, name).launch()
             page = browser.new_page(viewport={'width': 1000, 'height': 900})
-            page.set_content('<main>' + panel + '</main>')
+            page.set_content('<input id="vhf-ppm" value="0"><main>' + panel + '</main>')
             page.add_style_tag(content=(ROOT / 'web/static/app.css').read_text())
             page.add_script_tag(content=(ROOT / 'web/static/waterfall.js').read_text())
             result = page.evaluate('''() => {
@@ -63,7 +63,28 @@ def main():
                 document.querySelector('[data-waterfall-pause]').click();
                 r={...r,observed_at:226,samples_acquired:7,epoch:3};renderWaterfall(r);
                 check(count()===0,'settings changes also clear a paused history');
-                return {history:true,signal_colors:true,local_controls:true,stale:true};
+                document.querySelector('[data-waterfall-pause]').click();
+                const fine=Array(2049).fill(-110);fine[1017]=-20;
+                r={...r,task:'marine-weather',scan:null,frequency_hz:162550000,
+                    observed_at:227,samples_acquired:8,epoch:4,
+                    identity:{frequency_correction_ppm:0},metrics:{...r.metrics,
+                    fine_spectrum_dbfs:fine,fine_spectrum_start_offset_hz:-24000,
+                    fine_spectrum_step_hz:23.4375}};
+                span.value='2500';span.dispatchEvent(new Event('change'));renderWaterfall(r);
+                check(document.querySelector('#vhf-spectrum-caption').textContent.includes('23.44 Hz'),'real fine FFT spacing');
+                document.querySelector('[data-spectrum-peak]').click();
+                check(document.querySelector('[data-spectrum-marker]').textContent.includes('-164.1 Hz'),'offset marker');
+                check(!document.querySelector('[data-spectrum-draft]').disabled,'strong weather marker enables draft');
+                document.querySelector('[data-spectrum-draft]').click();
+                check(document.querySelector('#vhf-ppm').value==='1','negative offset needs positive PPM');
+                check(r.identity.frequency_correction_ppm===0,'draft does not apply correction');
+                span.value='96000';span.dispatchEvent(new Event('change'));
+                check(count()===1,'wide and fine zoom preserve history');
+                span.value='1000';span.dispatchEvent(new Event('change'));
+                check(document.querySelector('#vhf-spectrum-caption').textContent.includes('±1 kHz'),'spectrum shares narrow zoom');
+                renderWaterfall({...r,task:'aircraft-voice'});
+                check(document.querySelector('[data-spectrum-draft]').disabled,'calibration draft requires weather reference');
+                return {history:true,signal_colors:true,local_controls:true,stale:true,fine_zoom_and_ppm_draft:true};
             }''')
             page.set_viewport_size({'width': 390, 'height': 844})
             assert page.evaluate('() => document.documentElement.scrollWidth<=innerWidth')

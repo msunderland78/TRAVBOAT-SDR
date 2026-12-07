@@ -13,6 +13,7 @@ import time
 import uuid
 
 from .__main__ import Receiver, atomic_write
+from .calibration import load_calibration, save_calibration
 from .device import Device, DeviceError
 from .dsp import NFM, AM
 
@@ -37,10 +38,14 @@ def frequency_valid(hz, module):
 
 
 class LiveReceiver(Receiver):
-    def __init__(self, factory, target, clock=time.monotonic):
+    def __init__(self, factory, target, clock=time.monotonic, *, calibration_path=None, serial=None):
         super().__init__(factory, clock)
         self.target = target
+        self.calibration_path, self.serial = calibration_path, serial
+        calibration_ppm, calibration_error = load_calibration(calibration_path, serial)
         self.data.update(
+            calibration_ppm=calibration_ppm,
+            calibration_error=calibration_error,
             boot_id=str(uuid.uuid4()),
             revision=0,
             epoch=0,
@@ -66,7 +71,7 @@ class LiveReceiver(Receiver):
         self.ends_at = 0
         self.scan = None
         self.gain_db = None
-        self.ppm = 0
+        self.ppm = calibration_ppm
         self.squelch_db = 6
         self.history = deque(maxlen=40)
         self.last_history_at = 0
@@ -227,7 +232,7 @@ class LiveReceiver(Receiver):
                 )
             squelch = c.get("squelch_db", self.squelch_db)
             gain = c.get("gain_db", self.gain_db)
-            ppm = c.get("ppm", self.ppm)
+            ppm = self.ppm if c.get("ppm") is None else c["ppm"]
             if type(squelch) not in {int, float} or not 0 <= squelch <= 30:
                 raise CommandError(422, "Squelch must be 0–30 dB")
             if type(ppm) is not int or not -100 <= ppm <= 100:
@@ -298,6 +303,15 @@ class LiveReceiver(Receiver):
                 self.data["duration_seconds"] = duration
                 self.started_samples = self.device.sample_count
             self.tune(hz)
+            if ppm != self.data["calibration_ppm"] or self.data["calibration_error"]:
+                try:
+                    save_calibration(self.calibration_path, self.serial, ppm)
+                except OSError as error:
+                    self.ppm = self.data["calibration_ppm"]
+                    self.stop_task("Calibration could not be saved; receiver stopped.")
+                    self.publish()
+                    raise CommandError(503, "Calibration could not be saved; previous saved value retained.") from error
+                self.data.update(calibration_ppm=ppm, calibration_error=None)
             self.data["revision"] += 1
         result = {
             "ok": True,
@@ -546,7 +560,9 @@ async def main():
     audit.addHandler(
         RotatingFileHandler(target.parent / "commands.jsonl", maxBytes=262144, backupCount=2)
     )
-    engine = LiveReceiver(lambda: Device(os.environ["SDR_DEVICE_SERIAL"]), target)
+    serial = os.environ["SDR_DEVICE_SERIAL"]
+    engine = LiveReceiver(lambda: Device(serial), target,
+                          calibration_path=target.parent / "calibration.json", serial=serial)
     stop = asyncio.Event()
     for sig in (signal.SIGINT, signal.SIGTERM):
         asyncio.get_running_loop().add_signal_handler(sig, stop.set)

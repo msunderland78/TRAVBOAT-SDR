@@ -278,6 +278,23 @@ above; viewing the map alone should not take a listening session away.
 **First visible proof:** a valid AM tune reaches browser speakers, and scanning,
 signal holds and frequency/mode changes are reflected consistently in the UI.
 
+### Fine spectrum and PPM refinement — 2026-12-06
+
+The owner's [SDR# screenshots](../PPM%20Photos/README.md) add a calibration
+reference: a narrow spectrum around a known weather carrier, a channel-center
+line and a stable peak aligned using clock correction. Their generic receiver's
+27 ppm is not a target value for the Blog V3.
+
+API/radio 0.6.0 implements shared spectrum/waterfall spans ±1/2.5/6/12/24/48/96
+kHz, fine 23.4375 Hz bins within ±24 kHz, a tap/click marker with Hz/ppm readout,
+Find peak and a Weather-only marker-to-PPM draft button. White marks the channel;
+orange marks the measurement. Existing Apply explicitly tunes and saves the
+receiver-wide preference. All local display controls remain independent of RF.
+Keep the warning about modulation sidebands, receiver warm-up and a known strong
+reference. The [operations guide](operations/calibration.md) explains limitations
+and persisted receiver identity. The initial waterfall description below is
+historical where its coarse-only limitation is superseded.
+
 ### Implemented voice waterfall refinement — 2026-12-06
 
 At the owner's request, API 0.5.3 adds a waterfall to all three live voice pages,

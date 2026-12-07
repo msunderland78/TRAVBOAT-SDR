@@ -29,7 +29,7 @@ an approximately three-mile-west-of-DCA listening location. Release 0.5.0 adds
 AM through the shared receiver, U.S. 25 kHz direct/step selection, personal
 presets, scan/seek/stop and browser audio. Preserve confirmed AM/NFM labels and
 flush filters/audio epochs on mode changes. Current controls release is
-`waterfall-20261206`, API 0.5.3 / radio 0.5.2. AM is fixed at 8 kHz total RF
+`calibration-20261206`, API/radio 0.6.0. AM is fixed at 8 kHz total RF
 bandwidth (2,049-tap FIR, ±4 kHz nominal edges); retain NFM filtering. Show
 applied bandwidth, hardware AGC configuration and PPM readback. RTL digital
 AGC is explicitly off; numeric RF gain disables tuner AGC. New Aircraft starts
@@ -42,9 +42,17 @@ leave users with an unexplained disabled Apply after diagnostic sessions.
 The three voice pages now have a browser-only two-minute FFT snapshot waterfall.
 Preserve frequency/epoch isolation, duplicate suppression, real timestamp gaps,
 stale/history labels, bounded memory and local-only Pause/Clear/zoom/color
-controls. No waterfall interaction may tune RF or alter audio. The existing
-about-1 Hz snapshots/1.5 kHz display spacing are not a continuous recording or
-PPM calibration instrument. Run `make test-waterfall` for the offline three-engine
+controls. No waterfall interaction may tune RF or alter audio. Shared zoom now
+reaches ±1 kHz with true 23.4375 Hz fine FFT bins (±24 kHz
+coverage, approximately 0.8-second power average); wider views use the coarse
+overview. Snapshot delivery remains about 1 Hz, not a continuous recording.
+Weather-only marker-to-PPM draft requires explicit Apply; peak finding is not
+proof of a reference carrier. Preserve serial-bound, atomic software calibration
+persistence across voice pages/restarts, no EEPROM writes, readback validation
+and visible fallback/save errors. Never copy the reference photos’ 27 ppm.
+Read [calibration operations](docs/operations/calibration.md) and
+[ADR 0006](docs/decisions/0006-fine-spectrum-and-calibration.md). Run
+`make test-waterfall` for the offline three-engine
 history/rendering checks when changing this behavior.
 8.33 kHz channel designators and
 ADS-B remain disabled. Read [Aircraft operations](docs/operations/aircraft.md),
@@ -261,7 +269,7 @@ root file to links or repository/Git procedures alone.
 ## Implementation boundaries
 
 - Preserve the selected Compose split: deployed NGINX gateway and Python web/API,
-  single-owner receiver/DSP service and future offline worker. See ADRs 0002–0005; package
+  single-owner receiver/DSP service and future offline worker. See ADRs 0002–0006; package
   availability is not measured Pi compatibility. Use modern Python with HTML,
   responsive CSS and JavaScript for browser interaction/audio. Preserve native
   DSP/decoder implementations where appropriate.

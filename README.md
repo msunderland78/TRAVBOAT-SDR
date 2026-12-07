@@ -16,13 +16,19 @@ spectrum, activity and shared browser audio. Explicit control handover protects
 another browser's task. Local mute/volume do not stop the receiver.
 The three voice pages now include a **waterfall** below the live spectrum:
 frequency horizontally, recent time vertically and strength by color. It keeps
-up to two minutes of local snapshot history, with ±24/48/96 kHz display zoom,
-color adjustment, Pause and Clear. These controls do not tune or change audio.
-The display uses about one snapshot/second at 1.5 kHz spacing; it may miss short
-bursts and is not a fine-frequency calibration view.
+up to two minutes of local snapshot history, with shared spectrum/waterfall zoom
+from **±1 to ±96 kHz**, color adjustment, Pause and Clear. These controls do not
+tune or change audio. Fine views now use **23.44 Hz FFT bins** and a measurement
+marker. A held weather carrier can populate a PPM draft; explicit Apply saves
+the correction for this dongle across voice pages and service restarts. The
+display still delivers about one snapshot/second and may miss short bursts.
+See the [weather calibration workflow](docs/operations/calibration.md); a peak
+may be a speech sideband, and someone else’s 27 ppm is not this receiver’s setting.
+The current shared baseline remains 0 ppm: WX5 centers more closely at +1, but
+WX1 centers more closely at 0; these are practical reference measurements.
 Squelch changes require **Apply receiver settings**; when another browser owns
 control, **Take control & apply settings** keeps the current frequency and timer.
-The applied value and unapplied selection are shown separately (API 0.5.3 / radio 0.5.2).
+The applied value and unapplied selection are shown separately (API/radio 0.6.0).
 
 Weather now adds all seven NOAA carriers, direct/preset listening, scan/seek,
 open-squelch diagnosis and a bounded comparison that tunes the strongest measured

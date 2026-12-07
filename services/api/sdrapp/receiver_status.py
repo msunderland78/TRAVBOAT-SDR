@@ -52,6 +52,8 @@ class Observation(BaseModel):
     rf_bandwidth_hz: int | None = None
     rtl_agc: bool | None = None
     tuner_agc: bool | None = None
+    calibration_ppm: int = 0
+    calibration_error: str | None = None
     boot_id: str | None = None
     revision: int = 0
     epoch: int = 0

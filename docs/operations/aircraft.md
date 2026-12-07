@@ -1,7 +1,9 @@
 # Aircraft Voice operations
 
-Selected release: `/srv/travboat-sdr/releases/waterfall-20261206`, API
-**0.5.3** / radio **0.5.2**, built natively on BOATPI5 ARM64. Aircraft AM extends the existing
+Selected release: `/srv/travboat-sdr/releases/calibration-20261206`, API/radio
+**0.6.0**, built natively on BOATPI5 ARM64. See [calibration operations](calibration.md)
+for current zoom, saved PPM and rollback; older release notes below are historical.
+Aircraft AM extends the existing
 three-service Compose stack; see [ADR 0005](../decisions/0005-aircraft-am.md).
 Weather/VHF retain their NFM demodulation and controls. ADS-B remains unfinished.
 
@@ -135,7 +137,7 @@ cyan dashed lines mark the current receive-filter edges.
 Choose ±24/48/96 kHz display span, adjust Color floor, Pause/Resume display or
 Clear history. These controls never issue a receiver command or alter audio.
 They do not change RF bandwidth or sample rate. Gaps between snapshots remain
-blank. Current 1.5 kHz display spacing cannot establish small PPM errors, and
+blank. The original 1.5 kHz display spacing could not establish small PPM errors, and
 about-one-second snapshots can miss short transmissions. This is a view of
 spectrum snapshots, not recorded audio/IQ or a continuous waterfall capture.
 
@@ -146,3 +148,10 @@ paused display does not pause the receiver or listening timer. Display height
 and labels remain readable on narrow screens. No WAN/chart/CDN is required.
 
 Validation: [waterfall behavior and deployment checks](../testing/2026-12-06-waterfall.md).
+
+## Fine calibration follow-up
+
+API/radio 0.6.0 supersedes the coarse-only limitation above with shared fine
+spectrum/waterfall zoom and saved receiver-wide PPM. The Aircraft AM filter
+remains 8 kHz; narrow display zoom does not narrow that filter. See
+[calibration operations](calibration.md).

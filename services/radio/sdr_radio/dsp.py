@@ -12,6 +12,35 @@ AUDIO_RATE = 24000
 BLOCK_BYTES = 65536
 
 
+class FineSpectrum:
+    """Independent wide-IQ display analysis; never changes demodulation/audio."""
+
+    def __init__(self):
+        self.previous = None
+        self.frames = 0
+        self.window = np.hanning(65536)
+        frequency = np.fft.fftshift(np.fft.fftfreq(65536, 1 / IQ_RATE))
+        self.mask = abs(frequency) <= 24000
+        self.power = None
+        self.observation = {}
+
+    def process(self, iq):
+        self.frames += 1
+        if self.previous is not None and self.frames % 4 == 0:
+            joined = np.concatenate((self.previous, iq))
+            fft = np.fft.fftshift(np.fft.fft(joined * self.window))
+            power = (abs(fft[self.mask]) / self.window.sum()) ** 2
+            self.power = power if self.power is None else .9 * self.power + .1 * power
+            self.observation = {
+                "fine_spectrum_dbfs": np.round(10 * np.log10(self.power + 1e-15), 1).tolist(),
+                "fine_spectrum_start_offset_hz": -24000,
+                "fine_spectrum_step_hz": IQ_RATE / len(self.window),
+                "fine_spectrum_sequence": self.frames,
+            }
+        self.previous = iq
+        return self.observation
+
+
 class Decimator:
     def __init__(self, taps, factor, dtype):
         self.taps, self.factor = taps, factor
@@ -45,6 +74,7 @@ class NFM:
         self.gain = 1.0
         self.gate = 0.0
         self.window = np.hanning(2048)
+        self.fine_spectrum = FineSpectrum()
 
     def process(self, raw, squelch_db=0):
         data = np.frombuffer(raw, dtype=np.uint8).astype(np.float32)
@@ -52,6 +82,7 @@ class NFM:
         iq = (data[::2] - 127.5 + 1j * (data[1::2] - 127.5)) / 128
         # Hardware center is target + Fs/4; translate target back to DC.
         iq = iq * np.tile(np.array([1, 1j, -1, -1j], np.complex64), len(iq) // 4)
+        fine = self.fine_spectrum.process(iq)
         fft = np.fft.fftshift(np.fft.fft(iq[-2048:] * self.window))
         power = abs(fft) ** 2 / self.window.sum() ** 2
         freq = np.fft.fftshift(np.fft.fftfreq(2048, 1 / IQ_RATE))
@@ -84,6 +115,7 @@ class NFM:
         audio = np.clip(audio * self.gain, -0.90, 0.90)
         bins = power[(freq >= -96000) & (freq <= 96000)][::2]
         return (audio * 32767).astype("<i2").tobytes(), {
+            **fine,
             "signal_dbfs": round(level, 1),
             "above_noise_db": round(above_noise, 1),
             "squelch_open": opened,

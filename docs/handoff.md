@@ -1,5 +1,48 @@
 # Session handoff
 
+## Fine spectrum and weather PPM inspection — 2026-12-06
+
+Selected release: **`calibration-20261206`, API/radio 0.6.0**. The owner supplied
+two SDR# photos and requested fine calibration zoom. Both original images are
+preserved/cataloged in `PPM Photos/`; their generic receiver's 27 ppm is not this
+Blog V3's measured correction.
+
+All three voice pages now share spectrum/waterfall zoom down to ±1 kHz, genuine
+23.4375 Hz FFT bins (±24 kHz fine coverage), a Hz/ppm marker and peak positioning.
+A held Weather signal can populate a PPM draft, but only explicit Start/Apply
+changes RF. Successfully applied correction persists in a protected serial-bound
+software file across voice modules and restarts. No EEPROM writes. Read
+[operations](operations/calibration.md), [ADR 0006](decisions/0006-fine-spectrum-and-calibration.md)
+and [evidence](testing/2026-12-06-calibration.md) before further calibration.
+
+Measured WX5 at 0 ppm peaked about −141 Hz, and at +1 about −23 Hz; returning to
+zero reproduced the offset. WX1 was near zero at 0 ppm and about +211 Hz at +1.
+**Final shared baseline remains 0 ppm**: station-dependent differences are
+unresolved, and there is no evidence for a 27 ppm error. +1 is a useful explicit
+WX5 experiment, not an established absolute dongle calibration. Longer controlled
+warm-up and a more precise reference would be needed for stronger accuracy claims.
+
+40 software tests, offline and actual-live Chromium/Firefox/WebKit checks pass,
+including fine plots, marker/draft, live audio media clocks and phone layout.
+39-file deployed source audit, Compose/NGINX, resource/state-size and health
+checks pass. Radio used about 31–55% of one core/73–74 MiB with zero software
+queue drops in short observations; USB loss and sustained load remain unmeasured.
+Scoped receiver restart proved saved +1 recovery to idle and explicit subsequent
+inheritance/readback; final 0 was saved/read back and backed up. Only API/radio
+were deployed; radio had one deliberate persistence restart. Gateway/navigation
+IDs/start times/restarts, host network/TLS/login/USB and marine feeds are unchanged.
+Parent checks pass 14 tests. Protected `.before-calibration` selectors and an
+online database backup retain the previous runtime. Raw evidence is ignored.
+
+Final task: **WX5 162.450 MHz NFM, manual 28 dB, open squelch, PPM 0**, bounded
+30-minute timer. Diagnostic client logged out. Owner should reload Weather,
+Listen live, choose ±2.5/±1 kHz and Find peak; **Take control & apply settings**
+claims the current task if desired. Start WX5 again if its timer expired. Do not
+run further automatic retunes while the owner inspects/listens. No unattended
+scan, soak or reboot. Future decoder integrations must explicitly reuse saved
+PPM; currently only the three voice modules are implemented. Earlier checkpoints
+below are historical where superseded.
+
 ## Voice waterfall — 2026-12-06
 
 Selected release is **`waterfall-20261206`, API 0.5.3 / unchanged radio 0.5.2**.

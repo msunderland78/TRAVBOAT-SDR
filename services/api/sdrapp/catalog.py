@@ -223,7 +223,7 @@ class ReceiverCommand(BaseModel):
     boot_id: str = Field(default="", max_length=80)
     client_id: str = Field(default="", max_length=80)
     gain_db: float | None = None
-    ppm: int = Field(default=0, ge=-100, le=100)
+    ppm: int | None = Field(default=None, ge=-100, le=100)
     squelch_db: float = Field(default=6, ge=0, le=30)
     duration_seconds: int = Field(default=1800, ge=10, le=3600)
     frequencies: list[int] = Field(default_factory=list, max_length=32)
