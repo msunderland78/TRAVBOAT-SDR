@@ -1,5 +1,23 @@
 # Session handoff
 
+## Active aircraft whine investigation — 2026-12-06
+
+The owner changed cabling to a USB extension with the SDR connected directly to
+the antenna (SMA extension removed), then reported a high-pitched live sound.
+Direct PCM capture confirms dominant 1,634/2,451 Hz tones; this is not the
+website's 440 Hz test tone or solely a browser problem. Gain 28→0 dB and a scoped
+receiver restart leave it unchanged. USB detection/high-speed enumeration,
+healthy containers and zero software queue drops do not prove valid RF data.
+See [incident evidence](testing/2026-12-06-usb-extension.md).
+
+The receiver is stopped, resolver timer restored, and the owner has been asked
+to restore the earlier direct-USB / SMA-extension arrangement for comparison.
+Do not restart reception until the physical step is confirmed. No software
+release changed. Horizontal antenna positioning was reported clearer than
+vertical in this room; final rod length after the suggested longer-length test
+is unconfirmed. Preserve those listening observations rather than insisting on
+vertical orientation or blaming the test-audio button.
+
 ## Squelch Apply control handoff — 2026-12-06
 
 Current release: `aircraft-controls-20261206`, API **0.5.1**, unchanged radio
