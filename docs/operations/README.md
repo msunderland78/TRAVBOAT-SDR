@@ -13,7 +13,9 @@ Use keyed SSH with verified host keys and explicitly authorized sudo. Parse
 only needed GLOBAL.env keys as data. Keep private addresses, device identifiers,
 credentials and raw evidence in ignored local storage. [Home status](home-status.md) supersedes that foundation hardware state: the exact
 DVB interface is released, narrow permissions and a dedicated idle receiver owner
-are installed. No RF acquisition has been made.
+are installed. Later VHF/Weather/Aircraft records above supersede the earlier
+no-acquisition checkpoint. The [handoff](../handoff.md) records the current
+owner-confirmed aviation listening and stop-for-today instruction.
 
 See the [operations workbook](../planning/validation-and-operations.md) for the
 remaining USB, storage, upgrade, boot and physical-browser gates. No unattended

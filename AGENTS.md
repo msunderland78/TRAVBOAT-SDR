@@ -1,5 +1,27 @@
 # Working on TRAVBOAT-SDR
 
+## Owner stopping point — 2026-12-06
+
+The owner confirms aviation radio is now working and is stopping for today.
+Weather speech was already confirmed. Preserve the working bench; resume only
+when the owner requests the next task. Do not start unattended tests, `rtl_test`
+benchmarks, retunes, scans, soaks, deployments or reboots. Leave existing services
+and task timers unchanged; normal timer expiry is expected and must not trigger
+an automatic listening restart.
+
+The owner purchased an **FM filter**, expected this week; exact model, response
+and connectors remain unrecorded, and it is not installed or tested. Do not
+attribute today's aviation success to that filter. On an owner-selected follow-up,
+record its actual model/specifications and compare reception with/without it at
+matched settings. Preserve the current direct-USB/antenna arrangement meanwhile.
+
+Closing read-only snapshot at 22:53:32 EST: DCA Tower 119.100 MHz AM, 8 kHz RF,
+manual gain 32.8 dB, squelch 4 dB, saved/applied PPM 0, RTL AGC off and tuner AGC
+off; 323 seconds remained. This is an observed session, not new application
+defaults or confirmation of every station's coverage. All five SDR/navigation
+containers were healthy and seven checked units active. See [handoff](docs/handoff.md)
+and [owner validation](docs/testing/2026-12-06-aircraft.md#owner-listening-confirmation-and-closeout).
+
 ## Start and scope
 
 Start every session with `docs/handoff.md`, `README.md` and `git status`.
@@ -61,8 +83,9 @@ Its presence/help/linkage are verified; a device-owning benchmark has not run.
 8.33 kHz channel designators and
 ADS-B remain disabled. Read [Aircraft operations](docs/operations/aircraft.md),
 [validation](docs/testing/2026-12-06-aircraft.md) and
-[ADR 0005](docs/decisions/0005-aircraft-am.md). Weather voice is owner-confirmed;
-aircraft and CH 16 intelligible voice remain separate acceptance goals.
+[ADR 0005](docs/decisions/0005-aircraft-am.md). Weather speech and working
+aircraft listening are owner-confirmed. CH 16 voice and broader coverage/browser
+acceptance remain open.
 Read [VHF operations](docs/operations/vhf.md),
 [validation](docs/testing/2026-12-06-vhf.md) and
 [ADR 0004](docs/decisions/0004-vhf-acquisition-and-audio.md). The third container

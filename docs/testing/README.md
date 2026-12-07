@@ -1,6 +1,8 @@
 # Validation evidence
 
-Current Aircraft milestone: [Aircraft validation](2026-12-06-aircraft.md).
+Current Aircraft milestone: [owner listening confirmation and closeout](2026-12-06-aircraft.md#owner-listening-confirmation-and-closeout).
+Work is paused at the owner’s request; current settings and next-session boundaries
+are in the [handoff](../handoff.md).
 
 Current Weather milestone: [Weather validation](2026-12-06-weather.md).
 

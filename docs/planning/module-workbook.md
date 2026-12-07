@@ -3,7 +3,8 @@
 **Proposed, 2026-12-06.** All eleven page shells are built in F0/F1 of the
 [implementation plan](../implementation-plan.md). The cards below add real
 capabilities afterward. Numbering matches navigation, not implementation order.
-No card has passed its implementation, replay, browser or RF acceptance gates.
+The cards retain the original plan; dated current milestones record implemented
+work and partial acceptance. Remaining gates are not implied complete.
 Use the [picture guide](../website-guide.md) for the detailed layouts/controls.
 
 Every card inherits login/roles, server validation, visible receiver ownership,
@@ -127,8 +128,12 @@ background emergency alarm on a suspended phone.
 
 **Current milestone:** U.S. 25 kHz AM listening, the five owner-selected DCA
 examples, direct/step selection, presets, scan/seek/stop, spectrum/activity and
-shared browser audio are deployed. 8.33 kHz mapping and adjustable filters remain
-open and are not claimed by this profile. See
+shared browser audio are deployed. The owner confirms aviation reception is
+working at the 2026-12-06 closeout. The current fixed AM bandwidth is 8 kHz;
+broader coverage/physical-browser/operational acceptance is still open. An FM
+filter is purchased and expected this week, with model/installation/evaluation
+pending. Work is paused until the owner resumes. 8.33 kHz mapping and adjustable
+filters remain open and are not claimed by this profile. See
 [Aircraft evidence](../testing/2026-12-06-aircraft.md).
 
 **Prerequisites:** common engine with AM; sourced regional aircraft channel pack.

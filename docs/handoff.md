@@ -1,5 +1,52 @@
 # Session handoff
 
+## Owner stopping point: aviation working — 2026-12-06
+
+**Stop work for today after this documentation closeout.** The owner confirms
+aviation radio is now working. This supersedes the earlier pending owner-listening
+status; weather speech was already confirmed. Resume only the next owner-selected
+task. No unattended testing, scans, retuning, `rtl_test` run, soak, deployment or
+reboot is requested. Leave the working services and existing timers alone; normal
+timer expiry is expected, and RF must not restart automatically.
+
+The owner has purchased an **FM filter**, expected this week. Model, pass/reject
+bands, connectors and measured performance are not yet recorded. It has not
+arrived, been fitted or been tested, so today's success precedes that filter.
+If the owner selects this next, identify the filter when available and compare
+with/without it using matched frequency, gain, squelch and antenna placement.
+Do not install or infer a specific product as part of this stopping point.
+
+Current source/images remain **`calibration-20261206`, API/radio 0.6.0** on HTTPS
+9443. The exact selectors were read and confirmed. Closing observation at
+**22:53:32 EST / 03:53:32 UTC December 7**:
+
+- Aircraft Voice, **DCA Tower 119.100 MHz AM**, 8 kHz total RF bandwidth.
+- Manual RF gain **32.8 dB**, squelch **4 dB**, saved/applied **0 ppm**.
+- RTL AGC **off**, tuner AGC **off**; separate audio leveling remains implemented.
+- **323 seconds** remained on the existing task; zero software queue drops in
+  this snapshot. This is not a long-duration/USB-loss acceptance result.
+- All five SDR/navigation containers healthy, with zero automatic restart counts;
+  all seven checked parent units active. No service, host, RF or timer mutation
+  was made by this closeout. Raw observation is ignored under
+  `local/validation/closeout-20261206/`.
+
+These are current session settings, not new defaults or a claim that this exact
+carrier was the only one heard. New Aircraft forms still start at manual 28 dB
+when supported; active settings are retained and saved PPM is shared. Preserve
+the direct-USB arrangement, existing Wi-Fi, self-signed HTTPS/login and navigation.
+Fine FFT/waterfall and explicit calibration workflow remain deployed. DNR,
+noise blanker, 8.33 kHz mapping, ADS-B and other unfinished modules remain open;
+CH 16 intelligible voice, broader coverage and remaining physical-browser/
+recovery/load gates are not closed by the owner's aviation confirmation.
+
+Updated README/AGENTS, Aircraft operations/validation, roadmap/module status and
+parent summaries. Child `make check` and parent `make check` pass; only documents
+changed, so no new RF/browser benchmark or software-test campaign was run.
+Existing 40-test/three-engine evidence belongs to the prior calibration milestone.
+The `rtl_test` procedure remains research-only and unscheduled. See
+[owner validation](testing/2026-12-06-aircraft.md#owner-listening-confirmation-and-closeout).
+Earlier checkpoints below are historical where superseded.
+
 ## Automated clock-tool investigation — 2026-12-06
 
 The owner asked about `rtl_test -p`. [Research and a concrete bounded trial](research/automated-clock-calibration.md)

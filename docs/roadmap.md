@@ -1,5 +1,9 @@
 # Roadmap
 
+**Owner pause, 2026-12-06:** stopping for today with aviation reception working.
+Resume only the next selected task; this backlog does not schedule unattended work.
+FM filter purchased, expected this week; model/installation/evaluation pending.
+
 **2026-12-06:** research/planning and the deployed website foundation are complete
 as implementation milestones. Physical-browser acceptance is still in progress.
 Live Home identity/readiness and exact-device access are now implemented at the
@@ -7,8 +11,9 @@ owner's request. Home was approved; Marine VHF now has live acquisition/audio,
 controls and scanning. Weather now adds seven-carrier listening and comparison;
 upstairs boot recovery and strong weather signals pass. The owner confirms clear, continuous weather speech on WX5. CH 16 voice and
 broader coverage/operational acceptance remain open. See [Weather evidence](testing/2026-12-06-weather.md).
-Aircraft Voice now adds U.S. 25 kHz AM controls and DCA presets; intelligible
-aircraft speech remains to confirm.
+Aircraft Voice now adds U.S. 25 kHz AM controls and DCA presets; the owner now
+confirms aviation reception is working. Broader coverage and remaining
+physical-browser/operational gates are separate.
 Follow the [implementation plan](implementation-plan.md),
 [module workbook](planning/module-workbook.md) and
 [validation workbook](planning/validation-and-operations.md).
@@ -81,7 +86,9 @@ Marine Weather remains a priority; no preceding navigation tab must be completed
 - [x] Shared voice waterfall with local bounded snapshot history, display zoom/color/Pause/Clear and stale/retune handling.
 - [x] Fine 23.44 Hz FFT, shared zoom to ±1 kHz, weather measurement marker and explicit serial-bound persisted PPM calibration; continuous IQ streaming remains separate future work.
 - [ ] Evaluate denser/higher-resolution FFT streaming if needed for short bursts or fine-frequency inspection.
-- [ ] Confirm intelligible aircraft speech with the owner; broader coverage/browser gates.
+- [x] Owner confirms aviation radio is working on 2026-12-06.
+- [ ] Complete broader aircraft coverage and remaining physical-browser/operational gates.
+- [ ] Identify and evaluate the owner-purchased FM filter after it arrives; record matched before/after observations, without assuming its type or benefit.
 - [x] Owner-selected fixed 8 kHz AM profile, applied PPM feedback and explicit RTL AGC off/manual-gain trial.
 - [ ] Add separately verified 8.33 kHz channel mapping and adjustable AM filters.
 - [ ] Evaluate optional adjustable voice DNR with Off/A–B comparison and weak-speech evidence; noise blanker is a separate impulse-noise feature.
@@ -108,8 +115,8 @@ Marine Weather remains a priority; no preceding navigation tab must be completed
 - [ ] Later migrate the same HTTPS entry to the owner's existing internal CA.
 
 The owner now confirms live CH 16 hiss through the speakers with squelch 0.
-Next useful work is recognizable-voice/coverage refinement or the next selected
-module. Marine VHF/CH 16 voice remains the early acceptance goal.
+After the owner resumes, choose filter evaluation, remaining coverage refinement
+or the next selected module. Marine VHF/CH 16 voice remains the early acceptance goal.
 Private SANs, account, bindings and the first U.S. VHF pack are implemented.
 Antenna measurements, GPS source, AIS endpoints and capture quotas remain at
 their relevant milestone. Navigation inputs and SDR exports

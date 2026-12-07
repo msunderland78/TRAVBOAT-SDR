@@ -8,6 +8,15 @@ bands, plays received audio through the browser device's speakers, and can
 eventually share decoded AIS or other data with agreed consumers.
 
 **Status: Marine VHF, Weather and Aircraft listening are deployed on BOATPI5, 2026-12-06.**
+
+**Owner stopping point — 2026-12-06:** aviation radio is now working by owner
+confirmation; clear WX5 weather speech was confirmed earlier. The owner purchased
+an **FM filter**, expected this week. It has not arrived or been installed/tested;
+model and characteristics are not yet recorded. Work is paused for today; resume
+only the next owner-selected task. Leave services/settings and existing timers
+unchanged; no unattended tests, tuning, scans or deployments. See the
+[session handoff](docs/handoff.md).
+
 All eleven pages, login, saved presets/preferences and synthetic audio remain
 available on HTTPS **9443**. After approving Home, the owner selected Marine VHF.
 The NGINX/API/receiver Compose deployment now supports live NFM tuning, CH 16/CH 9,
@@ -53,7 +62,12 @@ the receiver clock, not a per-channel fine-tuning step. Audio leveling remains
 active; DNR and noise blanking are proposed, not implemented. See
 [Aircraft operations](docs/operations/aircraft.md) and
 [validation](docs/testing/2026-12-06-aircraft.md). The owner reports a location
-about three miles west of DCA; intelligible aircraft voice remains to confirm.
+about three miles west of DCA and now confirms aviation reception is working.
+This establishes the owner listening milestone; broader coverage and remaining
+physical-browser/operational gates remain open. The closing snapshot was DCA
+Tower **119.100 MHz AM**, manual **32.8 dB** gain, squelch **4 dB**, **0 ppm**,
+8 kHz RF bandwidth and both RTL/tuner AGC off. These are observed session
+settings, not a change to the new-page 28 dB starting default.
 
 Home continues to show actual dongle/tuner identity, current task/frequency,
 service freshness and host health without reopening USB. Acquisition starts only

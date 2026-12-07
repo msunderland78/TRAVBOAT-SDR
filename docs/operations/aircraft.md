@@ -7,6 +7,23 @@ Aircraft AM extends the existing
 three-service Compose stack; see [ADR 0005](../decisions/0005-aircraft-am.md).
 Weather/VHF retain their NFM demodulation and controls. ADS-B remains unfinished.
 
+## Owner closeout — 2026-12-06
+
+The owner confirms aviation radio is working and is stopping for today. Preserve
+the working setup and resume only their next selected task. At 22:53:32 EST,
+read-only status showed DCA Tower 119.100 MHz AM, 8 kHz RF bandwidth, manual gain
+32.8 dB, squelch 4 dB, saved/applied PPM 0 and both RTL/tuner AGC off. The existing
+timer had 323 seconds remaining; it was not extended or stopped. These are the
+observed session settings, not changes to the page's starting defaults.
+
+An owner-purchased **FM filter** is expected this week. Model and characteristics
+are not yet recorded; it has not arrived or been installed/tested. Record those
+details and compare reception at matched settings when the owner selects that
+work. Preserve direct USB and the current antenna arrangement. No automatic
+calibration, DNR/blanker, overnight test or host change is authorized by this
+handoff. [Owner validation](../testing/2026-12-06-aircraft.md#owner-listening-confirmation-and-closeout)
+separates this listening confirmation from remaining acceptance gates.
+
 ## Listening controls
 
 Reload the website after upgrading, open `/aircraft-voice`, select a channel and
@@ -47,8 +64,9 @@ indexed entry supplies sector assignments, corroborated by
 
 AM uses a nominal **8 kHz total RF bandwidth** (±4 kHz) and 250–3,400 Hz
 voice audio. The applied RF bandwidth appears below the confirmed frequency.
-Manual **28 dB** RF gain (when supported), 0 ppm and open squelch are the new
-Aircraft starting selections; active receiver settings are retained. Increase squelch
+Manual **28 dB** RF gain (when supported), the saved receiver PPM (currently 0)
+and open squelch are the new Aircraft starting selections; active receiver settings
+are retained. Increase squelch
 to suppress idle noise after confirming reception; scan/seek require a value
 above zero. Scan defaults to the four intermittent voice channels, with ATIS
 unchecked because its continuous carrier can hold the scan. Resume skips a held
@@ -67,7 +85,11 @@ listening. Home and page navigation preserve the current task and audio.
 
 ## Deployment and rollback
 
-Images: `travboat/sdr-api:waterfall-20261206` and
+Current API and radio image tags are both `calibration-20261206`; see
+[calibration rollback](calibration.md) for the selected release and protected
+`.before-calibration` selectors. The release-specific records below are historical.
+
+Earlier waterfall images: `travboat/sdr-api:waterfall-20261206` and
 `travboat/sdr-radio:aircraft-filter-20261206`. Protected release/image selectors are
 updated, but gateway/TLS, login, SQLite schema, USB policy, parent services,
 Wi-Fi and navigation are unchanged. The source commit/image IDs are recorded

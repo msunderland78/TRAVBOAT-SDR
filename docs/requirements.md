@@ -1,8 +1,10 @@
 # Requirements and acceptance direction
 
 Status: owner requirements and acceptance direction. The eleven-page website
-foundation is deployed; live RF modules remain planned. See the
-[validation record](testing/2026-12-06-foundation.md) for implemented behavior.
+foundation and VHF/Weather/Aircraft listening are deployed. The owner confirms
+weather speech and working aviation reception; broader acceptance remains open.
+See the [current handoff](handoff.md) and module validation records for implemented
+behavior; the remaining page goals below are still requirements.
 Source: owner initialization and page-by-page clarification, 2026-12-06, and the
 supplied design pictures. The detailed [website guide](website-guide.md) is the
 primary page/interaction reference; it distinguishes observed details from
@@ -31,7 +33,8 @@ reception an early future goal and adds investigation of optional nrsc5 HD Radio
 and current Meteor LRPT imagery. The [research collection](research/README.md)
 documents the evidence, tuning/driver distinctions and software candidates.
 The owner subsequently requested the [implementation plan](implementation-plan.md).
-No research candidate has been adopted as a deployed component.
+The later runtime decisions and actual evidence are recorded in the current
+ADRs and operations notes; unimplemented research candidates remain proposals.
 
 Build the whole eleven-page structure before individual radio modules. Support
 independent selection of sections (for example VHF, AIS, Aircraft Voice, ADS-B),
