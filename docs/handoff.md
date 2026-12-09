@@ -1,5 +1,51 @@
 # Session handoff
 
+## Claude review and proposed upgrade plan — 2026-12-09
+
+The owner asked Claude to review the project and the receiver design, and to
+explain RF gain, clipping and static on the aircraft band. The findings, the
+evidence and a proposed plan are in
+[CLAUDE REVIEW](../CLAUDE%20REVIEW/README.md): read
+[REVIEW.md](../CLAUDE%20REVIEW/REVIEW.md) and
+[CLAUDE-UPGRADE.md](../CLAUDE%20REVIEW/CLAUDE-UPGRADE.md). **Nothing in that plan
+is implemented.** The owner will choose what to build; the recommended first
+release is the converter-headroom readout with a gain sweep, plus the squelch
+detector fix.
+
+This was a review only. No application code, image, deployment, receiver
+setting, host configuration or service was changed. BOATPI5 was read over SSH:
+the receiver was idle, stopped by the operator at 16:25 EST, and was left that
+way. No RF command, scan, sweep or restart was issued. The release remains
+`calibration-20261206`, API/radio 0.6.0.
+
+Owner reports that supersede the stopping point below: a **Flamingo+ FM v2**
+broadcast-FM bandstop filter is now fitted, and ferrite chokes have been added
+to several cables including the antenna's SMA lead. These are owner reports,
+not measurements; the with/without comparison at matched settings is still
+owed. The owner's last applied settings were 119.100 MHz AM, manual gain
+19.7 dB, squelch 3 dB.
+
+Main findings: speaker loudness does not indicate RF gain, because the audio
+leveler brings noise and signal to the same volume; the page does not display
+converter clipping although the receiver measures it; squelch below about 6 dB
+opens on noise because the detector reads only 1.3 ms of each block; NFM has no
+de-emphasis. The estimated useful gain window of 20–33 dB is extrapolated from
+recorded snapshots, not a measured sweep.
+
+`RSP1B SDRplay/` is untracked. The owner says it is reference material for an
+optional future SDR and can otherwise be ignored; it was not reviewed. What to
+sync from it is an open owner decision, because its 159 MB archive exceeds
+GitHub's per-file limit.
+
+Checks: child `make check` and whitespace checks pass. The software tests were
+not run, because this workstation's `.venv` points at a Python 3.14 that is not
+installed here. This workstation also lacks the internal CA that issued Gitea's
+certificate; at the owner's instruction the Gitea server is trusted by pinning
+its public key for each Git command, without changing Git or keychain settings.
+Claude's commits use the joint attribution described in the review folder's
+README. Compare `git rev-parse HEAD` with Gitea `main` for synchronization.
+Earlier checkpoints below are historical where superseded.
+
 ## Owner stopping point: aviation working — 2026-12-06
 
 **Stop work for today after this documentation closeout.** The owner confirms

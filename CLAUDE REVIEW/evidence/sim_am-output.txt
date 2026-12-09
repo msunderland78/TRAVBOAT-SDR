@@ -1,0 +1,49 @@
+== A. Loudness at the speaker vs. signal strength (squelch open) ==
+   carrier/noise   'Above noise'   audio RMS    tone-to-noise in audio
+   noise only         0.6 dB      -16.5 dBFS         —
+      3 dB            4.6 dB      -16.3 dBFS      -2.1 dB
+      6 dB            6.8 dB      -16.3 dBFS       1.2 dB
+     10 dB           10.2 dB      -16.3 dBFS       5.3 dB
+     15 dB           15.0 dB      -16.1 dBFS      10.3 dB
+     20 dB           19.9 dB      -16.1 dBFS      15.3 dB
+     27 dB           26.9 dB      -16.0 dBFS      22.4 dB
+     40 dB           40.0 dB      -16.0 dBFS      35.0 dB
+
+== B. Squelch detector on pure noise (no transmission), 120 s ==
+   blocks=5625  mean=0.61 dB  p50=0.00  p95=2.70  p99=3.80  max=6.60
+   squelch 3 dB: opens on noise  208 times in 120 s  (104.0/min)
+   squelch 4 dB: opens on noise   45 times in 120 s  (22.5/min)
+   squelch 5 dB: opens on noise    4 times in 120 s  (2.0/min)
+   squelch 6 dB: opens on noise    1 times in 120 s  (0.5/min)
+   squelch 8 dB: opens on noise    0 times in 120 s  (0.0/min)
+
+== C. Squelch chatter on a steady weak carrier (fraction of 21 ms blocks muted) ==
+   carrier/noise   squelch 3    squelch 4    squelch 6
+      3 dB          17.8 %      35.8 %      76.5 %
+      6 dB           1.4 %       5.2 %      30.6 %
+      8 dB           0.0 %       0.5 %       5.8 %
+     10 dB           0.0 %       0.0 %       0.3 %
+     13 dB           0.0 %       0.0 %       0.0 %
+
+== D. Weak reply right after a strong station (tower 27 dB, then aircraft 8 dB) ==
+   strong station audio:  -16.0 dBFS
+   weak reply, up to t=0.25 s:  -19.9 dBFS  ( -3.9 dB vs strong)
+   weak reply, up to t=0.50 s:  -19.7 dBFS  ( -3.7 dB vs strong)
+   weak reply, up to t=1.00 s:  -18.1 dBFS  ( -2.1 dB vs strong)
+   weak reply, up to t=2.00 s:  -16.8 dBFS  ( -0.8 dB vs strong)
+   weak reply, up to t=4.00 s:  -16.3 dBFS  ( -0.3 dB vs strong)
+
+== E. Why 'more gain' stops helping: fixed antenna signal (12 dB), strong neighbour +300 kHz ==
+   RF gain rel.   noise floor   'Above noise'   audio tone/noise   rail hits
+    -24 dB         -76.5 dBFS      4.1 dB          -1.9 dB        0.000 %
+    -18 dB         -72.6 dBFS      7.5 dB           2.1 dB        0.000 %
+    -12 dB         -70.1 dBFS      9.6 dB           4.6 dB        0.000 %
+     -6 dB         -66.0 dBFS     11.5 dB           6.5 dB        0.000 %
+     +0 dB         -62.6 dBFS     10.3 dB           5.4 dB       37.987 %
+     +6 dB         -60.5 dBFS      7.0 dB           1.9 dB       73.242 %
+    +12 dB         -57.4 dBFS      4.7 dB          -1.5 dB       86.110 %
+    +18 dB         -54.5 dBFS      3.1 dB          -4.1 dB       92.878 %
+    +24 dB         -51.7 dBFS      2.0 dB          -7.4 dB       96.399 %
+    +30 dB         -49.0 dBFS      0.6 dB         -13.0 dB       98.432 %
+    +36 dB         -43.7 dBFS      0.7 dB         -12.9 dB       98.602 %
+    +42 dB         -40.8 dBFS      0.8 dB         -13.6 dB       99.091 %
