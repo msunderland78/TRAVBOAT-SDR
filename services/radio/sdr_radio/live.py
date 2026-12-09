@@ -68,6 +68,7 @@ class LiveReceiver(Receiver):
             acquisition_enabled=False,
             weather_comparison=None,
             gain_sweep=None,
+            deemphasis=False,
         )
         self.owner_key = None
         self.clients = set()
@@ -86,6 +87,7 @@ class LiveReceiver(Receiver):
         self.gain_db = None
         self.ppm = calibration_ppm
         self.squelch_db = 6
+        self.deemphasis = False  # NFM only; off until the owner has compared it by ear
         self.history = deque(maxlen=40)
         self.last_history_at = 0
         self.fatal_error = None
@@ -239,10 +241,11 @@ class LiveReceiver(Receiver):
         self.flush_audio()
         self.device.start(hz, self.gain_db, self.ppm)
         mode = "AM" if self.data["task"] == "aircraft-voice" else "NFM"
-        self.dsp = AM() if mode == "AM" else NFM()
+        self.dsp = AM() if mode == "AM" else NFM(deemphasis=self.deemphasis)
         self.levels = LevelWindow()
         self.last_sample = self.clock()
         self.settle_until = self.clock() + 0.15
+        self.data["deemphasis"] = self.deemphasis  # the NFM setting; AM never uses it
         self.data.update(
             frequency_hz=hz, mode=mode, acquisition_enabled=True, metrics=None,
             rf_bandwidth_hz=2 * self.dsp.cutoff_hz,
@@ -345,6 +348,7 @@ class LiveReceiver(Receiver):
                     "squelch_db": self.squelch_db,
                     "gain_db": self.gain_db,
                     "ppm": self.ppm,
+                    "deemphasis": self.deemphasis,
                     "duration_seconds": self.data["duration_seconds"],
                 }
             if not frequency_valid(hz, module):
@@ -367,6 +371,9 @@ class LiveReceiver(Receiver):
                 type(gain) not in {int, float} or gain not in self.data["identity"]["gain_steps_db"]
             ):
                 raise CommandError(422, "Gain must be one of the reported tuner settings")
+            deemphasis = self.deemphasis if c.get("deemphasis") is None else c["deemphasis"]
+            if type(deemphasis) is not bool:
+                raise CommandError(422, "De-emphasis must be on or off")
             duration = c.get("duration_seconds", 1800)
             if type(duration) is not int or not 10 <= duration <= 3600:
                 raise CommandError(422, "Duration must be 10–3600 seconds")
@@ -418,6 +425,7 @@ class LiveReceiver(Receiver):
                         "time. Start reception again, then measure.",
                     )
             self.gain_db, self.ppm, self.squelch_db = gain, ppm, squelch
+            self.deemphasis = deemphasis
             self.interrupt_comparison()
             self.interrupt_gain_sweep()
             if action == "compare":

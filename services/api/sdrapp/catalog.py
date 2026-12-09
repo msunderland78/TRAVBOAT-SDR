@@ -228,6 +228,7 @@ class ReceiverCommand(BaseModel):
     gain_db: float | None = None
     ppm: int | None = Field(default=None, ge=-100, le=100)
     squelch_db: float = Field(default=6, ge=0, le=30)
+    deemphasis: bool | None = None
     duration_seconds: int = Field(default=1800, ge=10, le=3600)
     frequencies: list[int] = Field(default_factory=list, max_length=32)
     dwell_seconds: float = Field(default=0.8, ge=0.4, le=3)

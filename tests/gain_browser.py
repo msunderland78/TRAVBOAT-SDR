@@ -1,4 +1,4 @@
-"""Offline browser check of the converter readout and gain measurement in three engines.
+"""Offline browser check of the converter readout, gain measurement and FM de-emphasis setting.
 
 Run: .venv/bin/python tests/gain_browser.py [--output DIR]
 
@@ -82,6 +82,21 @@ def observations(directory):
                                  ("intermittent", 0.0, (9, 12))]:
         (directory / name).mkdir()
         run(name, carrier, burst)
+
+    # Weather listening, before and after FM de-emphasis is applied.
+    (directory / "weather").mkdir()
+    rx, device, clock = make_engine(directory / "weather", R820T_STEPS)
+    rng = np.random.default_rng(9)
+    weather = dict(module="marine-weather", client_id=BROWSER)
+    rx.command(command(rx, frequency_hz=162550000, gain_db=19.7, squelch_db=0, **weather))
+    for name, change in [("weather", None), ("weather_on", True)]:
+        if change:
+            rx.command(command(rx, action="settings", deemphasis=change, **weather))
+        for _ in range(40):
+            clock[0] += STEP
+            rx.process(front_end(rng, 19.7, 0.0939))
+        rx.command({"kind": "heartbeat", "instance": "test-api"})
+        states[name] = copy.deepcopy(json.loads(json.dumps(rx.snapshot())))
     return states
 
 
@@ -143,6 +158,8 @@ def main():
                 commands.append(payload)
                 if payload["action"] == "gain_sweep":
                     selected[0] = "running"
+                elif payload["action"] == "settings" and payload["deemphasis"]:
+                    selected[0] = "weather_on"
             return {"ok": True, "revision": states[selected[0]]["revision"]}
 
         app.state.radio.request = radio
@@ -297,8 +314,37 @@ def main():
                         page.locator(".gain-panel").screenshot(path=str(args.output / "gain-steady-mobile.png"))
                         page.locator(".tune-panel").screenshot(path=str(args.output / "converter-mobile.png"))
                     assert len(commands) == sent_before and not errors, errors
+
+                    # FM de-emphasis: offered on the FM pages only, a draft until Apply.
+                    assert page.locator("#vhf-deemphasis").count() == 0  # Aircraft is AM
+                    # Wait for the weather observation first, so the page opens with the
+                    # receiver's applied settings and not its own defaults as drafts.
+                    show("weather", "[data-gain-state]", "Another section is using the receiver")
+                    page.locator('nav [data-module="marine-weather"]').click()
+                    page.wait_for_selector('[data-page="marine-weather"] #vhf-deemphasis')
+                    show("weather", "#vhf-settings-state", "De-emphasis: Off.")
+                    emphasis = page.locator("#vhf-deemphasis")
+                    assert emphasis.input_value() == "off"
+                    assert "Changes not applied" not in text("#vhf-settings-state")
+                    emphasis.select_option("on")
+                    assert "De-emphasis: Off. Changes not applied." in text("#vhf-settings-state")
+                    assert len(commands) == sent_before
+                    page.locator("#vhf-apply-settings").click()
+                    page.wait_for_function(
+                        "()=>document.querySelector('#vhf-settings-state').textContent.includes('De-emphasis: On.')")
+                    assert len(commands) == sent_before + 1
+                    assert commands[-1]["action"] == "settings" and commands[-1]["deemphasis"] is True
+                    assert commands[-1]["module"] == "marine-weather"
+                    assert commands[-1]["frequency_hz"] == 162550000
+                    assert "Changes not applied" not in text("#vhf-settings-state")
+                    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                    # The choice is receiver-wide: the other FM page opens showing it.
+                    page.locator('nav [data-module="marine-vhf"]').click()
+                    page.wait_for_selector('[data-page="marine-vhf"] #vhf-deemphasis')
+                    assert page.locator("#vhf-deemphasis").input_value() == "on"
+                    assert len(commands) == sent_before + 1 and not errors, errors
                     print(name, browser.version, "converter readout, measurement states, drafts, "
-                          "three voice pages and 390px layout passed", flush=True)
+                          "de-emphasis setting, three voice pages and 390px layout passed", flush=True)
                     browser.close()
         finally:
             stopping.set()

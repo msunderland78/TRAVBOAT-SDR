@@ -11,7 +11,7 @@ Firefox and WebKit; install the browsers first with
 the panel with fixture snapshots. The gain check serves the real website on a
 loopback port with a temporary database, feeds it receiver observations made by
 the real engine and DSP from a modelled front end, and records commands instead
-of sending them to a receiver. `--output DIR` saves screenshots. Neither contacts
+of sending them to a receiver. It also covers the FM de-emphasis setting. `--output DIR` saves screenshots. Neither contacts
 BOATPI5, opens USB or proves reception. See the
 [gain record](../docs/testing/2026-12-09-gain-measurement.md).
 

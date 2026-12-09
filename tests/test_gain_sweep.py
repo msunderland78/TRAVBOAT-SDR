@@ -70,6 +70,9 @@ def fake_dsp(device, model):
         cutoff_hz = 4000
         noise_bandwidth_hz = 7305.2
 
+        def __init__(self, **settings):
+            pass
+
         def process(self, raw, squelch, settling=False):
             return b"pcm", model(device.gain)
 

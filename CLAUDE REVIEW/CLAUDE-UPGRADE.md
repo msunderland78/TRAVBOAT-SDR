@@ -4,10 +4,11 @@ Date: 2026-12-09. Author: Claude (Anthropic), for the owner's decision.
 Baseline: release `calibration-20261206`, API/radio 0.6.0, commit `6c4baf5`.
 
 **Status, 2026-12-09:** the owner selected items 1–4, to be built one at a time,
-and will discuss items 5–7 afterwards. **Items 1 and 2 are implemented in
-source (API/radio 0.7.0 and 0.8.0) and tested offline; they are not deployed.**
-Items 3 and 4 are not started. Nothing in this plan is running on BOATPI5. The
-findings behind
+and will discuss items 5–7 afterwards. **Items 1, 2 and 4 are implemented in
+source (API/radio 0.7.0, 0.8.0 and 0.9.0) and tested offline; they are not
+deployed.** Item 3 is not started: it needs recordings first, which is owner
+decision 2 at the end. Nothing in this plan is running on BOATPI5. The findings
+behind
 each item are in [REVIEW.md](REVIEW.md); the measurements are in
 [evidence/](evidence/README.md).
 
@@ -229,6 +230,18 @@ listening on a continuous weather channel before it becomes the default.
 
 **Risk and rollback.** Voices sound slightly less bright. It is a single
 mode-specific stage and can be switched off.
+
+**Status: built in source, 2026-12-09; not deployed.** See
+[operations](../docs/operations/deemphasis.md) and the
+[test record](../docs/testing/2026-12-09-deemphasis.md). Built out of order,
+ahead of item 3, because it does not need recordings.
+
+- It is a receiver setting on the Marine VHF and Marine Weather pages, **Off by
+  default**, so the owner can compare by ear before it becomes the default.
+- The stage is a 750-microsecond single pole with unity gain at 1 kHz. Measured
+  +8.9 dB at 300 Hz and −9.3 dB at 3 kHz relative to 1 kHz; noise 5.7 dB lower
+  for the same 1 kHz level on synthetic FM.
+- Nobody has listened to it. The A/B comparison on a weather channel is owed.
 
 ## Item 5 — Two-stage decimation
 

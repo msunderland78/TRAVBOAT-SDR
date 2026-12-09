@@ -67,6 +67,7 @@ class Observation(BaseModel):
     queue_dropped_samples: int = 0
     configured_gain_db: float | None = None
     squelch_db: float = 6
+    deemphasis: bool = False
     duration_seconds: int = 1800
     remaining_seconds: int | None = None
     samples_acquired: int = 0

@@ -1,5 +1,38 @@
 # Session handoff
 
+## Upgrade item 4 in source: FM de-emphasis; item 3 waiting — 2026-12-09
+
+**Item 4 is implemented in source as API/radio 0.9.0, in its own commit after
+items 1 and 2. It is not deployed**, and BOATPI5 was not contacted.
+
+**Item 3 (AM audio) was not started.** The plan requires short recordings of
+real weak aircraft transmissions first, so that each audio variant is judged on
+identical input, and capturing them is a decision the owner has not yet made.
+Item 4 does not depend on it and was built out of order for that reason.
+
+What item 4 adds: a 750-microsecond de-emphasis stage after the FM
+discriminator, with unity gain at 1 kHz, and a receiver setting **FM
+de-emphasis** on the Marine VHF and Marine Weather pages. It is **Off by
+default**; with it Off the audio path is unchanged. It is a draft until Apply
+receiver settings, belongs to the receiver so both FM pages show it, lasts until
+changed or the radio service restarts, and is never applied to Aircraft AM. New
+optional command field `deemphasis` and status field `deemphasis`.
+
+Read [operations](operations/deemphasis.md) and the
+[test record](testing/2026-12-09-deemphasis.md). On synthetic FM the stage
+measured +8.9 dB at 300 Hz and −9.3 dB at 3 kHz relative to 1 kHz, and lowered
+noise by 5.7 dB for the same 1 kHz level. **Nobody has listened to it.** The
+plan calls for the owner's A/B comparison on a continuous weather channel before
+it becomes the default.
+
+Checks on the workstation: `make test` (71 tests), `make test-gain` (now also
+the de-emphasis setting), `make test-waterfall`, `make check` and whitespace
+checks pass.
+
+Waiting on the owner: when to deploy; whether recordings may be captured for
+item 3; the default squelch once the new detector is in use; whether de-emphasis
+becomes the default after listening. Items 5–7 are to be discussed first.
+
 ## Upgrade item 2 in source: squelch detector — 2026-12-09
 
 **Item 2 is implemented in source as API/radio 0.8.0, in its own commit after
@@ -29,8 +62,9 @@ Not done: anything on BOATPI5, real noise or interference, and the owner's
 listening on DCA Tower at squelch 3 and 6. The advice for the deployed 0.6.0
 stays squelch 6 or higher, or 0.
 
-Next: item 3 (AM audio), which needs the owner's decision about IQ recordings,
-then item 4 (FM de-emphasis).
+Next at that point: item 3 (AM audio), which needs the owner's decision about
+IQ recordings, then item 4 (FM de-emphasis). Item 4 has since been built; see
+above.
 
 ## Upgrade item 1 in source: converter readout and gain measurement — 2026-12-09
 

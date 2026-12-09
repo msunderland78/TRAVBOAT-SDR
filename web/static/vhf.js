@@ -9,6 +9,7 @@ function setupVHF(){
   const r=lastState?.receiver;
   const gains=r?.identity?.gain_steps_db||[];
   $('#vhf-ppm').value=r?.calibration_ppm??0;
+  if($('#vhf-deemphasis'))$('#vhf-deemphasis').value=r?.deemphasis?'on':'off';
   if($('#vhf-gain').options.length===1)for(const gain of gains){const option=document.createElement('option');option.value=gain;option.textContent=gain.toFixed(1)+' dB';$('#vhf-gain').append(option);}
   if(page().dataset.page==='aircraft-voice'&&r?.task!=='aircraft-voice'&&gains.includes(28))$('#vhf-gain').value='28';
   if(r?.task===page().dataset.page){
@@ -35,8 +36,9 @@ function renderReceiverSettings(state){
   else if(sweeping)note='Wait for the gain measurement to finish, or press Stop receiver, before applying settings.';
   else if(active){
     const applied=r.squelch_db===0?'Open (0 dB)':r.squelch_db+' dB above noise';
-    const dirty=squelch!==r.squelch_db||$('#vhf-gain').value!==(r.configured_gain_db===null?'auto':String(r.configured_gain_db))||Number($('#vhf-ppm').value)!==r.identity?.frequency_correction_ppm;
-    note='Applied squelch: '+applied+'. Calibration: '+r.identity.frequency_correction_ppm+' ppm. '+(dirty?'Changes not applied. ':'')+
+    const emphasis=$('#vhf-deemphasis');
+    const dirty=squelch!==r.squelch_db||$('#vhf-gain').value!==(r.configured_gain_db===null?'auto':String(r.configured_gain_db))||Number($('#vhf-ppm').value)!==r.identity?.frequency_correction_ppm||(emphasis&&(emphasis.value==='on')!==!!r.deemphasis);
+    note='Applied squelch: '+applied+'. Calibration: '+r.identity.frequency_correction_ppm+' ppm. '+(emphasis?'De-emphasis: '+(r.deemphasis?'On':'Off')+'. ':'')+(dirty?'Changes not applied. ':'')+
       (other?'Take control & apply settings transfers control to this browser. ':'')+
       'Apply keeps the current frequency and listening timer; audio briefly reconnects.';
   }
@@ -110,7 +112,7 @@ async function sendVHF(action,takeover=false){
   if(!r.boot_id){toast('Receiver status is unavailable.');return;}
   const value=(id,fallback)=>$('#'+id)?.value??fallback;
   const payload={request_id:crypto.randomUUID(),module:action==='stop'?(r.task||'marine-vhf'):page().dataset.page,action,expected_revision:r.revision,boot_id:r.boot_id,client_id:controllerId,takeover,
-    frequency_hz:selectedHz,gain_db:value('vhf-gain','auto')==='auto'?null:Number(value('vhf-gain','auto')),ppm:Number(value('vhf-ppm',0)),squelch_db:Number(value('vhf-squelch',6)),
+    frequency_hz:selectedHz,gain_db:value('vhf-gain','auto')==='auto'?null:Number(value('vhf-gain','auto')),ppm:Number(value('vhf-ppm',0)),squelch_db:Number(value('vhf-squelch',6)),deemphasis:$('#vhf-deemphasis')?$('#vhf-deemphasis').value==='on':null,
     duration_seconds:Number(value('vhf-duration',1800)),frequencies:[...new Set($$('.vhf-scan-choice:checked').map(x=>Number(x.value)))],dwell_seconds:Number(value('vhf-dwell',.8)),hang_seconds:Number(value('vhf-hang',2))};
   if(action==='stop')localAudioStop();
   else if(liveWanted){audio.pause();audio.removeAttribute('src');audio.load();liveKey=null;}
@@ -145,7 +147,7 @@ document.addEventListener('click',async event=>{
 });
 document.addEventListener('input',event=>{
   if(event.target.id==='vhf-squelch')setText('vhf-squelch-value',Number(event.target.value)===0?'Open':event.target.value+' dB above noise');
-  if(['vhf-squelch','vhf-gain','vhf-ppm'].includes(event.target.id)&&lastState)renderReceiverSettings(lastState);
+  if(['vhf-squelch','vhf-gain','vhf-ppm','vhf-deemphasis'].includes(event.target.id)&&lastState)renderReceiverSettings(lastState);
 });
 audio.addEventListener('ended',()=>{if(liveWanted){liveKey=null;setTimeout(()=>syncLive(),1000);}});
 setupVHF();

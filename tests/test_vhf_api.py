@@ -163,3 +163,31 @@ def test_gain_measurement_command_page_and_observation(configured):
         metrics={'converter_state': 'ok', 'adc_headroom_db': 12.0})).model_dump()
     assert observed['gain_sweep']['state'] == 'running'
     assert observed['metrics']['adc_headroom_db'] == 12.0
+
+
+def test_deemphasis_setting_is_validated_and_offered_only_on_fm_pages(configured):
+    old_app, _ = configured
+    app = create_app(replace(old_app.state.settings, radio_socket=Path('/unused-test.sock')))
+    requests = []
+    async def request(payload):
+        if payload['kind'] == 'command':
+            requests.append(payload)
+        return {'ok': True}
+    app.state.radio.request = request
+    body = {'request_id': 'deemphasis-test', 'module': 'marine-weather', 'action': 'settings',
+            'expected_revision': 3, 'boot_id': 'fixture-boot', 'client_id': 'fixture-browser'}
+    with TestClient(app, base_url=ORIGIN) as client:
+        sign_in(client)
+        auth = headers(client)
+        assert client.post('/api/v1/receiver/commands', json={**body, 'deemphasis': True},
+                           headers=auth).status_code == 200
+        assert requests[-1]['deemphasis'] is True
+        assert client.post('/api/v1/receiver/commands', json=body, headers=auth).status_code == 200
+        assert requests[-1]['deemphasis'] is None  # omitted: the receiver keeps its setting
+        for invalid in ('on', 1):
+            assert client.post('/api/v1/receiver/commands', json={**body, 'deemphasis': invalid},
+                               headers=auth).status_code == 422
+        assert len(requests) == 2
+        for route in ['marine-vhf', 'marine-weather']:
+            assert 'id="vhf-deemphasis"' in client.get('/' + route).text
+        assert 'vhf-deemphasis' not in client.get('/aircraft-voice').text

@@ -16,6 +16,8 @@
 <p id="vhf-gain-state" class="small muted">Numeric gain disables tuner AGC. RTL AGC is off during reception.</p>
 <label>Frequency calibration · ppm<input id="vhf-ppm" type="number" min="-100" max="100" step="1" value="0" aria-describedby="vhf-ppm-help"></label>
 <p id="vhf-ppm-help" class="small muted">Corrects receiver clock error across frequencies. Leave at 0 unless calibrated; change then Apply.</p>
+{% if not aircraft %}<label>FM de-emphasis<select id="vhf-deemphasis" aria-describedby="vhf-deemphasis-help"><option value="off">Off</option><option value="on">On · less hiss</option></select></label>
+<p id="vhf-deemphasis-help" class="small muted">Marine and weather transmitters boost the higher voice frequencies; On reverses that, which lowers hiss and makes voices slightly less bright. Off until compared by ear. Change, then Apply.</p>{% endif %}
 <button id="vhf-apply-settings" data-vhf-action="settings">Apply receiver settings</button>
 <p id="vhf-settings-state" class="small muted" role="status">Start reception before applying settings.</p>
 <label>Listening duration<select id="vhf-duration"><option value="600">10 minutes</option><option value="1800" selected>30 minutes</option><option value="3600">1 hour</option></select></label>

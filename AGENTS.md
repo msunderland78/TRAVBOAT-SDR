@@ -4,8 +4,10 @@
 
 The owner selected items 1–4 of the
 [Claude upgrade plan](CLAUDE%20REVIEW/CLAUDE-UPGRADE.md), to be built one at a
-time; items 5–7 await discussion. **Items 1 and 2 are implemented in source, as
-API/radio 0.7.0 and 0.8.0 in separate commits, and are not deployed.** BOATPI5
+time; items 5–7 await discussion. **Items 1, 2 and 4 are implemented in source,
+as API/radio 0.7.0, 0.8.0 and 0.9.0 in separate commits, and are not deployed.
+Item 3 (AM audio) is not started: the plan requires recordings of real weak
+transmissions first, and capturing them is the owner's decision.** BOATPI5
 still runs `calibration-20261206`, API/radio 0.6.0. Deploy only when the owner
 asks, as a new named release with the previous selectors kept; the first gain
 measurements on ATIS and a weather channel, and the squelch listening check on
@@ -47,7 +49,14 @@ Item 2 replaces the squelch detector (`dsp.Squelch`). Preserve these rules:
 - Until 0.8.0 is deployed the old advice stands: squelch 6 or higher, or 0.
 
 Read [squelch operations](docs/operations/squelch.md) and the
-[test record](docs/testing/2026-12-09-squelch.md). The owner's later reports about
+[test record](docs/testing/2026-12-09-squelch.md).
+
+Item 4 adds FM de-emphasis as an NFM-only receiver setting. Keep it **Off by
+default** until the owner has compared it by ear on a continuous weather
+channel; do not change the default on test results alone. It is a draft until
+Apply, is never applied to Aircraft AM, and with the setting Off the audio path
+must stay as it was. Read [de-emphasis operations](docs/operations/deemphasis.md)
+and the [test record](docs/testing/2026-12-09-deemphasis.md). The owner's later reports about
 the fitted FM filter and ferrite chokes are in the [handoff](docs/handoff.md);
 the stopping-point text below predates them.
 

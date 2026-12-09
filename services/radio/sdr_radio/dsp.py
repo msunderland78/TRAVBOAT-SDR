@@ -11,6 +11,9 @@ IQ_RATE = 1536000
 AUDIO_RATE = 24000
 BLOCK_BYTES = 65536
 SPECTRUM_SIZE = 2048
+# Marine VHF and weather transmitters pre-emphasise voice by 6 dB per octave.
+# A 750 microsecond one-pole stage (corner 212 Hz) reverses it across 300-3000 Hz.
+DEEMPHASIS_SECONDS = 750e-6
 
 
 class Squelch:
@@ -101,10 +104,19 @@ class Decimator:
 
 
 class NFM:
-    def __init__(self, mode="NFM"):
+    def __init__(self, mode="NFM", deemphasis=False):
         if mode not in {"NFM", "AM"}:
             raise ValueError("Unsupported voice mode")
         self.mode = mode
+        self.deemphasis = None
+        if deemphasis and mode == "NFM":
+            # One-pole low-pass at the 48 kHz discriminator rate, with its gain set
+            # to one at 1 kHz so mid-voice loudness is the same with it on or off.
+            pole = float(np.exp(-1 / (48000 * DEEMPHASIS_SECONDS)))
+            b, a = np.array([1 - pole]), np.array([1, -pole])
+            _, response = signal.freqz(b, a, worN=[1000], fs=48000)
+            self.deemphasis = (b / abs(response[0]), a)
+            self.deemphasis_state = np.zeros(1)
         self.cutoff_hz = 4000 if mode == "AM" else 8000
         # AM's narrower transition needs more taps to retain the voice band.
         taps = 2049 if mode == "AM" else 1025
@@ -170,6 +182,10 @@ class NFM:
             previous = np.concatenate(([self.previous], channel[:-1]))
             demod = np.angle(channel * np.conjugate(previous)) * (48000 / (2 * np.pi * 5000))
             self.previous = channel[-1]
+            if self.deemphasis:
+                demod, self.deemphasis_state = signal.lfilter(
+                    *self.deemphasis, demod, zi=self.deemphasis_state
+                )
         voice, self.voice_state = signal.sosfilt(self.voice, demod, zi=self.voice_state)
         audio = self.audio.process(voice)
         rms = float(np.sqrt(np.mean(audio**2) + 1e-12))

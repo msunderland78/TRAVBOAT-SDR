@@ -42,7 +42,7 @@ Squelch changes require **Apply receiver settings**; when another browser owns
 control, **Take control & apply settings** keeps the current frequency and timer.
 The applied value and unapplied selection are shown separately (API/radio 0.6.0).
 
-**Next versions, in source only (API/radio 0.7.0 and 0.8.0, not yet on
+**Next versions, in source only (API/radio 0.7.0, 0.8.0 and 0.9.0, not yet on
 BOATPI5).** In 0.7.0 the three voice pages gain a **converter readout**: headroom in dB, rail hits
 (clipping) over the last 10 seconds and an OK / Close to limit / Clipping state,
 with two-second averages beside the level and above-noise figures. A new
@@ -64,6 +64,16 @@ and weak steady carriers were no longer chopped. 0 still means always open, and
 squelch is still a draft until Apply. Until this is deployed, keep squelch at 6
 or higher, or 0. See [squelch operations](docs/operations/squelch.md) and the
 [test record](docs/testing/2026-12-09-squelch.md).
+
+Version 0.9.0 adds **FM de-emphasis** for Marine VHF and Marine Weather, the
+plan's fourth item, as a receiver setting that is **Off by default**. Those
+transmitters boost the higher voice frequencies; reversing it lowers hiss and
+makes voices slightly less bright. In offline tests the noise fell 5.7 dB for
+the same 1 kHz level. Nobody has listened to it yet: compare it on a continuous
+weather channel before making it the default. Aircraft AM is unaffected. See
+[de-emphasis operations](docs/operations/deemphasis.md) and the
+[test record](docs/testing/2026-12-09-deemphasis.md). The plan's third item, AM
+audio, waits for the owner's decision about recording weak transmissions.
 
 Weather now adds all seven NOAA carriers, direct/preset listening, scan/seek,
 open-squelch diagnosis and a bounded comparison that tunes the strongest measured

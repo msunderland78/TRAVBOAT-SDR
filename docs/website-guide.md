@@ -333,6 +333,12 @@ not how it is set: the slider, the Open/Closed tile and Apply are as before, and
 the help text states the 1.5 dB closing margin and 0.4 s hold. See
 [squelch operations](operations/squelch.md).
 
+Source version 0.9.0, also not deployed, adds an **FM de-emphasis** selector
+(Off, On · less hiss) to the receiver settings of Marine VHF and Marine Weather,
+below frequency calibration. It follows the other settings: a draft until Apply,
+with the applied state shown under the Apply button. Aircraft Voice does not
+show it. See [de-emphasis operations](operations/deemphasis.md).
+
 ## 5. FM Radio
 
 **Owner requirement:** broadcast entertainment and news.
