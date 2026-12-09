@@ -1,18 +1,44 @@
 # Working on TRAVBOAT-SDR
 
-## Upgrade work in progress — 2026-12-09
+## Current state — 2026-12-09
 
-The owner selected items 1–4 of the
-[Claude upgrade plan](CLAUDE%20REVIEW/CLAUDE-UPGRADE.md), to be built one at a
-time; items 5–7 await discussion. **Items 1, 2 and 4 are implemented in source,
-as API/radio 0.7.0, 0.8.0 and 0.9.0 in separate commits, and are not deployed.
-Item 3 (AM audio) is not started: the plan requires recordings of real weak
-transmissions first, and capturing them is the owner's decision.** BOATPI5
-still runs `calibration-20261206`, API/radio 0.6.0. Deploy only when the owner
-asks, as a new named release with the previous selectors kept; the first gain
-measurements on ATIS and a weather channel, and the squelch listening check on
-DCA Tower at 3 and 6, are to be made with the owner present. Offline tests with
-synthetic signals are not evidence of reception.
+**This file is the standing instruction file for every AI agent working here,
+Codex and Claude alike. The owner uses `AGENTS.md` in place of `CLAUDE.md`: do
+not create a separate `CLAUDE.md`, and keep this file and `README.md` current
+whenever the state, rules or requirements change.**
+
+BOATPI5 runs release **`voice-upgrade-20261209`, API/radio 0.9.0**, deployed on
+2026-12-09 with the owner's approval. The previous release
+`calibration-20261206` (0.6.0) is retained for rollback. Read
+[current release and rollback](docs/operations/README.md#current-release-and-rollback)
+and the [deployment record](docs/testing/2026-12-09-deployment.md).
+
+How it got here: on 2026-12-09 Claude reviewed the project and the receiver
+design at the owner's request ([CLAUDE REVIEW](CLAUDE%20REVIEW/README.md)) and
+proposed a seven-item [upgrade plan](CLAUDE%20REVIEW/CLAUDE-UPGRADE.md). The
+owner selected items 1–4, to be built one at a time, with items 5–7 to be
+discussed first. **Items 1, 2 and 4 are built and deployed.** Item 3 (AM audio)
+is not started: the plan requires recordings of real weak transmissions first,
+and capturing them is the owner's decision.
+
+**Nothing on this release has been measured on a real signal or heard by
+anyone.** Offline tests with synthetic signals are not evidence of reception.
+Owed, and to be done only with the owner present:
+
+- a gain measurement on DCA ATIS 132.650 and one on a weather channel, checking
+  step timing, CPU, dropped samples and the status size on the device;
+- listening on DCA Tower at squelch 3 and 6 with the new detector;
+- an A/B of FM de-emphasis on a continuous weather channel before it may become
+  the default;
+- the with/without comparison of the FM filter at matched settings.
+
+The receiver was left idle. Do not start reception, measurements, scans,
+`rtl_test`, soaks, further deployments or reboots without the owner asking. A
+later release follows the same procedure: build and test offline, deploy only
+when the owner says so, as a new named release with the previous selectors kept.
+
+Owner decisions still open: recordings for item 3; the default squelch now that
+the detector is replaced; whether de-emphasis becomes the default; items 5–7.
 
 Item 1 adds a converter readout (headroom, rail hits, OK / close / clipping,
 two-second averages) and a bounded **gain measurement** to the three voice
@@ -56,11 +82,13 @@ default** until the owner has compared it by ear on a continuous weather
 channel; do not change the default on test results alone. It is a draft until
 Apply, is never applied to Aircraft AM, and with the setting Off the audio path
 must stay as it was. Read [de-emphasis operations](docs/operations/deemphasis.md)
-and the [test record](docs/testing/2026-12-09-deemphasis.md). The owner's later reports about
-the fitted FM filter and ferrite chokes are in the [handoff](docs/handoff.md);
-the stopping-point text below predates them.
+and the [test record](docs/testing/2026-12-09-deemphasis.md).
 
-## Owner stopping point — 2026-12-06
+## Owner stopping point — 2026-12-06 (historical)
+
+This section records the state when aviation listening was first confirmed. The
+"do not start unattended work" rule still stands; the release and filter
+statements are superseded by the current state above.
 
 The owner confirms aviation radio is now working and is stopping for today.
 Weather speech was already confirmed. Preserve the working bench; resume only
@@ -69,11 +97,13 @@ benchmarks, retunes, scans, soaks, deployments or reboots. Leave existing servic
 and task timers unchanged; normal timer expiry is expected and must not trigger
 an automatic listening restart.
 
-The owner purchased an **FM filter**, expected this week; exact model, response
-and connectors remain unrecorded, and it is not installed or tested. Do not
-attribute today's aviation success to that filter. On an owner-selected follow-up,
-record its actual model/specifications and compare reception with/without it at
-matched settings. Preserve the current direct-USB/antenna arrangement meanwhile.
+At that point the owner had purchased an FM filter that had not arrived, so the
+aviation success of 2026-12-06 is not attributable to it. **Update 2026-12-09:**
+the owner reports a **Flamingo+ FM v2** broadcast-FM bandstop filter fitted and
+ferrite chokes added to several cables, including the antenna's SMA lead. These
+are owner reports, not measurements; its response and connectors are not
+recorded here. A comparison of reception with and without it at matched
+settings is still owed. The gain measurement is the tool for that.
 
 Closing read-only snapshot at 22:53:32 EST: DCA Tower 119.100 MHz AM, 8 kHz RF,
 manual gain 32.8 dB, squelch 4 dB, saved/applied PPM 0, RTL AGC off and tuner AGC
@@ -110,8 +140,9 @@ The owner next authorized **Aircraft Voice**, with five DCA/Potomac examples and
 an approximately three-mile-west-of-DCA listening location. Release 0.5.0 adds
 AM through the shared receiver, U.S. 25 kHz direct/step selection, personal
 presets, scan/seek/stop and browser audio. Preserve confirmed AM/NFM labels and
-flush filters/audio epochs on mode changes. Current controls release is
-`calibration-20261206`, API/radio 0.6.0. AM is fixed at 8 kHz total RF
+flush filters/audio epochs on mode changes. The controls below arrived with
+`calibration-20261206`, API/radio 0.6.0; the current release is
+`voice-upgrade-20261209`, API/radio 0.9.0. AM is fixed at 8 kHz total RF
 bandwidth (2,049-tap FIR, ±4 kHz nominal edges); retain NFM filtering. Show
 applied bandwidth, hardware AGC configuration and PPM readback. RTL digital
 AGC is explicitly off; numeric RF gain disables tuner AGC. New Aircraft starts
@@ -383,7 +414,7 @@ root file to links or repository/Git procedures alone.
   uses DELETE journaling until the actual library's WAL patch gate is verified.
   Do not mount USB or Docker's socket into API/gateway. The parent owns
   `sdr.service`, private bindings/certificates and the metadata-only sysfs timer.
-  Runtime is `/srv/travboat-sdr/releases/calibration-20261206`; database state is
+  Runtime is `/srv/travboat-sdr/releases/voice-upgrade-20261209`; database state is
   `/var/lib/travboat-sdr/app`. Actual access details stay in ignored `local/access/`.
 - The owner explicitly requires the SDR login to match the BOATPI5 username and
   sudo password. It is a local Argon2-hashed app account, not PAM or SSH login;
@@ -444,6 +475,18 @@ root file to links or repository/Git procedures alone.
   `Co-authored-by: Matthew Sunderland <210285349+msunderland78@users.noreply.github.com>`.
   Review/stage only intended work, then use `bash scripts/commit-ai.sh -m "Message"`
   or `-F message-file`. Verify actual author, committer and trailers before push.
+- Claude-generated commits use **CLAUDE <noreply@anthropic.com>** as both author
+  and committer, with `AI-Generated-By: Anthropic Claude`, the same owner
+  `Co-authored-by` trailer as above, and Claude Code's own
+  `Co-Authored-By: Claude … <noreply@anthropic.com>` line. The owner directed
+  this joint attribution on 2026-12-09, mirroring the Codex policy.
+  `scripts/commit-ai.sh` is Codex-specific: for Claude set the identity for the
+  one commit with `GIT_AUTHOR_*`/`GIT_COMMITTER_*` environment variables and add
+  the trailers with `git commit --trailer`. Never change Git configuration.
+- The owner's Mac Studio lacks the internal CA that issued Gitea's certificate.
+  At the owner's instruction on 2026-12-09 Claude reaches Gitea from it by
+  pinning the server's public key for each Git command, with nothing persisted.
+  This is scoped to that workstation; it does not relax TLS anywhere else.
 - Never replace the owner's normal Git identity. Preserve human authorship for
   mixed work and add `Co-authored-by: CODEX <noreply@openai.com>`; retain the
   owner's GitHub-linked trailer when their original author email is unlinked.
@@ -460,6 +503,8 @@ integrity, JSON, documentation links and exclusions; they do not test hardware
 or comprehensively scan for secrets. Run `make test` for API tests/lint; use the
 explicit browser smoke runner and validate affected Compose/NGINX configuration.
 `make test-waterfall` and `make test-gain` are offline three-engine page checks.
+After a deployment run `tests/browser_smoke.py` against the site, which sends no
+receiver command, and record the result with the deployment.
 Playwright WebKit is not physical Safari/iOS acceptance.
 Record actual tests and limitations in `docs/testing/`; do not claim reception,
 browser/audio/decoder success or Pi deployment without performing it.

@@ -1,14 +1,13 @@
 # Roadmap
 
 **2026-12-09:** the owner selected items 1–4 of the
-[Claude upgrade plan](../CLAUDE%20REVIEW/CLAUDE-UPGRADE.md), one at a time. Item 1
-item 2 and item 4 are in source as API/radio 0.7.0, 0.8.0 and 0.9.0 and are not
-deployed; item 3 waits for the owner's decision on recordings. See the M section
-below.
+[Claude upgrade plan](../CLAUDE%20REVIEW/CLAUDE-UPGRADE.md), one at a time. Items
+1, 2 and 4 are deployed on BOATPI5 as `voice-upgrade-20261209`, API/radio 0.9.0.
+None of it has been measured on a real signal or heard yet. Item 3 waits for the
+owner's decision on recordings. See the M section below.
 
-**Owner pause, 2026-12-06:** stopping for today with aviation reception working.
-Resume only the next selected task; this backlog does not schedule unattended work.
-FM filter purchased, expected this week; model/installation/evaluation pending.
+**Owner pause, 2026-12-06 (historical):** stopping for that day with aviation
+reception working. This backlog still does not schedule unattended work.
 
 **2026-12-06:** research/planning and the deployed website foundation are complete
 as implementation milestones. Physical-browser acceptance is still in progress.
@@ -94,15 +93,16 @@ Marine Weather remains a priority; no preceding navigation tab must be completed
 - [ ] Evaluate denser/higher-resolution FFT streaming if needed for short bursts or fine-frequency inspection.
 - [x] Owner confirms aviation radio is working on 2026-12-06.
 - [ ] Complete broader aircraft coverage and remaining physical-browser/operational gates.
-- [ ] Identify and evaluate the owner-purchased FM filter after it arrives; record matched before/after observations, without assuming its type or benefit.
+- [ ] The owner reports a Flamingo+ FM v2 filter and ferrite chokes fitted (2026-12-09). Record matched with/without observations, using the gain measurement, without assuming its benefit.
 - [x] Owner-selected fixed 8 kHz AM profile, applied PPM feedback and explicit RTL AGC off/manual-gain trial.
-- [x] Upgrade item 1, source only (API/radio 0.7.0): converter headroom and rail-hit readout, two-second averages and a bounded gain-step measurement with a suggested gain on the three voice pages; tested offline with synthetic signals.
-- [ ] Deploy when the owner asks; check step timing, CPU and status size on BOATPI5; measure ATIS and a weather channel with the owner present.
-- [x] Upgrade item 2, source only (API/radio 0.8.0): squelch reading over the whole block with smoothing, 1.5 dB hysteresis and a 0.4 s hang time; tested offline with synthetic signals.
-- [ ] Owner listening on DCA Tower at squelch 3 and 6 after deployment; scan and seek on real traffic.
+- [x] Upgrade item 1 (API/radio 0.7.0): converter headroom and rail-hit readout, two-second averages and a bounded gain-step measurement with a suggested gain on the three voice pages; tested offline with synthetic signals.
+- [x] Deployed on BOATPI5 on 2026-12-09 as `voice-upgrade-20261209`; idle-state and browser checks pass; DSP cost measured offline on the device.
+- [ ] With the owner present: a gain measurement on ATIS and on a weather channel, checking step timing, CPU, dropped samples and status size.
+- [x] Upgrade item 2 (API/radio 0.8.0): squelch reading over the whole block with smoothing, 1.5 dB hysteresis and a 0.4 s hang time; tested offline with synthetic signals.
+- [ ] Owner listening on DCA Tower at squelch 3 and 6; scan and seek on real traffic; then choose the default squelch.
 - [ ] Upgrade item 3: AM audio improvements. Not started; needs the owner's decision on capturing short recordings of weak aircraft transmissions.
-- [x] Upgrade item 4, source only (API/radio 0.9.0): FM de-emphasis for Marine VHF and Weather as a receiver setting, Off by default; tested offline with synthetic signals.
-- [ ] Owner A/B listening to de-emphasis on a continuous weather channel after deployment, before it becomes the default.
+- [x] Upgrade item 4 (API/radio 0.9.0): FM de-emphasis for Marine VHF and Weather as a receiver setting, Off by default; tested offline with synthetic signals.
+- [ ] Owner A/B listening to de-emphasis on a continuous weather channel, before it becomes the default.
 - [ ] Upgrade items 5–7 (two-stage decimation, several channels from one capture, rolling log): discuss with the owner before any work.
 - [ ] Add separately verified 8.33 kHz channel mapping and adjustable AM filters.
 - [ ] Evaluate optional adjustable voice DNR with Off/A–B comparison and weak-speech evidence; noise blanker is a separate impulse-noise feature.

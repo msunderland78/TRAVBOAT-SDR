@@ -7,15 +7,26 @@ dongle connected directly to BOATPI5**. The goal is an interactive website at
 bands, plays received audio through the browser device's speakers, and can
 eventually share decoded AIS or other data with agreed consumers.
 
-**Status: Marine VHF, Weather and Aircraft listening are deployed on BOATPI5, 2026-12-06.**
+**Status: Marine VHF, Weather and Aircraft listening are deployed on BOATPI5. Current release `voice-upgrade-20261209`, API/radio 0.9.0, deployed 2026-12-09.**
 
-**Owner stopping point — 2026-12-06:** aviation radio is now working by owner
-confirmation; clear WX5 weather speech was confirmed earlier. The owner purchased
-an **FM filter**, expected this week. It has not arrived or been installed/tested;
-model and characteristics are not yet recorded. Work is paused for today; resume
-only the next owner-selected task. Leave services/settings and existing timers
-unchanged; no unattended tests, tuning, scans or deployments. See the
-[session handoff](docs/handoff.md).
+**Current state — 2026-12-09.** The owner confirmed clear weather speech and
+working aviation reception on 2026-12-06. Since then the owner reports fitting a
+**Flamingo+ FM v2** broadcast-FM filter and ferrite chokes on several cables;
+the with/without comparison at matched settings is still owed. Claude reviewed
+the receiver design ([CLAUDE REVIEW](CLAUDE%20REVIEW/README.md)) and the owner
+selected items 1–4 of its [upgrade plan](CLAUDE%20REVIEW/CLAUDE-UPGRADE.md).
+Items 1, 2 and 4 are built and **deployed**: a converter readout with a gain
+measurement, a new squelch detector, and an FM de-emphasis setting. Item 3, AM
+audio, waits for the owner's decision about recording weak transmissions, and
+items 5–7 are to be discussed first.
+
+**Nothing on the new release has been measured on a real signal or heard yet.**
+Owed, with the owner present: a gain measurement on ATIS 132.650 and on a
+weather channel, listening on DCA Tower at squelch 3 and 6, and an A/B of
+de-emphasis on a weather channel. The receiver was left idle; nothing starts,
+retunes or changes gain by itself. Reload the page in the browser once after
+this update. See the [session handoff](docs/handoff.md) and the
+[deployment record](docs/testing/2026-12-09-deployment.md).
 
 All eleven pages, login, saved presets/preferences and synthetic audio remain
 available on HTTPS **9443**. After approving Home, the owner selected Marine VHF.
@@ -42,38 +53,39 @@ Squelch changes require **Apply receiver settings**; when another browser owns
 control, **Take control & apply settings** keeps the current frequency and timer.
 The applied value and unapplied selection are shown separately (API/radio 0.6.0).
 
-**Next versions, in source only (API/radio 0.7.0, 0.8.0 and 0.9.0, not yet on
-BOATPI5).** In 0.7.0 the three voice pages gain a **converter readout**: headroom in dB, rail hits
-(clipping) over the last 10 seconds and an OK / Close to limit / Clipping state,
-with two-second averages beside the level and above-noise figures. A new
-**Find best gain** panel measures every tuner gain step on the frequency being
-heard, for about a minute with audio paused, then returns to the gain that was
-set. It shows a chart and a table and suggests a gain. Nothing changes until you
-choose a draft and press Apply receiver settings. This is the first item of the
-[Claude upgrade plan](CLAUDE%20REVIEW/CLAUDE-UPGRADE.md). It has been tested on
-the workstation with synthetic signals only; no measurement has run on the real
-dongle. See [gain operations](docs/operations/gain.md) and the
+**Added in release `voice-upgrade-20261209` (API/radio 0.9.0), deployed
+2026-12-09.** The three voice pages have a **converter readout**: headroom in dB,
+rail hits (clipping) over the last 10 seconds and an OK / Close to limit /
+Clipping state, with two-second averages beside the level and above-noise
+figures. Clipping means reduce RF gain. A **Find best gain** panel measures
+every tuner gain step on the frequency being heard, for about a minute with
+audio paused, then returns to the gain that was set. It shows a chart and a
+table and suggests a gain. Nothing changes until you choose a draft and press
+Apply receiver settings. It works best on a station that transmits
+continuously, such as ATIS or a weather channel, and needs about 69 seconds of
+listening time left. It has been tested with synthetic signals only; no
+measurement has yet been run on the real dongle. See
+[gain operations](docs/operations/gain.md) and the
 [test record](docs/testing/2026-12-09-gain-measurement.md).
 
-Version 0.8.0 replaces the **squelch detector**, the plan's second item. The
-deployed detector reads 1.3 ms of every 21 ms and opens a 3 dB gate on noise
-about a hundred times a minute. The new one reads the whole block, smooths over
-about 100 ms, closes 1.5 dB below the setting and stays open 0.4 seconds after a
-signal ends. In offline tests noise alone never opened a gate set from 1 to 6 dB
-and weak steady carriers were no longer chopped. 0 still means always open, and
-squelch is still a draft until Apply. Until this is deployed, keep squelch at 6
-or higher, or 0. See [squelch operations](docs/operations/squelch.md) and the
-[test record](docs/testing/2026-12-09-squelch.md).
+The same release replaces the **squelch detector**. The earlier one read 1.3 ms
+of every 21 ms and opened a 3 dB gate on noise about a hundred times a minute.
+The new one reads the whole block, smooths over about 100 ms, closes 1.5 dB
+below the setting and stays open 0.4 seconds after a signal ends. In offline
+tests noise alone never opened a gate set from 1 to 6 dB and weak steady
+carriers were no longer chopped, so low settings such as 3 should now be usable.
+0 still means always open, and squelch is still a draft until Apply. The owner's
+listening check is still owed. See [squelch operations](docs/operations/squelch.md)
+and the [test record](docs/testing/2026-12-09-squelch.md).
 
-Version 0.9.0 adds **FM de-emphasis** for Marine VHF and Marine Weather, the
-plan's fourth item, as a receiver setting that is **Off by default**. Those
-transmitters boost the higher voice frequencies; reversing it lowers hiss and
-makes voices slightly less bright. In offline tests the noise fell 5.7 dB for
-the same 1 kHz level. Nobody has listened to it yet: compare it on a continuous
-weather channel before making it the default. Aircraft AM is unaffected. See
+It also adds **FM de-emphasis** for Marine VHF and Marine Weather as a receiver
+setting that is **Off by default**. Those transmitters boost the higher voice
+frequencies; reversing it lowers hiss and makes voices slightly less bright. In
+offline tests the noise fell 5.7 dB for the same 1 kHz level. Nobody has
+listened to it yet: compare it on a continuous weather channel before making it
+the default. Aircraft AM is unaffected. See
 [de-emphasis operations](docs/operations/deemphasis.md) and the
-[test record](docs/testing/2026-12-09-deemphasis.md). The plan's third item, AM
-audio, waits for the owner's decision about recording weak transmissions.
+[test record](docs/testing/2026-12-09-deemphasis.md).
 
 Weather now adds all seven NOAA carriers, direct/preset listening, scan/seek,
 open-squelch diagnosis and a bounded comparison that tunes the strongest measured

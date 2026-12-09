@@ -1,8 +1,29 @@
 # Operations records
 
-Source 0.7.0, **not deployed**: [converter headroom and gain measurement](gain.md).
-Source 0.8.0, **not deployed**: [squelch](squelch.md).
-Source 0.9.0, **not deployed**: [FM de-emphasis](deemphasis.md).
+## Current release and rollback
+
+BOATPI5 runs **`voice-upgrade-20261209`, API/radio 0.9.0**, deployed 2026-12-09:
+`/srv/travboat-sdr/releases/voice-upgrade-20261209`, with API and radio images
+tagged the same. It adds the
+[converter headroom readout and gain measurement](gain.md), the new
+[squelch detector](squelch.md) and the [FM de-emphasis setting](deemphasis.md).
+See the [deployment record](../testing/2026-12-09-deployment.md) for what was
+checked. None of it has been measured on a real signal or heard yet.
+
+Rollback to `calibration-20261206` (API/radio 0.6.0), not exercised: stop
+reception; stop `sdr-receiver-reconcile.timer`; restore the protected
+`/etc/travboat/sdr/{runtime.env,service.env}.before-voice-upgrade` over the live
+selectors, mode 0600; recreate only `api` with the previous release's Compose
+files; remove only `receiver-device.signature` and run the resolver service;
+start the timer. The previous images and release directory are retained, and an
+online database backup `before-voice-upgrade-…` was taken, although this release
+changes no schema and stores no new file. After a rollback the old squelch
+advice applies again: 6 or higher, or 0.
+
+To deploy a later release follow the numbered steps in the deployment record:
+new release directory from the pushed commit, native image builds, backup,
+resolver timer paused, selectors kept with a `.before-<name>` suffix, API
+recreated alone, radio recreated through the resolver.
 
 Current Aircraft milestone: [Aircraft operations](aircraft.md).
 

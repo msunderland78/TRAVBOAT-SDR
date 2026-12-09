@@ -6,8 +6,9 @@ folder records that review, the evidence behind it and a proposed upgrade plan.
 
 **Status: the review itself changed nothing.** No application code, deployment,
 receiver setting or BOATPI5 configuration was changed by it. Afterwards the owner
-selected items 1–4 of the upgrade plan; item 1 is built in source and not
-deployed. Current status is at the top of [CLAUDE-UPGRADE.md](CLAUDE-UPGRADE.md).
+selected items 1–4 of the upgrade plan; items 1, 2 and 4 are built and deployed
+on BOATPI5 as `voice-upgrade-20261209`. Current status is at the top of
+[CLAUDE-UPGRADE.md](CLAUDE-UPGRADE.md).
 
 ## What is here
 

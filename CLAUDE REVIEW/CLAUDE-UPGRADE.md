@@ -4,11 +4,12 @@ Date: 2026-12-09. Author: Claude (Anthropic), for the owner's decision.
 Baseline: release `calibration-20261206`, API/radio 0.6.0, commit `6c4baf5`.
 
 **Status, 2026-12-09:** the owner selected items 1–4, to be built one at a time,
-and will discuss items 5–7 afterwards. **Items 1, 2 and 4 are implemented in
-source (API/radio 0.7.0, 0.8.0 and 0.9.0) and tested offline; they are not
-deployed.** Item 3 is not started: it needs recordings first, which is owner
-decision 2 at the end. Nothing in this plan is running on BOATPI5. The findings
-behind
+and will discuss items 5–7 afterwards. **Items 1, 2 and 4 are built and, with
+the owner's approval, deployed on BOATPI5 as release `voice-upgrade-20261209`,
+API/radio 0.9.0** ([record](../docs/testing/2026-12-09-deployment.md)). They
+were tested offline and checked idle on the device; none has been measured on a
+real signal or heard yet. Item 3 is not started: it needs recordings first,
+which is owner decision 2 at the end. The findings behind
 each item are in [REVIEW.md](REVIEW.md); the measurements are in
 [evidence/](evidence/README.md).
 
@@ -102,7 +103,7 @@ one sweep on ATIS and one on a weather channel with the owner present.
 **Risk and rollback.** The sweep interrupts listening for about a minute; it is
 explicit, labelled and cancellable. Rollback is the previous release selectors.
 
-**Status: built in source, 2026-12-09; not deployed.** See
+**Status: built and deployed 2026-12-09 in `voice-upgrade-20261209`; not yet used on a real signal.** See
 [operations](../docs/operations/gain.md),
 [ADR 0007](../docs/decisions/0007-converter-headroom-and-gain-measurement.md) and
 the [test record](../docs/testing/2026-12-09-gain-measurement.md). Details settled
@@ -160,7 +161,7 @@ owner listening on DCA Tower at squelch 3 and 6.
 transmission, as conventional radios do; the length can be made a setting.
 Rollback is the previous release.
 
-**Status: built in source, 2026-12-09; not deployed.** See
+**Status: built and deployed 2026-12-09 in `voice-upgrade-20261209`; not yet used on a real signal.** See
 [operations](../docs/operations/squelch.md) and the
 [test record](../docs/testing/2026-12-09-squelch.md). Differences from the
 prototype above, found while building:
@@ -231,7 +232,7 @@ listening on a continuous weather channel before it becomes the default.
 **Risk and rollback.** Voices sound slightly less bright. It is a single
 mode-specific stage and can be switched off.
 
-**Status: built in source, 2026-12-09; not deployed.** See
+**Status: built and deployed 2026-12-09 in `voice-upgrade-20261209`; not yet used on a real signal.** See
 [operations](../docs/operations/deemphasis.md) and the
 [test record](../docs/testing/2026-12-09-deemphasis.md). Built out of order,
 ahead of item 3, because it does not need recordings.
@@ -346,15 +347,16 @@ the page can show the last hour.
 
 ## Decisions for the owner
 
-1. Which items to build, and whether the first release is items 1 and 2.
+1. Decided 2026-12-09: build items 1–4 one at a time and discuss 5–7 later.
+   Items 1, 2 and 4 were deployed together on the owner's approval.
 2. Whether short, explicit recordings of weak aircraft transmissions may be
    captured for item 3, kept in ignored local storage.
 3. The default squelch once item 2 is in place.
 4. Decided 2026-12-09: track `RSP1B SDRplay/` except the 159 MB SDRconnect
    archive, which is Git-ignored because it is larger than GitHub's 100 MB
    per-file limit.
-5. Whether to add the Claude attribution form to `AGENTS.md`, the parent's
-   attribution policy and the commit helper, which currently describe Codex
-   only.
+5. Decided 2026-12-09: `AGENTS.md` is used in place of `CLAUDE.md`, and the
+   Claude attribution form is now recorded there and in the parent's policy. The
+   commit helper script remains Codex-specific.
 6. Whether to install the internal CA root on this Mac. Gitea was reached for
    this review by pinning the server's public key, at the owner's instruction.

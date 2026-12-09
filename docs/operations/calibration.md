@@ -65,7 +65,9 @@ file produces a visible error and zero fallback. Apply a verified correction to
 replace it. A save failure stops acquisition and retains the prior saved value.
 No EEPROM or host driver setting changes.
 
-Selected release: `/srv/travboat-sdr/releases/calibration-20261206`, with API and
+Superseded on 2026-12-09 by `voice-upgrade-20261209`; see
+[current release and rollback](README.md#current-release-and-rollback). The
+calibration release was `/srv/travboat-sdr/releases/calibration-20261206`, with API and
 radio image tags `calibration-20261206`. Protected
 `/etc/travboat/sdr/{runtime.env,service.env}.before-calibration` retain the
 previous API 0.5.3/radio 0.5.2 selection. Restore both selectors and use the parent

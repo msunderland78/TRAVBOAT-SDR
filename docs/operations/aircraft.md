@@ -1,8 +1,11 @@
 # Aircraft Voice operations
 
-Selected release: `/srv/travboat-sdr/releases/calibration-20261206`, API/radio
-**0.6.0**, built natively on BOATPI5 ARM64. See [calibration operations](calibration.md)
-for current zoom, saved PPM and rollback; older release notes below are historical.
+Selected release: `/srv/travboat-sdr/releases/voice-upgrade-20261209`, API/radio
+**0.9.0**, built natively on BOATPI5 ARM64 and deployed 2026-12-09; see
+[current release and rollback](README.md#current-release-and-rollback). It adds the
+[converter readout and gain measurement](gain.md) and the new [squelch](squelch.md).
+See [calibration operations](calibration.md) for zoom and saved PPM; older
+release notes below are historical.
 Aircraft AM extends the existing
 three-service Compose stack; see [ADR 0005](../decisions/0005-aircraft-am.md).
 Weather/VHF retain their NFM demodulation and controls. ADS-B remains unfinished.
@@ -85,9 +88,11 @@ listening. Home and page navigation preserve the current task and audio.
 
 ## Deployment and rollback
 
-Current API and radio image tags are both `calibration-20261206`; see
-[calibration rollback](calibration.md) for the selected release and protected
-`.before-calibration` selectors. The release-specific records below are historical.
+Current API and radio image tags are both `voice-upgrade-20261209`; see
+[current release and rollback](README.md#current-release-and-rollback) for the
+protected `.before-voice-upgrade` selectors. The previous release was
+`calibration-20261206`, whose own rollback is in [calibration](calibration.md).
+The release-specific records below are historical.
 
 Earlier waterfall images: `travboat/sdr-api:waterfall-20261206` and
 `travboat/sdr-radio:aircraft-filter-20261206`. Protected release/image selectors are

@@ -1,9 +1,13 @@
 # Validation evidence
 
+Current release: [deployment of `voice-upgrade-20261209`](2026-12-09-deployment.md),
+API/radio 0.9.0, 2026-12-09. Deployed and checked idle; no on-air measurement or
+listening yet.
+
 Latest records: [converter headroom and gain measurement](2026-12-09-gain-measurement.md),
 source 0.7.0, [squelch detector](2026-12-09-squelch.md), source 0.8.0, and
 [FM de-emphasis](2026-12-09-deemphasis.md), source 0.9.0.
-Workstation and synthetic signals only; nothing ran on BOATPI5.
+Those three are workstation tests with synthetic signals only.
 
 Current Aircraft milestone: [owner listening confirmation and closeout](2026-12-06-aircraft.md#owner-listening-confirmation-and-closeout).
 Work is paused at the owner’s request; current settings and next-session boundaries

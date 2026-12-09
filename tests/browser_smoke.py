@@ -68,14 +68,15 @@ def main():
                 page.locator('nav [data-module="home"]').click()
                 page.wait_for_selector('[data-page="home"]')
                 page.wait_for_function(
-                    "() => document.querySelector('#usb-state').textContent !== 'Checking USB presence'"
+                    "() => { const state = document.querySelector('#usb-state');"
+                    " return state && state.textContent !== 'Checking USB presence'; }"
                 )
                 if name == "chromium":
                     page.screenshot(path=str(args.output / "home-desktop.png"), full_page=True)
                 for route in routes:
                     page.locator(f'nav [data-module="{route}"]').click()
                     page.wait_for_selector(f'[data-page="{route}"]')
-                    if route == "marine-vhf":
+                    if route in {"marine-vhf", "marine-weather", "aircraft-voice"}:
                         assert page.locator("#vhf-state").is_visible()
                     else:
                         assert page.get_by_text("Under construction", exact=True).is_visible()

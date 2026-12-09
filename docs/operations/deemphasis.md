@@ -1,7 +1,8 @@
 # FM de-emphasis
 
-Source version: API/radio **0.9.0**. **Not deployed.** BOATPI5 still runs
-`calibration-20261206`, API/radio 0.6.0, which has no de-emphasis. What was
+Introduced in API/radio **0.9.0**. **Deployed on BOATPI5 on 2026-12-09** in
+release `voice-upgrade-20261209`; see the [deployment record](../testing/2026-12-09-deployment.md). It is **Off** there, as on every start, and
+nobody has listened to it. What was
 tested: [2026-12-09 record](../testing/2026-12-09-deemphasis.md). This is item 4
 of the [Claude upgrade plan](../../CLAUDE%20REVIEW/CLAUDE-UPGRADE.md).
 
@@ -62,6 +63,7 @@ Found by web search on 2026-12-09 and read as search summaries, not in full:
 
 ## Deployment and rollback
 
-Not deployed. API and radio images both change (one optional command field, one
-status field, one page control). No stored file or database change. With the
-setting Off the audio path is the same as before.
+Deployed in `voice-upgrade-20261209`; see [current release and rollback](README.md#current-release-and-rollback).
+API and radio images both changed (one optional command field, one status
+field, one page control). No stored file or database change. With the setting
+Off the audio path is the same as before.

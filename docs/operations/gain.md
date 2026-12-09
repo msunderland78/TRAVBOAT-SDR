@@ -1,7 +1,8 @@
 # Converter headroom and gain measurement
 
-Source version: API/radio **0.7.0**. **Not deployed.** BOATPI5 still runs
-`calibration-20261206`, API/radio 0.6.0, until the owner asks for a release.
+Introduced in API/radio **0.7.0**. **Deployed on BOATPI5 on 2026-12-09** in
+release `voice-upgrade-20261209`, API/radio 0.9.0; see the [deployment record](../testing/2026-12-09-deployment.md). **No measurement has been run
+on a real signal yet.**
 Design: [ADR 0007](../decisions/0007-converter-headroom-and-gain-measurement.md).
 What was tested: [2026-12-09 record](../testing/2026-12-09-gain-measurement.md).
 
@@ -87,10 +88,8 @@ in the NFM channel).
 
 ## Deployment and rollback
 
-Not deployed. A release needs new API and radio images built on BOATPI5 and the
-parent's protected selectors updated, following the same procedure as
-[calibration](calibration.md): stop reception first, keep the previous selectors
-for rollback, recreate only API and radio. Gateway, TLS, login, SQLite schema,
-USB policy, calibration file and navigation are not touched. Browsers need a
-full reload after the version changes. The feature stores no files, so a
-rollback leaves nothing behind.
+Deployed in `voice-upgrade-20261209`; see [current release and rollback](README.md#current-release-and-rollback).
+Browsers need a full reload after a version change. The feature stores no
+files, so a rollback leaves nothing behind. Still to check on BOATPI5 with a
+real measurement: how long each step takes, the size of the status file with a
+result in it, and CPU use while measuring.

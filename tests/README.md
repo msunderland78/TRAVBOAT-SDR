@@ -24,7 +24,8 @@ with `uv run playwright install chromium firefox webkit`, then run:
 ```
 
 The ignored JSON file contains `origin`, `username` and `password`; never supply
-passwords as CLI arguments. This runner signs in, visits all eleven pages at
+passwords as CLI arguments. Run it after each deployment. It was brought up to
+date on 2026-12-09 for the three implemented voice pages. This runner signs in, visits all eleven pages at
 1440 and 390 pixel widths, creates/removes a named temporary preset, verifies
 fine-frequency/mode selection, blocks non-origin asset requests and optionally
 checks decoded audio playback across navigation. It stores screenshots and a

@@ -1,5 +1,49 @@
 # Session handoff
 
+## Deployed: `voice-upgrade-20261209`, API/radio 0.9.0 — 2026-12-09
+
+The owner approved deployment and asked that the whole project's records,
+`AGENTS.md` and the README in particular, capture the current state. The owner
+uses `AGENTS.md` in place of `CLAUDE.md`.
+
+**BOATPI5 now runs `voice-upgrade-20261209`, API/radio 0.9.0**, built from child
+commit `2051ba6`. It carries upgrade items 1, 2 and 4. Read the
+[deployment record](testing/2026-12-09-deployment.md) and
+[current release and rollback](operations/README.md#current-release-and-rollback).
+
+- Only the API and radio containers were recreated. The gateway and both
+  navigation containers kept their container IDs and start times. Parent units
+  are active. No host unit, USB rule, network, TLS, login or database change.
+- The receiver was idle before and was left idle. **No receiver command was
+  sent, no measurement was run and nobody has listened to this release.**
+- Previous selectors are kept as `.before-voice-upgrade`, the `calibration-20261206`
+  images and directory are retained, and an online database backup was taken.
+  Rollback is written down and not exercised.
+- Checks: container health and limits, receiver open and idle with the saved
+  calibration, the site through the gateway with TLS verified, a read-only check
+  of the three voice pages and the eleven-page smoke runner in three browser
+  engines. The smoke runner needed two corrections for pages added since the
+  foundation.
+- Measured on BOATPI5 in throwaway containers: one AM block now takes 13.0 ms
+  against 11.4 ms before (61 % against 54 % of one core), NFM 8.9 ms against
+  7.3 ms. Inside real time, but CPU and dropped samples while listening are not
+  yet observed.
+
+**Owed, with the owner present:** a gain measurement on ATIS 132.650 and on a
+weather channel; listening on DCA Tower at squelch 3 and 6; an A/B of
+de-emphasis on a weather channel; the FM-filter with/without comparison. The
+owner should reload the page once in each browser.
+
+**Waiting on the owner:** whether recordings may be captured for item 3 (AM
+audio); the default squelch; whether de-emphasis becomes the default; items 5–7.
+
+Unrelated to this work and not touched: `navigation-smb.service` on BOATPI5 has
+been failed (`start-limit-hit`) since 06:37 EST on 2026-12-09. It is in the
+parent handoff.
+
+The sections below are earlier checkpoints of the same day. Where they say "not
+deployed", that was true when they were written.
+
 ## Upgrade item 4 in source: FM de-emphasis; item 3 waiting — 2026-12-09
 
 **Item 4 is implemented in source as API/radio 0.9.0, in its own commit after

@@ -1,8 +1,9 @@
 # Squelch
 
-Source version: API/radio **0.8.0**. **Not deployed.** BOATPI5 still runs
-`calibration-20261206`, API/radio 0.6.0, whose squelch behaves as described under
-[Before 0.8.0](#before-080). What was tested:
+Introduced in API/radio **0.8.0**. **Deployed on BOATPI5 on 2026-12-09** in
+release `voice-upgrade-20261209`, API/radio 0.9.0; see the [deployment record](../testing/2026-12-09-deployment.md). Earlier releases behave as
+described under [Before 0.8.0](#before-080). **Nobody has listened to the new
+detector yet.** What was tested:
 [2026-12-09 record](../testing/2026-12-09-squelch.md). This is item 2 of the
 [Claude upgrade plan](../../CLAUDE%20REVIEW/CLAUDE-UPGRADE.md).
 
@@ -44,11 +45,11 @@ the owner's listening on DCA Tower at squelch 3 and 6 is still owed.
 
 ## Before 0.8.0
 
-The deployed 0.6.0 detector reads only the last 1.3 ms of each block, with no
-smoothing, hysteresis or hang time. On noise alone it opens a 3 dB gate roughly
-100 times a minute and a 4 dB gate roughly 25 times a minute, and it chops
-signals near the threshold. Until 0.8.0 is deployed, use squelch 6 or higher,
-or 0 for continuous audio.
+The detector up to 0.6.0 read only the last 1.3 ms of each block, with no
+smoothing, hysteresis or hang time. On noise alone it opened a 3 dB gate roughly
+100 times a minute and a 4 dB gate roughly 25 times a minute, and it chopped
+signals near the threshold. That is why squelch 6 or higher, or 0, was advised
+before this release, and it applies again after a rollback.
 
 ## Limits
 
@@ -63,6 +64,7 @@ or 0 for continuous audio.
 
 ## Deployment and rollback
 
-Not deployed. The change is in the radio image only (`dsp.py`, `live.py`); the
-page gains one sentence of help text. No stored file or setting changes, so the
-previous release selectors are a complete rollback.
+Deployed in `voice-upgrade-20261209`; see [current release and rollback](README.md#current-release-and-rollback).
+The change is in the radio image (`dsp.py`, `live.py`) plus one sentence of help
+text. No stored file or setting changes. On BOATPI5 the whole-block reading
+adds about 0.65 ms to each 21 ms block; see the [deployment record](../testing/2026-12-09-deployment.md).

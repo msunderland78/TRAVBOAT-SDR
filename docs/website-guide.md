@@ -311,7 +311,8 @@ streaming remains a future enhancement. Display controls must not affect RF/audi
 
 ### Converter readout and gain measurement — 2026-12-09
 
-Source version 0.7.0, not deployed. Under the confirmed frequency the three
+Added in version 0.7.0 and deployed 2026-12-09 in release
+`voice-upgrade-20261209` (API/radio 0.9.0). Under the confirmed frequency the three
 voice pages add a second row of tiles: **Converter headroom**, **Rail hits ·
 last 10 s** and a **Converter** state (OK, Close to limit, Clipping) shown as a
 colored dot with its word, never color alone. The existing level tiles gain a
@@ -328,12 +329,12 @@ row **Draft** buttons fill the RF gain selector only; Apply receiver settings is
 the single control that changes gain. The chart is a display: it does not tune.
 See [operations](operations/gain.md).
 
-Source version 0.8.0, also not deployed, changes how the squelch gate decides,
+Version 0.8.0, in the same release, changes how the squelch gate decides,
 not how it is set: the slider, the Open/Closed tile and Apply are as before, and
 the help text states the 1.5 dB closing margin and 0.4 s hold. See
 [squelch operations](operations/squelch.md).
 
-Source version 0.9.0, also not deployed, adds an **FM de-emphasis** selector
+Version 0.9.0, in the same release, adds an **FM de-emphasis** selector
 (Off, On · less hiss) to the receiver settings of Marine VHF and Marine Weather,
 below frequency calibration. It follows the other settings: a draft until Apply,
 with the applied state shown under the Apply button. Aircraft Voice does not
