@@ -162,9 +162,12 @@ What to change, in order. Each item is expanded in the
   Flamingo+ FM v2 broadcast-FM bandstop filter is now fitted, with ferrite chokes
   on several cables including the antenna's SMA lead. The with/without comparison
   at matched settings that the repository asks for has not been done.
-- `RSP1B SDRplay/` is untracked and holds a 159 MB archive and an installer. The
-  owner has since said it is reference material for an optional future SDR and
-  can otherwise be ignored. It was not reviewed and none of it was opened.
+- `RSP1B SDRplay/` was untracked and holds a 159 MB archive and an installer.
+  The owner has since said it is reference material for an optional future SDR
+  and can otherwise be ignored. It was not reviewed. Later the same day the
+  owner decided to track the folder except the SDRconnect archive, which is
+  Git-ignored; see its [catalog](../RSP1B%20SDRplay/README.md). Before
+  publishing, the files were scanned for credentials and private addresses only.
 - Wi-Fi on BOATPI5 read −74 dBm upstairs (one reading). That is marginal and can
   cause audio stutter.
 - The project's `.venv` on this Mac points at a Python 3.14 that is not

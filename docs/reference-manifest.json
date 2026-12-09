@@ -106,6 +106,55 @@
       "sha256": "0e17e7e945997c9dcdf3035bbc3829690327659d80920ce6168e5000b7042d98",
       "tracked": true,
       "provenance": "Owner-supplied SDR# calibration screenshot, preserved unchanged; not an image of BOATPI5"
+    },
+    {
+      "path": "RSP1B SDRplay/NodeRed_Module_Example.pdf",
+      "bytes": 712953,
+      "sha256": "016534cb5635ec3b527f382d01b78a4f809f2d5b4e10d23c86f9a19d49d5b23c",
+      "tracked": true,
+      "provenance": "Owner-supplied SDRplay reference, cataloged 2026-12-09, preserved unchanged; optional future SDR, not selected, installed or reviewed"
+    },
+    {
+      "path": "RSP1B SDRplay/RSPdxR2_Datasheet.pdf",
+      "bytes": 241597,
+      "sha256": "055a96cd73e5254df0f9ba65230331158123e18c5be60bd540b4da1cf59d778e",
+      "tracked": true,
+      "provenance": "Owner-supplied SDRplay reference, cataloged 2026-12-09, preserved unchanged; optional future SDR, not selected, installed or reviewed"
+    },
+    {
+      "path": "RSP1B SDRplay/SDRconnect_WebSocket_API.pdf",
+      "bytes": 179018,
+      "sha256": "e6ca8a926f8495cd964a7795500fe5f10caa155b5d0c279b71c01167800e98fe",
+      "tracked": true,
+      "provenance": "Owner-supplied SDRplay reference, cataloged 2026-12-09, preserved unchanged; optional future SDR, not selected, installed or reviewed"
+    },
+    {
+      "path": "RSP1B SDRplay/SDRplay-nRSP1b-Marketing-Flier-R1P2.pdf",
+      "bytes": 4884520,
+      "sha256": "319d513c3cb48c165433dd60acf42ab3b0e1483d4dee1230f7976adda3184175",
+      "tracked": true,
+      "provenance": "Owner-supplied SDRplay reference, cataloged 2026-12-09, preserved unchanged; optional future SDR, not selected, installed or reviewed"
+    },
+    {
+      "path": "RSP1B SDRplay/SDRplay_API_Specification_v3.15.pdf",
+      "bytes": 723382,
+      "sha256": "b6a8d7f79a6d7660192af791a4ae8ceee41cc359a7b49b54af6d70a7cd07eee9",
+      "tracked": true,
+      "provenance": "Owner-supplied SDRplay reference, cataloged 2026-12-09, preserved unchanged; optional future SDR, not selected, installed or reviewed"
+    },
+    {
+      "path": "RSP1B SDRplay/SDRplay_RSP_API-Linux-3.15.2.run",
+      "bytes": 511429,
+      "sha256": "3a97ca764263bbe76fb0f2220e6408942357e8864c19e1408a6d6987af382fe3",
+      "tracked": true,
+      "provenance": "Owner-supplied SDRplay reference, cataloged 2026-12-09, preserved unchanged; optional future SDR, not selected, installed or reviewed"
+    },
+    {
+      "path": "RSP1B SDRplay/sdrconnect-linux-arm64-files.tar.gz",
+      "bytes": 159156095,
+      "sha256": "746307ee705474d87a354c50a0ed46ff6e8d02eb4c1f820e5b416ae6fa3140f3",
+      "tracked": false,
+      "provenance": "Owner-supplied SDRplay software archive, cataloged 2026-12-09, preserved unchanged; kept local and Git-ignored at the owner's direction; optional future SDR, not installed"
     }
   ]
 }

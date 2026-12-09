@@ -32,10 +32,15 @@ opens on noise because the detector reads only 1.3 ms of each block; NFM has no
 de-emphasis. The estimated useful gain window of 20–33 dB is extrapolated from
 recorded snapshots, not a measured sweep.
 
-`RSP1B SDRplay/` is untracked. The owner says it is reference material for an
-optional future SDR and can otherwise be ignored; it was not reviewed. What to
-sync from it is an open owner decision, because its 159 MB archive exceeds
-GitHub's per-file limit.
+`RSP1B SDRplay/` holds owner-supplied SDRplay documents and the vendor API
+installer for an optional future SDR. At the owner's direction on 2026-12-09
+they are tracked, except the 159 MB SDRconnect archive, which is Git-ignored and
+stays local because it exceeds GitHub's per-file limit. See the
+[catalog](../RSP1B%20SDRplay/README.md); sizes and hashes are in the reference
+manifest. The files were scanned for credentials and private addresses before
+publishing and were not otherwise reviewed. No SDRplay hardware is selected,
+installed or tested; do not run the installer or deploy SDRconnect outside an
+owner-selected task.
 
 Checks: child `make check` and whitespace checks pass. The software tests were
 not run, because this workstation's `.venv` points at a Python 3.14 that is not

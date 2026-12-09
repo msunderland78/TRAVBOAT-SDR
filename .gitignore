@@ -48,3 +48,6 @@ venv/
 *.swp
 *.swo
 *~
+# Owner decision 2026-12-09: the SDRconnect archive stays local (159 MB, above
+# GitHub's 100 MB per-file limit); the rest of the folder is tracked.
+/RSP1B SDRplay/sdrconnect-*.tar.gz

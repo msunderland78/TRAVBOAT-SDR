@@ -278,7 +278,8 @@ the page can show the last hour.
 - Record the Flamingo+ FM v2 filter and the ferrite chokes in the runbooks, and
   run the with/without comparison at matched settings that the repository asks
   for. The handoff now records the owner's report that they are fitted.
-- Decide what to do with `RSP1B SDRplay/`; see the open decisions.
+- `RSP1B SDRplay/` is settled: tracked, except the SDRconnect archive, which is
+  Git-ignored (owner decision, 2026-12-09).
 - Wi-Fi on BOATPI5 read −74 dBm upstairs. If live audio stutters, improve that
   link before looking at the receiver.
 - Rebuild the Python environment on this Mac so `make test` runs here.
@@ -291,9 +292,9 @@ the page can show the last hour.
 2. Whether short, explicit recordings of weak aircraft transmissions may be
    captured for item 3, kept in ignored local storage.
 3. The default squelch once item 2 is in place.
-4. What to sync from `RSP1B SDRplay/`. The 159 MB archive is larger than
-   GitHub's 100 MB per-file limit, so committing it would stop the Gitea-to-
-   GitHub mirror, and removing it later would mean rewriting history.
+4. Decided 2026-12-09: track `RSP1B SDRplay/` except the 159 MB SDRconnect
+   archive, which is Git-ignored because it is larger than GitHub's 100 MB
+   per-file limit.
 5. Whether to add the Claude attribution form to `AGENTS.md`, the parent's
    attribution policy and the commit helper, which currently describe Codex
    only.
