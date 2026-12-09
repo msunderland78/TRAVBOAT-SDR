@@ -74,11 +74,22 @@ class NFM:
         self.gain = 1.0
         self.gate = 0.0
         self.window = np.hanning(2048)
+        # The reference noise is measured per FFT bin. Scale it to the channel
+        # filter's noise bandwidth so it shares a scale with the channel level.
+        taps = self.channel.taps
+        self.noise_bandwidth_hz = IQ_RATE * float(np.sum(taps**2)) / float(np.sum(taps)) ** 2
+        bin_bandwidth_hz = IQ_RATE * float(np.sum(self.window**2)) / float(self.window.sum()) ** 2
+        self.noise_scale = self.noise_bandwidth_hz / bin_bandwidth_hz
         self.fine_spectrum = FineSpectrum()
 
     def process(self, raw, squelch_db=0):
         data = np.frombuffer(raw, dtype=np.uint8).astype(np.float32)
-        clipped = float(np.mean((data <= 1) | (data >= 254)))
+        # Converter view of everything the dongle hears, before any filtering.
+        clipped_samples = int(np.count_nonzero((data <= 1) | (data >= 254)))
+        clipped = clipped_samples / len(data)
+        centered = data - 127.5
+        adc_peak = float(np.abs(centered).max()) / 127.5
+        adc_power = float(np.mean(centered**2)) / 127.5**2
         iq = (data[::2] - 127.5 + 1j * (data[1::2] - 127.5)) / 128
         # Hardware center is target + Fs/4; translate target back to DC.
         iq = iq * np.tile(np.array([1, 1j, -1, -1j], np.complex64), len(iq) // 4)
@@ -119,7 +130,11 @@ class NFM:
             "signal_dbfs": round(level, 1),
             "above_noise_db": round(above_noise, 1),
             "squelch_open": opened,
+            "noise_dbfs": round(float(10 * np.log10(noise_power * self.noise_scale + 1e-15)), 1),
             "clipped_fraction": round(clipped, 5),
+            "clipped_samples": clipped_samples,
+            "adc_peak_dbfs": round(float(20 * np.log10(max(adc_peak, 1e-6))), 1),
+            "adc_rms_dbfs": round(float(10 * np.log10(adc_power + 1e-15)), 1),
             "audio_peak_dbfs": round(float(20 * np.log10(max(abs(audio).max(), 1e-6))), 1),
             "spectrum_dbfs": np.round(10 * np.log10(bins + 1e-15), 1).tolist(),
             "spectrum_start_offset_hz": -96000,

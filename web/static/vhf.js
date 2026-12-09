@@ -24,6 +24,7 @@ function renderReceiverSettings(state){
   const button=$('#vhf-apply-settings');if(!button)return;
   const r=state.receiver,active=liveStates.includes(r.state),sameTask=r.task===page().dataset.page;
   const other=active&&sameTask&&r.owner_client_id!==controllerId;
+  const sweeping=active&&r.gain_sweep?.state==='running';
   if(other)button.dataset.takeover='true';else delete button.dataset.takeover;
   button.textContent=radioCommandPending?'Applying…':other?'Take control & apply settings':'Apply receiver settings';
   const squelch=Number($('#vhf-squelch').value);
@@ -31,6 +32,7 @@ function renderReceiverSettings(state){
   let note='Start reception before applying settings.';
   if(active&&!sameTask)note='Start reception in this section before applying its settings.';
   else if(active&&r.scan?.compare)note='Wait for the channel comparison to finish before applying settings.';
+  else if(sweeping)note='Wait for the gain measurement to finish, or press Stop receiver, before applying settings.';
   else if(active){
     const applied=r.squelch_db===0?'Open (0 dB)':r.squelch_db+' dB above noise';
     const dirty=squelch!==r.squelch_db||$('#vhf-gain').value!==(r.configured_gain_db===null?'auto':String(r.configured_gain_db))||Number($('#vhf-ppm').value)!==r.identity?.frequency_correction_ppm;
@@ -42,20 +44,21 @@ function renderReceiverSettings(state){
 }
 function renderVHF(state){
   const r=state.receiver,active=liveStates.includes(r.state),listening=['receiving','holding'].includes(r.state);
+  const sweeping=active&&r.gain_sweep?.state==='running';
   $('#global-radio-stop').disabled=!active||radioCommandPending;
   $('#live-play').disabled=!active;
   if($('#vhf-state')){
     if($('#vhf-gain').options.length===1&&r.identity?.gain_steps_db?.length)setupVHF();
     const labels={receiving:'Receiving',scanning:'Scanning',holding:'Holding on activity',idle:'Idle',backend_stale:'Status stale'};
-    setText('vhf-state',labels[r.state]||r.state.replaceAll('_',' '));setText('vhf-owner',r.owner?(r.owner+(r.owner_client_id===controllerId?' · this browser':' · another browser')):'Unclaimed');
+    setText('vhf-state',sweeping?'Measuring gain steps':labels[r.state]||r.state.replaceAll('_',' '));setText('vhf-owner',r.owner?(r.owner+(r.owner_client_id===controllerId?' · this browser':' · another browser')):'Unclaimed');
     setText('vhf-remaining',active?Math.ceil((r.remaining_seconds||0)/60)+' min':'—');setText('vhf-reason',(active&&r.task!==page().dataset.page?'Another section is using the receiver ('+r.task+'). Start reception to switch. ':'')+r.reason);
     setText('vhf-frequency',active&&r.frequency_hz?(r.frequency_hz/1e6).toFixed(3):'—');
     setText('vhf-bandwidth',active&&r.rf_bandwidth_hz?'Applied RF filter: '+(r.rf_bandwidth_hz/1000)+' kHz total (±'+(r.rf_bandwidth_hz/2000)+' kHz) · voice audio: 250–3,400 Hz.':'RF filter: '+(page().dataset.page==='aircraft-voice'?'8':'16')+' kHz total · applies when reception starts.');
-    setText('vhf-gain-state',active&&r.rtl_agc!==null?'RTL AGC: '+(r.rtl_agc?'On':'Off')+' · Tuner AGC: '+(r.tuner_agc?'On':'Off · manual '+r.configured_gain_db+' dB')+'. Audio leveling is separate.':'Numeric gain disables tuner AGC. RTL AGC is off during reception.');
+    setText('vhf-gain-state',sweeping?'Gain measurement: RTL AGC Off · Tuner AGC Off · now at '+r.gain_sweep.current_gain_db+' dB. Your setting ('+(r.configured_gain_db===null?'automatic gain':r.configured_gain_db+' dB')+') returns when it ends.':active&&r.rtl_agc!==null?'RTL AGC: '+(r.rtl_agc?'On':'Off')+' · Tuner AGC: '+(r.tuner_agc?'On':'Off · manual '+r.configured_gain_db+' dB')+'. Audio leveling is separate.':'Numeric gain disables tuner AGC. RTL AGC is off during reception.');
     setText('vhf-ppm-help','Receiver clock calibration, not a per-channel tuning step. 1 ppm ≈ '+((r.frequency_hz||selectedHz)/1e6).toFixed(1)+' Hz here. Applied changes are saved for this dongle across pages/restarts.'+(r.calibration_error?' '+r.calibration_error:''));
     const channel=$$('.channel-row').find(x=>Number(x.dataset.hz)===r.frequency_hz);
     setText('vhf-channel',active?(channel?(page().dataset.page!=='marine-vhf'?'':'CH ')+channel.dataset.label:'Carrier · '+r.task):'No active carrier');
-    setText('vhf-rx-badge',listening?'LIVE '+r.mode:r.state==='scanning'?'SCAN':'IDLE');
+    setText('vhf-rx-badge',sweeping?'GAIN TEST':listening?'LIVE '+r.mode:r.state==='scanning'?'SCAN':'IDLE');
     const metric=r.metrics;setText('vhf-level',metric?metric.signal_dbfs.toFixed(1)+' dBFS':'—');setText('vhf-snr',metric?metric.above_noise_db.toFixed(1)+' dB':'—');setText('vhf-gate',metric?(metric.squelch_open?'Open':'Closed'):'—');
     setText('vhf-samples',active?(r.samples_acquired||0).toLocaleString()+' IQ samples · '+(r.queue_dropped_samples||0)+' samples dropped by software queue · USB transport loss unmeasured':'Acquisition stopped. USB transport loss is not measured.');
     setText('vhf-spectrum-caption',metric?'Live ±96 kHz · relative dBFS per FFT bin · '+new Date(r.observed_at*1000).toLocaleTimeString():'No current spectrum.');
@@ -63,13 +66,15 @@ function renderVHF(state){
     const other=active&&r.owner_client_id!==controllerId;
     $('#vhf-takeover').hidden=!other;
     renderReceiverSettings(state);
-    $$('[data-vhf-action]').forEach(b=>{const action=b.dataset.vhfAction;b.disabled=radioCommandPending||!state.vhf_available||(!r.identity&&action!=='stop')||(other&&!b.dataset.takeover&&action!=='stop')||(['settings','stop'].includes(action)&&!active)||(action==='resume'&&(!r.scan||r.scan.compare||r.task!==page().dataset.page))||(action==='settings'&&(r.scan?.compare||r.task!==page().dataset.page));});
+    $$('[data-vhf-action]').forEach(b=>{const action=b.dataset.vhfAction;b.disabled=radioCommandPending||!state.vhf_available||(!r.identity&&action!=='stop')||(other&&!b.dataset.takeover&&action!=='stop')||(['settings','stop'].includes(action)&&!active)||(action==='resume'&&(!r.scan||r.scan.compare||r.task!==page().dataset.page))||(action==='settings'&&(r.scan?.compare||sweeping||r.task!==page().dataset.page))||(action==='gain_sweep'&&gainSweepBlocked(r,page().dataset.page,controllerId)!=='');});
     const tbody=$('#vhf-history');tbody.replaceChildren();
     for(const observation of (r.history||[]).slice(0,12)){
       const tr=document.createElement('tr');for(const value of [new Date(observation.at*1000).toLocaleTimeString(),(observation.frequency_hz/1e6).toFixed(3),observation.signal_dbfs+' dBFS',observation.above_noise_db+' dB']){const td=document.createElement('td');td.textContent=value;tr.append(td);}tbody.append(tr);
     }
     if(!tbody.children.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=4;td.textContent='No observations yet.';tr.append(td);tbody.append(tr);}
     renderWaterfall(r);
+    renderConverter(r);
+    renderGainSweep(r,page().dataset.page,controllerId);
     renderWeatherComparison(r.weather_comparison);
   }
   syncLive(state);
@@ -91,7 +96,7 @@ async function syncLive(state=lastState){
   const r=state.receiver;
   if(!['receiving','holding'].includes(r.state)){
     if(liveKey){audio.pause();audio.removeAttribute('src');audio.load();liveKey=null;}
-    setText('player-state',r.state==='scanning'?'Scan searching · audio resumes on activity':'Live audio waiting · '+r.reason);return;
+    setText('player-state',r.gain_sweep?.state==='running'&&r.state==='scanning'?'Gain measurement running · audio resumes when it ends':r.state==='scanning'?'Scan searching · audio resumes on activity':'Live audio waiting · '+r.reason);return;
   }
   const key=r.boot_id+':'+r.epoch;if(key===liveKey)return;
   audio.pause();audio.removeAttribute('src');audio.load();liveKey=key;
@@ -110,7 +115,7 @@ async function sendVHF(action,takeover=false){
   if(action==='stop')localAudioStop();
   else if(liveWanted){audio.pause();audio.removeAttribute('src');audio.load();liveKey=null;}
   radioCommandPending=true;renderVHF(lastState);
-  try{await api('receiver/commands',{method:'POST',body:JSON.stringify(payload)});await refreshState();if(['tune','scan','seek','compare'].includes(action)){liveWanted=true;syncLive();}toast(action==='stop'?'Receiver stopped.':action==='settings'?'Receiver settings applied.':'Receiver command confirmed.');}
+  try{await api('receiver/commands',{method:'POST',body:JSON.stringify(payload)});await refreshState();if(['tune','scan','seek','compare'].includes(action)){liveWanted=true;syncLive();}toast(action==='stop'?'Receiver stopped.':action==='settings'?'Receiver settings applied.':action==='gain_sweep'?'Gain measurement started. Audio is paused until it ends.':'Receiver command confirmed.');}
   catch(error){await refreshState();toast(error.message);}
   finally{radioCommandPending=false;renderVHF(lastState);}
 }

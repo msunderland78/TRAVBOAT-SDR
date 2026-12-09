@@ -1,5 +1,52 @@
 # Session handoff
 
+## Upgrade item 1 in source: converter readout and gain measurement — 2026-12-09
+
+After the review below, the owner selected items 1–4 of the
+[upgrade plan](../CLAUDE%20REVIEW/CLAUDE-UPGRADE.md), to be built one at a time
+starting with item 1; items 5–7 await discussion.
+
+**Item 1 is implemented in source as API/radio 0.7.0. It is not deployed.**
+BOATPI5 was not contacted for this work and still runs `calibration-20261206`,
+API/radio 0.6.0. No receiver was opened, tuned or measured.
+
+What was built:
+
+- The receiver measures the converter on every block (peak, wideband level,
+  exact rail-hit count) and a noise floor on the channel's own scale. It
+  publishes two-second averages, ten-second worst-case holds and a converter
+  state: ok, close (under 6 dB of headroom) or clipping (any rail hit).
+- The three voice pages show Converter headroom, Rail hits · last 10 s and the
+  state, with the averages under the existing level tiles.
+- A **Find best gain** panel starts a bounded measurement of every tuner gain
+  step on the frequency being heard (29 steps, about a minute, audio paused),
+  returns to the gain that was set, and shows a chart, a table and a suggestion.
+  Drafts fill the RF gain selector only; Apply receiver settings is unchanged.
+- New receiver action `gain_sweep`; new module `services/radio/sdr_radio/measure.py`;
+  new page script `web/static/gain.js`. No new container, permission, dependency,
+  stored file or database change.
+
+Read [operations](operations/gain.md),
+[ADR 0007](decisions/0007-converter-headroom-and-gain-measurement.md) and the
+[test record](testing/2026-12-09-gain-measurement.md).
+
+Checks, all on the workstation with synthetic data: `make test` (lint and 54
+tests), `make test-gain` and `make test-waterfall` in Chromium, Firefox and
+WebKit, `make check` and whitespace checks pass. A replay through the real AM
+DSP with a modelled front end returned the gain its parameters predict. The
+software tests now run here: Python 3.14 was installed for this user with uv,
+and the matching Playwright browsers were downloaded. Nothing else on the
+workstation was changed.
+
+Not done, and not to be assumed: the ARM64 image build; step timing, CPU use and
+status size on BOATPI5; any measurement on a real signal; physical Safari, iPhone
+or TV browsers. The plan calls for one measurement on ATIS and one on a weather
+channel **with the owner present**.
+
+Next: the owner decides when to deploy 0.7.0. Then item 2 (squelch detector),
+item 3 (AM audio) and item 4 (FM de-emphasis), one at a time. The parent
+repository's summary was not changed, because the deployed state is unchanged.
+
 ## Claude review and proposed upgrade plan — 2026-12-09
 
 The owner asked Claude to review the project and the receiver design, and to
@@ -7,10 +54,10 @@ explain RF gain, clipping and static on the aircraft band. The findings, the
 evidence and a proposed plan are in
 [CLAUDE REVIEW](../CLAUDE%20REVIEW/README.md): read
 [REVIEW.md](../CLAUDE%20REVIEW/REVIEW.md) and
-[CLAUDE-UPGRADE.md](../CLAUDE%20REVIEW/CLAUDE-UPGRADE.md). **Nothing in that plan
-is implemented.** The owner will choose what to build; the recommended first
-release is the converter-headroom readout with a gain sweep, plus the squelch
-detector fix.
+[CLAUDE-UPGRADE.md](../CLAUDE%20REVIEW/CLAUDE-UPGRADE.md). At the time of the
+review nothing in that plan was implemented; item 1 has since been built in
+source, as recorded above. The recommended first release is the
+converter-headroom readout with a gain sweep, plus the squelch detector fix.
 
 This was a review only. No application code, image, deployment, receiver
 setting, host configuration or service was changed. BOATPI5 was read over SSH:

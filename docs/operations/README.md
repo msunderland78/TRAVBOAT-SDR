@@ -1,5 +1,7 @@
 # Operations records
 
+Source 0.7.0, **not deployed**: [converter headroom and gain measurement](gain.md).
+
 Current Aircraft milestone: [Aircraft operations](aircraft.md).
 
 Current Weather milestone: [Weather operations](weather.md).

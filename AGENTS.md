@@ -1,5 +1,41 @@
 # Working on TRAVBOAT-SDR
 
+## Upgrade work in progress — 2026-12-09
+
+The owner selected items 1–4 of the
+[Claude upgrade plan](CLAUDE%20REVIEW/CLAUDE-UPGRADE.md), to be built one at a
+time; items 5–7 await discussion. **Item 1 is implemented in source as API/radio
+0.7.0 and is not deployed.** BOATPI5 still runs `calibration-20261206`, API/radio
+0.6.0. Deploy only when the owner asks, as a new named release with the previous
+selectors kept; the first measurements on ATIS and a weather channel are to be
+made with the owner present. Offline tests with synthetic signals are not
+evidence of reception.
+
+Item 1 adds a converter readout (headroom, rail hits, OK / close / clipping,
+two-second averages) and a bounded **gain measurement** to the three voice
+pages. Preserve these rules:
+
+- The measurement is explicit, runs only during single-frequency listening
+  under the existing controller/revision/age checks, and never extends the
+  listening timer. Stop, any new task, timer expiry and recovery end it.
+- It never changes the operator's gain setting. Step gains go to the tuner only;
+  the stored setting is what every exit path returns to. Settings sent with the
+  request are ignored.
+- Audio is not delivered while it runs and the page says so.
+- The result is a suggestion. A draft only fills the RF gain selector; **Apply
+  receiver settings** remains the only way to change gain. Steps with any rail
+  hit are never suggested. Without a steady signal the result is labelled
+  *noise floor only*.
+- Averages, holds and the converter state are computed in the receiver so every
+  browser shows the same thing. The chart and table are display only.
+
+Read [gain operations](docs/operations/gain.md),
+[ADR 0007](docs/decisions/0007-converter-headroom-and-gain-measurement.md) and the
+[test record](docs/testing/2026-12-09-gain-measurement.md). Run `make test` and
+`make test-gain` when changing this behavior. The owner's later reports about
+the fitted FM filter and ferrite chokes are in the [handoff](docs/handoff.md);
+the stopping-point text below predates them.
+
 ## Owner stopping point — 2026-12-06
 
 The owner confirms aviation radio is now working and is stopping for today.
@@ -399,6 +435,7 @@ Run `make check` and `git diff --check`. These check scaffold structure, referen
 integrity, JSON, documentation links and exclusions; they do not test hardware
 or comprehensively scan for secrets. Run `make test` for API tests/lint; use the
 explicit browser smoke runner and validate affected Compose/NGINX configuration.
+`make test-waterfall` and `make test-gain` are offline three-engine page checks.
 Playwright WebKit is not physical Safari/iOS acceptance.
 Record actual tests and limitations in `docs/testing/`; do not claim reception,
 browser/audio/decoder success or Pi deployment without performing it.

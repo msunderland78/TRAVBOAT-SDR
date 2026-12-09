@@ -309,6 +309,25 @@ stale data is labeled history. This uses existing ~1 Hz FFT snapshots at 1.5 kHz
 display spacing, not continuous IQ capture; higher-resolution/denser waterfall
 streaming remains a future enhancement. Display controls must not affect RF/audio.
 
+### Converter readout and gain measurement — 2026-12-09
+
+Source version 0.7.0, not deployed. Under the confirmed frequency the three
+voice pages add a second row of tiles: **Converter headroom**, **Rail hits ·
+last 10 s** and a **Converter** state (OK, Close to limit, Clipping) shown as a
+colored dot with its word, never color alone. The existing level tiles gain a
+two-second average and the noise floor.
+
+A **Find best gain** panel sits above the waterfall. **Measure gain steps**
+starts a bounded measurement on the frequency being heard; the badge reads GAIN
+TEST and the page states that audio is paused. The result has a headline
+(a suggested gain, or *noise floor only*), one chart on a single dB axis with
+two series (signal above noise; noise floor above the converter's own floor),
+crosses and shading where steps clipped, marks for the set and suggested gains,
+a pointer readout, and a table with one row per step. **Use … as draft** and the
+row **Draft** buttons fill the RF gain selector only; Apply receiver settings is
+the single control that changes gain. The chart is a display: it does not tune.
+See [operations](operations/gain.md).
+
 ## 5. FM Radio
 
 **Owner requirement:** broadcast entertainment and news.

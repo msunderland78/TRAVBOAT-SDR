@@ -1,5 +1,9 @@
 # Roadmap
 
+**2026-12-09:** the owner selected items 1–4 of the
+[Claude upgrade plan](../CLAUDE%20REVIEW/CLAUDE-UPGRADE.md), one at a time. Item 1
+is in source as API/radio 0.7.0 and is not deployed; see the M section below.
+
 **Owner pause, 2026-12-06:** stopping for today with aviation reception working.
 Resume only the next selected task; this backlog does not schedule unattended work.
 FM filter purchased, expected this week; model/installation/evaluation pending.
@@ -90,6 +94,12 @@ Marine Weather remains a priority; no preceding navigation tab must be completed
 - [ ] Complete broader aircraft coverage and remaining physical-browser/operational gates.
 - [ ] Identify and evaluate the owner-purchased FM filter after it arrives; record matched before/after observations, without assuming its type or benefit.
 - [x] Owner-selected fixed 8 kHz AM profile, applied PPM feedback and explicit RTL AGC off/manual-gain trial.
+- [x] Upgrade item 1, source only (API/radio 0.7.0): converter headroom and rail-hit readout, two-second averages and a bounded gain-step measurement with a suggested gain on the three voice pages; tested offline with synthetic signals.
+- [ ] Deploy 0.7.0 when the owner asks; check step timing, CPU and status size on BOATPI5; measure ATIS and a weather channel with the owner present.
+- [ ] Upgrade item 2: squelch detector fix.
+- [ ] Upgrade item 3: AM audio improvements.
+- [ ] Upgrade item 4: FM de-emphasis.
+- [ ] Upgrade items 5–7 (two-stage decimation, several channels from one capture, rolling log): discuss with the owner before any work.
 - [ ] Add separately verified 8.33 kHz channel mapping and adjustable AM filters.
 - [ ] Evaluate optional adjustable voice DNR with Off/A–B comparison and weak-speech evidence; noise blanker is a separate impulse-noise feature.
 - [ ] Evaluate audio leveling controls separately from hardware RF AGC.

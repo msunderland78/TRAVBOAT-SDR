@@ -118,3 +118,48 @@ def test_aircraft_pack_page_and_am_status(configured):
         preset={'module':'aircraft-voice','name':'Test DCA','frequency_hz':119100000,'mode':'AM'}
         assert client.post('/api/v1/presets',json=preset,headers=auth).status_code==201
         assert 'Test DCA' in client.get('/aircraft-voice').text
+
+
+def test_gain_measurement_command_page_and_observation(configured):
+    import time
+    from sdrapp.receiver_status import Observation
+    from test_receiver_status import IDENTITY
+    old_app, _ = configured
+    app = create_app(replace(old_app.state.settings, radio_socket=Path('/unused-test.sock')))
+    requests = []
+    async def request(payload):
+        if payload['kind'] == 'command':
+            requests.append(payload)
+        return {'ok': True}
+    app.state.radio.request = request
+    body = {'request_id': 'gain-measure-test', 'module': 'aircraft-voice', 'action': 'gain_sweep',
+            'expected_revision': 3, 'boot_id': 'fixture-boot', 'client_id': 'fixture-browser'}
+    with TestClient(app, base_url=ORIGIN) as client:
+        sign_in(client, 'viewer')
+        assert client.post('/api/v1/receiver/commands', json=body, headers=headers(client)).status_code == 403
+        client.post('/api/v1/logout', headers=headers(client))
+        sign_in(client)
+        auth = headers(client)
+        assert client.post('/api/v1/receiver/commands', json={**body, 'module': 'fm-radio'},
+                           headers=auth).status_code == 501
+        assert client.post('/api/v1/receiver/commands', json={**body, 'action': 'gain'},
+                           headers=auth).status_code == 422
+        assert not requests
+        assert client.post('/api/v1/receiver/commands', json=body, headers=auth).status_code == 200
+        assert requests[-1]['action'] == 'gain_sweep' and requests[-1]['module'] == 'aircraft-voice'
+        assert requests[-1]['operator'] == 'operator' and len(requests[-1]['controller']) == 64
+        for route in ['marine-vhf', 'marine-weather', 'aircraft-voice']:
+            page = client.get('/' + route).text
+            assert 'data-vhf-action="gain_sweep"' in page and 'id="gain-sweep-chart"' in page
+            assert 'id="vhf-converter"' in page and 'Rail hits · last 10 s' in page
+            assert '/static/gain.js?v=' in page
+            assert 'It never changes your gain setting' in page
+        assert 'gain-panel' not in client.get('/fm-radio').text
+    observed = Observation.model_validate(dict(
+        state='scanning', reason='test', observed_at=time.time(), identity=IDENTITY,
+        opened_at=time.time(), open_attempts=1, backend_version='test', driver_revision='test',
+        bias_policy='off', acquisition_enabled=True, mode='AM', task='aircraft-voice',
+        gain_sweep={'state': 'running', 'results': [], 'steps': 2},
+        metrics={'converter_state': 'ok', 'adc_headroom_db': 12.0})).model_dump()
+    assert observed['gain_sweep']['state'] == 'running'
+    assert observed['metrics']['adc_headroom_db'] == 12.0

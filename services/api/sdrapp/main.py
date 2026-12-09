@@ -382,7 +382,7 @@ def create_app(settings: Settings | None = None):
             raise HTTPException(403, "Operator access is required")
         if body.module not in BY_ID:
             raise HTTPException(422, "Unknown section")
-        if not settings.radio_socket or body.module not in LIVE_VOICE_MODULES or body.action not in {"tune", "scan", "seek", "compare", "stop", "settings", "resume"}:
+        if not settings.radio_socket or body.module not in LIVE_VOICE_MODULES or body.action not in {"tune", "scan", "seek", "compare", "stop", "settings", "resume", "gain_sweep"}:
             raise HTTPException(501, "Live receiver control is under construction. No radio command was executed.")
         if not 8 <= len(body.client_id) <= 80:
             raise HTTPException(422, "Missing browser controller identity")

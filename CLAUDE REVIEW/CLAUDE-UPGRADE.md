@@ -3,8 +3,10 @@
 Date: 2026-12-09. Author: Claude (Anthropic), for the owner's decision.
 Baseline: release `calibration-20261206`, API/radio 0.6.0, commit `6c4baf5`.
 
-**Status: proposed. Nothing in this plan is implemented, deployed or scheduled.**
-The owner selects which items to build and in what order. The findings behind
+**Status, 2026-12-09:** the owner selected items 1–4, to be built one at a time,
+and will discuss items 5–7 afterwards. **Item 1 is implemented in source
+(API/radio 0.7.0) and tested offline; it is not deployed.** Items 2–4 are not
+started. Nothing in this plan is running on BOATPI5. The findings behind
 each item are in [REVIEW.md](REVIEW.md); the measurements are in
 [evidence/](evidence/README.md).
 
@@ -97,6 +99,26 @@ one sweep on ATIS and one on a weather channel with the owner present.
 
 **Risk and rollback.** The sweep interrupts listening for about a minute; it is
 explicit, labelled and cancellable. Rollback is the previous release selectors.
+
+**Status: built in source, 2026-12-09; not deployed.** See
+[operations](../docs/operations/gain.md),
+[ADR 0007](../docs/decisions/0007-converter-headroom-and-gain-measurement.md) and
+the [test record](../docs/testing/2026-12-09-gain-measurement.md). Details settled
+while building:
+
+- Each step is 0.3 s of settling and 1.5 s of measurement; 29 steps take about a
+  minute. The action needs about 69 seconds of listening time left.
+- The noise floor is published on the channel's own scale, so signal above
+  noise is averaged over the whole measurement and not read from single blocks.
+- "Noise floor only" results still carry a suggestion: the lowest gain whose
+  noise floor stands 10 dB above the converter's own floor. With a steady signal
+  the rule is the one above.
+- A signal is treated as steady only if it is present at every step after it
+  first appears and its changes between steps are explainable by the gain step.
+- Every table row has a Draft button, so any measured gain can be tried.
+- Receiver tests, the known-answer replay and the three-engine browser check
+  pass on the workstation. The two BOATPI5 measurements with the owner present
+  are still owed.
 
 ## Item 2 — Squelch detector fix
 

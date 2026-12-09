@@ -33,3 +33,29 @@
 #vhf-waterfall{width:100%;height:320px;display:block;border-radius:8px;background:#07101e}.waterfall-controls{display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin:14px 0}.waterfall-controls label{flex:1 1 160px;margin:0;min-width:0}.waterfall-controls button{flex:0 1 auto}.waterfall-legend{display:flex;gap:10px;align-items:center;margin:12px 0;font-size:.75rem;color:var(--muted)}.waterfall-scale{height:10px;flex:1;border-radius:3px;background:linear-gradient(to right,rgb(7,16,30),rgb(22,43,109),rgb(24,157,185),rgb(245,205,73),rgb(255,248,231))}
 
 .waterfall-panel #vhf-spectrum{height:240px;touch-action:manipulation;cursor:crosshair}.waterfall-panel .panel-title{flex-wrap:wrap}
+
+/* Converter headroom tiles and the gain-step measurement. Status is a dot plus words, never color alone. */
+.vhf-metrics small{font-size:.6875rem;color:var(--muted);overflow-wrap:anywhere}
+.vhf-converter{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
+.vhf-converter+p{margin-top:16px}
+.converter-state::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:#5f7285}
+.vhf-converter[data-converter=ok] .converter-state::before{background:#0aac23}
+.vhf-converter[data-converter=close] .converter-state::before{background:#fbb315}
+.vhf-converter[data-converter=clipping] .converter-state::before{background:#dc3c3d}
+.gain-panel>button{margin-top:6px}
+.gain-headline{font-size:1.0625rem;margin:18px 0 6px}
+.gain-chart-title{margin:18px 0 0}
+#gain-sweep-chart{width:100%;height:260px;display:block;border-radius:8px;background:#07101e;cursor:crosshair;touch-action:pan-y}
+.chart-legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0 10px;font-size:.75rem;color:var(--muted)}
+.chart-legend span{display:inline-flex;align-items:center;gap:7px}
+.chart-legend i{display:inline-block;width:18px;border-top:2px solid}
+.chart-legend .key-signal{border-color:#338ced}
+.chart-legend .key-noise{border-color:#e76624}
+.chart-legend .key-rail{color:#dc3c3d;font-weight:700}
+.gain-table{max-height:330px;margin-top:6px}
+.gain-table th{position:sticky;top:0;background:#0d1e30}
+.gain-table td,.gain-table th{white-space:nowrap}
+.gain-table tr[data-mark] td{background:#12304a}
+.gain-table tr[data-mark=suggested] td:first-child{font-weight:700}
+.gain-table button{min-height:36px;padding:5px 12px}
+@media(max-width:980px){.vhf-workspace .tuning-main>article:nth-child(n+4){order:3}}

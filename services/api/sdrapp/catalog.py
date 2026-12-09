@@ -217,7 +217,10 @@ class ReceiverCommand(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     request_id: str = Field(min_length=8, max_length=80)
     module: str
-    action: Literal["tune", "scan", "seek", "compare", "stop", "capture", "decode", "settings", "resume"]
+    action: Literal[
+        "tune", "scan", "seek", "compare", "stop", "capture", "decode", "settings", "resume",
+        "gain_sweep",
+    ]
     expected_revision: int = Field(ge=0)
     frequency_hz: int | None = Field(default=None, ge=100000, le=2000000000)
     boot_id: str = Field(default="", max_length=80)

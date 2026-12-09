@@ -5,6 +5,16 @@ all eleven routes, preset isolation/validation, persistence, unavailable radio,
 stale USB observations and WebSocket checks. These tests use temporary databases
 and synthetic metadata; they do not contact BOATPI5 or open the dongle.
 
+`make test-waterfall` and `make test-gain` are offline page checks in Chromium,
+Firefox and WebKit; install the browsers first with
+`uv run playwright install chromium firefox webkit`. The waterfall check loads
+the panel with fixture snapshots. The gain check serves the real website on a
+loopback port with a temporary database, feeds it receiver observations made by
+the real engine and DSP from a modelled front end, and records commands instead
+of sending them to a receiver. `--output DIR` saves screenshots. Neither contacts
+BOATPI5, opens USB or proves reception. See the
+[gain record](../docs/testing/2026-12-09-gain-measurement.md).
+
 For an explicitly selected running deployment, install Playwright's browsers
 with `uv run playwright install chromium firefox webkit`, then run:
 

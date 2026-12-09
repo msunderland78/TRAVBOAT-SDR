@@ -42,6 +42,19 @@ Squelch changes require **Apply receiver settings**; when another browser owns
 control, **Take control & apply settings** keeps the current frequency and timer.
 The applied value and unapplied selection are shown separately (API/radio 0.6.0).
 
+**Next version, in source only (API/radio 0.7.0, not yet on BOATPI5).** The
+three voice pages gain a **converter readout**: headroom in dB, rail hits
+(clipping) over the last 10 seconds and an OK / Close to limit / Clipping state,
+with two-second averages beside the level and above-noise figures. A new
+**Find best gain** panel measures every tuner gain step on the frequency being
+heard, for about a minute with audio paused, then returns to the gain that was
+set. It shows a chart and a table and suggests a gain. Nothing changes until you
+choose a draft and press Apply receiver settings. This is the first item of the
+[Claude upgrade plan](CLAUDE%20REVIEW/CLAUDE-UPGRADE.md). It has been tested on
+the workstation with synthetic signals only; no measurement has run on the real
+dongle. See [gain operations](docs/operations/gain.md) and the
+[test record](docs/testing/2026-12-09-gain-measurement.md).
+
 Weather now adds all seven NOAA carriers, direct/preset listening, scan/seek,
 open-squelch diagnosis and a bounded comparison that tunes the strongest measured
 carrier. The first upstairs comparison favors **162.450 MHz (WX5)**, followed by
@@ -360,6 +373,8 @@ uv sync --frozen --python 3.14
 PYTHONPATH=services/api uv run python -m sdrapp.admin create-user --username developer
 PYTHONPATH=services/api uv run uvicorn sdrapp.main:create_app --factory --host 127.0.0.1 --port 9080
 make test
+make test-waterfall   # offline browser check of the waterfall, three engines
+make test-gain        # offline browser check of the converter readout and gain measurement
 ```
 
 The default development origin is `http://127.0.0.1:9080`; HTTP is permitted only

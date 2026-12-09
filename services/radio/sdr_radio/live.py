@@ -16,6 +16,16 @@ from .__main__ import Receiver, atomic_write
 from .calibration import load_calibration, save_calibration
 from .device import Device, DeviceError
 from .dsp import NFM, AM
+from .measure import (
+    SWEEP_MEASURE_SECONDS,
+    SWEEP_SETTLE_SECONDS,
+    LevelWindow,
+    quantization_floor_dbfs,
+    recommend_gain,
+    step_block,
+    summarize_step,
+    sweep_seconds,
+)
 
 
 class CommandError(Exception):
@@ -57,6 +67,7 @@ class LiveReceiver(Receiver):
             queue_dropped_samples=0,
             acquisition_enabled=False,
             weather_comparison=None,
+            gain_sweep=None,
         )
         self.owner_key = None
         self.clients = set()
@@ -70,6 +81,8 @@ class LiveReceiver(Receiver):
         self.settle_until = 0
         self.ends_at = 0
         self.scan = None
+        self.sweep = None
+        self.levels = None
         self.gain_db = None
         self.ppm = calibration_ppm
         self.squelch_db = 6
@@ -78,8 +91,12 @@ class LiveReceiver(Receiver):
         self.fatal_error = None
 
     def snapshot(self):
+        metrics = self.data.get("metrics")
+        if metrics and self.levels:
+            metrics = {**metrics, **self.levels.summary(self.clock())}
         return {
             **self.data,
+            "metrics": metrics,
             "observed_at": time.time(),
             "uptime_seconds": round(self.clock() - self.started),
             "history": list(self.history),
@@ -99,10 +116,12 @@ class LiveReceiver(Receiver):
 
     def stop_task(self, reason="Receiver stopped by operator."):
         self.interrupt_comparison()
+        self.interrupt_gain_sweep()
         if self.device:
             self.device.stop()
         self.flush_audio()
         self.dsp = None
+        self.levels = None
         self.scan = None
         self.owner_key = None
         self.data.update(
@@ -127,11 +146,101 @@ class LiveReceiver(Receiver):
         if comparison and comparison["state"] == "running":
             comparison.update(state="interrupted", ended_at=time.time())
 
+    def interrupt_gain_sweep(self):
+        record = self.data.get("gain_sweep")
+        if record and record["state"] == "running":
+            record.update(state="interrupted", ended_at=time.time(), current_gain_db=None)
+        self.sweep = None
+
+    def start_gain_sweep(self, hz):
+        """Measure every reported gain step on the confirmed carrier, then restore.
+
+        The operator's gain setting (self.gain_db) is never changed here; each step
+        is applied to the tuner only, and every exit path tunes with self.gain_db.
+        """
+        steps = sorted(set(self.data["identity"]["gain_steps_db"]))
+        bandwidth = getattr(self.dsp, "noise_bandwidth_hz", self.data["rf_bandwidth_hz"])
+        self.sweep = {"steps": steps, "index": 0, "hz": hz, "blocks": [], "next_at": 0}
+        self.data["gain_sweep"] = {
+            "state": "running",
+            "started_at": time.time(),
+            "ended_at": None,
+            "task": self.data["task"],
+            "frequency_hz": hz,
+            "mode": self.data["mode"],
+            "restore_gain_db": self.gain_db,
+            "ppm": self.ppm,
+            "steps": len(steps),
+            "gain_min_db": steps[0],
+            "gain_max_db": steps[-1],
+            "step_seconds": SWEEP_MEASURE_SECONDS,
+            "noise_bandwidth_hz": round(bandwidth),
+            "ideal_floor_dbfs": round(quantization_floor_dbfs(bandwidth), 1),
+            "current_gain_db": steps[0],
+            "results": [],
+            "recommendation": None,
+        }
+        self.gain_sweep_step()
+
+    def gain_sweep_step(self):
+        sweep, record = self.sweep, self.data["gain_sweep"]
+        gain = sweep["steps"][sweep["index"]]
+        self.flush_audio()
+        self.device.start(sweep["hz"], gain, self.ppm)
+        self.dsp = AM() if record["mode"] == "AM" else NFM()
+        self.levels = LevelWindow()
+        now = self.clock()
+        self.last_sample = now
+        self.settle_until = now + SWEEP_SETTLE_SECONDS
+        sweep.update(blocks=[], next_at=self.settle_until + SWEEP_MEASURE_SECONDS)
+        record["current_gain_db"] = gain
+        restore = (
+            "automatic gain" if self.gain_db is None else f"{self.gain_db:.1f} dB"
+        )
+        self.data.update(
+            state="scanning",
+            metrics=None,
+            rtl_agc=False,
+            tuner_agc=False,
+            reason=(
+                f"Measuring gain step {sweep['index'] + 1} of {len(sweep['steps'])} "
+                f"({gain:.1f} dB); audio is paused. The receiver returns to {restore} "
+                "when the measurement ends."
+            ),
+        )
+
+    def gain_sweep_measure(self, now, metrics, samples):
+        sweep, record = self.sweep, self.data["gain_sweep"]
+        block = step_block(metrics, samples)
+        if block:
+            sweep["blocks"].append(block)
+        if now < sweep["next_at"]:
+            return
+        gain = sweep["steps"][sweep["index"]]
+        record["results"].append({**summarize_step(gain, sweep["blocks"]), "at": time.time()})
+        sweep["index"] += 1
+        if sweep["index"] < len(sweep["steps"]):
+            self.gain_sweep_step()
+            return
+        record.update(
+            state="complete",
+            ended_at=time.time(),
+            current_gain_db=None,
+            recommendation=recommend_gain(record["results"], record["noise_bandwidth_hz"]),
+        )
+        self.sweep = None
+        self.tune(sweep["hz"])
+        self.data["reason"] = (
+            "Gain measurement complete; listening again at the gain that was set before. "
+            "Nothing was changed. Review the result before applying a different gain."
+        )
+
     def tune(self, hz):
         self.flush_audio()
         self.device.start(hz, self.gain_db, self.ppm)
         mode = "AM" if self.data["task"] == "aircraft-voice" else "NFM"
         self.dsp = AM() if mode == "AM" else NFM()
+        self.levels = LevelWindow()
         self.last_sample = self.clock()
         self.settle_until = self.clock() + 0.15
         self.data.update(
@@ -186,7 +295,9 @@ class LiveReceiver(Receiver):
         ):
             raise CommandError(409, "Receiver command expired")
         action, module = c.get("action"), c.get("module")
-        if action not in {"tune", "scan", "seek", "compare", "stop", "settings", "resume"} or module not in {
+        if action not in {
+            "tune", "scan", "seek", "compare", "stop", "settings", "resume", "gain_sweep"
+        } or module not in {
             "marine-vhf",
             "marine-weather",
             "aircraft-voice",
@@ -195,9 +306,15 @@ class LiveReceiver(Receiver):
         if action == "compare" and module != "marine-weather":
             raise CommandError(422, "Channel comparison is available for weather radio")
         if action in {"settings", "resume"} and (
-            self.data["task"] != module or (self.scan and self.scan.get("compare"))
+            self.data["task"] != module or (self.scan and self.scan.get("compare")) or self.sweep
         ):
             raise CommandError(409, "Stop or finish the current task before changing these settings")
+        if action == "gain_sweep" and self.sweep:
+            raise CommandError(409, "A gain measurement is already running. Stop receiver cancels it.")
+        if action == "gain_sweep" and (not self.dsp or self.data["task"] != module or self.scan):
+            raise CommandError(
+                409, "Start reception on one frequency in this section before measuring gain steps"
+            )
         if not isinstance(c.get("controller"), str) or len(c["controller"]) != 64:
             raise CommandError(422, "Invalid controller identity")
         if (
@@ -221,6 +338,15 @@ class LiveReceiver(Receiver):
                 if action in {"tune", "scan", "seek", "compare"}
                 else self.data["frequency_hz"]
             )
+            if action == "gain_sweep":
+                # A measurement keeps every applied setting; drafts in the request are ignored.
+                c = {
+                    **c,
+                    "squelch_db": self.squelch_db,
+                    "gain_db": self.gain_db,
+                    "ppm": self.ppm,
+                    "duration_seconds": self.data["duration_seconds"],
+                }
             if not frequency_valid(hz, module):
                 hint = {
                     "marine-weather": "Choose one of the seven weather carriers from 162.400 to 162.550 MHz.",
@@ -281,8 +407,19 @@ class LiveReceiver(Receiver):
                 raise CommandError(409, "There is no scan to resume")
             if action == "settings" and not self.dsp:
                 raise CommandError(409, "Start a listening task before applying receiver settings")
+            if action == "gain_sweep":
+                if not self.data["identity"]["gain_steps_db"]:
+                    raise CommandError(409, "This tuner reports no manual gain steps to measure")
+                needed = sweep_seconds(len(set(self.data["identity"]["gain_steps_db"])))
+                if self.ends_at - self.clock() < needed + 5:
+                    raise CommandError(
+                        409,
+                        f"A gain measurement needs about {round(needed)} seconds of listening "
+                        "time. Start reception again, then measure.",
+                    )
             self.gain_db, self.ppm, self.squelch_db = gain, ppm, squelch
             self.interrupt_comparison()
+            self.interrupt_gain_sweep()
             if action == "compare":
                 self.data["weather_comparison"] = {
                     "state": "running", "started_at": time.time(), "ended_at": None,
@@ -297,12 +434,15 @@ class LiveReceiver(Receiver):
             if action == "resume":
                 self.scan["index"] = (self.scan["index"] + 1) % len(self.scan["frequencies"])
                 hz = self.scan["frequencies"][self.scan["index"]]
-            elif action != "settings":
+            elif action not in {"settings", "gain_sweep"}:
                 self.scan = new_scan
                 self.ends_at = self.clock() + duration
                 self.data["duration_seconds"] = duration
                 self.started_samples = self.device.sample_count
-            self.tune(hz)
+            if action == "gain_sweep":
+                self.start_gain_sweep(hz)
+            else:
+                self.tune(hz)
             if ppm != self.data["calibration_ppm"] or self.data["calibration_error"]:
                 try:
                     save_calibration(self.calibration_path, self.serial, ppm)
@@ -347,6 +487,11 @@ class LiveReceiver(Receiver):
             metrics=metrics,
         )
         if now < self.settle_until:
+            return
+        if self.levels:
+            self.levels.add(now, metrics, len(raw))
+        if self.sweep:
+            self.gain_sweep_measure(now, metrics, len(raw))
             return
         if self.scan and self.scan.get("compare"):
             scan = self.scan

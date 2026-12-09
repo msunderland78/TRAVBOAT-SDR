@@ -66,7 +66,7 @@ function renderReceiver(state) {
   const r=state.receiver, id=r.identity, host=state.inventory_stale?{}:(state.inventory?.host||{});
   const usb=state.inventory_stale?null:state.inventory?.usb?.[0];
   const labels={idle:'Connected · idle',starting:'Starting',absent:'Receiver disconnected',busy:'Receiver busy',permission_denied:'USB permission denied',ambiguous:'Ambiguous USB identity',error:'Receiver error',stopped:'Receiver stopped',backend_stale:'Receiver status stale',backend_unavailable:'Receiver service unavailable',not_configured:'Receiver not configured'};
-  const title=({receiving:'Connected · receiving',scanning:'Connected · scanning',holding:'Connected · holding'}[r.state])||labels[r.state]||'Receiver unavailable';
+  const title=(r.state==='scanning'&&r.gain_sweep?.state==='running'?'Connected · measuring gain steps':{receiving:'Connected · receiving',scanning:'Connected · scanning',holding:'Connected · holding'}[r.state])||labels[r.state]||'Receiver unavailable';
   const opened=['idle','receiving','scanning','holding'].includes(r.state);
   setText('usb-state',title);setText('usb-detail',r.reason);
   setText('receiver-badge',title);$('#receiver-badge').classList.toggle('positive',opened);

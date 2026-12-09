@@ -7,6 +7,9 @@ Unix socket carries validated commands/PCM to the receiver; one FFmpeg encoder
 shares live MP3 with up to four authenticated listeners.
 
 `radio/sdr_radio` owns the exact USB receiver, live identity/status, bounded NFM
-acquisition/DSP, scan/seek and task arbitration. It has no network. `jobs/` remains
+acquisition/DSP, scan/seek and task arbitration. `measure.py` holds the level
+averages, converter holds and gain-measurement arithmetic
+([ADR 0007](../docs/decisions/0007-converter-headroom-and-gain-measurement.md)).
+It has no network. `jobs/` remains
 a future offline worker. Read [VHF operations](../docs/operations/vhf.md) and
 [ADR 0004](../docs/decisions/0004-vhf-acquisition-and-audio.md).
