@@ -1,6 +1,7 @@
 # Operations records
 
 Source 0.7.0, **not deployed**: [converter headroom and gain measurement](gain.md).
+Source 0.8.0, **not deployed**: [squelch](squelch.md).
 
 Current Aircraft milestone: [Aircraft operations](aircraft.md).
 

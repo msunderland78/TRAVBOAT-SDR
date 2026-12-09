@@ -127,11 +127,12 @@ def test_scan_hold_resume_seek_and_epoch_queue_flush(engine):
     class DSP:
         opened = False
 
-        def process(self, raw, threshold):
+        def process(self, raw, threshold, settling=False):
             return b"pcm", {
                 "squelch_open": self.opened,
                 "signal_dbfs": -30.0,
                 "above_noise_db": 12.0 if self.opened else 0.0,
+                "squelch_level_db": 12.0 if self.opened else 0.0,
             }
 
     dsp = DSP()
@@ -221,6 +222,9 @@ def test_nfm_recovers_tone_squelches_noise_and_limits_audio():
     noise = np.clip(rng.normal(127.5, 5, BLOCK_BYTES), 0, 255).astype(np.uint8)
     for _ in range(4):
         pcm, metric = dsp.process(noise.tobytes(), 6)
+    assert metric["squelch_open"] and metric["above_noise_db"] < 2  # held open for 0.4 s
+    for _ in range(20):
+        pcm, metric = dsp.process(noise.tobytes(), 6)
     assert not metric["squelch_open"] and np.max(abs(np.frombuffer(pcm, dtype="<i2"))) == 0
 
 
@@ -284,7 +288,7 @@ def test_weather_comparison_measures_all_carriers_and_can_be_cancelled(engine):
         rx.command(command(rx, module="marine-weather", action="compare", frequency_hz=162550000,
                            squelch_db=0, duration_seconds=30))
     class MetricDSP:
-        def process(self, raw, squelch):
+        def process(self, raw, squelch, settling=False):
             score = 20.0 if rx.data["frequency_hz"] == 162450000 else 5.0
             return b"pcm", {"signal_dbfs": -35.0, "above_noise_db": score, "squelch_open": True}
     start()
@@ -362,7 +366,7 @@ def test_am_recovers_modulation_with_offset_and_adjacent_channel():
     assert metric['squelch_open'] and metric['above_noise_db'] > 15
     # Noise must mute instead of passing stale samples from the previous carrier.
     noise = np.clip(rng.normal(127.5, 4, BLOCK_BYTES), 0, 255).astype(np.uint8)
-    for _ in range(5):
+    for _ in range(24):  # past the 0.4 s the gate stays open after a signal ends
         pcm, metric = dsp.process(noise.tobytes(), 10)
     assert not metric['squelch_open'] and not np.any(np.frombuffer(pcm, dtype='<i2'))
 

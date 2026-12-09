@@ -11,7 +11,7 @@
 <button id="vhf-start" class="primary" data-vhf-action="tune" {% if not vhf_available %}disabled{% endif %}>Start reception</button>
 <button id="vhf-takeover" data-vhf-action="tune" data-takeover="true" hidden>Take control &amp; tune</button>
 <button class="stop" data-vhf-action="stop" {% if not vhf_available %}disabled{% endif %}>Stop receiver</button>
-<hr><label>Squelch selection · <output id="vhf-squelch-value">{{ 'Open' if weather or aircraft else '6 dB above noise' }}</output><input id="vhf-squelch" type="range" min="0" max="30" step="1" value="{{ 0 if weather or aircraft else 6 }}" aria-describedby="vhf-settings-state"></label><p class="small muted">0 opens audio. Higher values suppress weaker signals. Move the slider, then apply below.</p>
+<hr><label>Squelch selection · <output id="vhf-squelch-value">{{ 'Open' if weather or aircraft else '6 dB above noise' }}</output><input id="vhf-squelch" type="range" min="0" max="30" step="1" value="{{ 0 if weather or aircraft else 6 }}" aria-describedby="vhf-settings-state"></label><p class="small muted">0 opens audio. Higher values suppress weaker signals. The gate closes 1.5 dB below the selected level and stays open 0.4 s after a signal ends. Move the slider, then apply below.</p>
 <label>RF gain<select id="vhf-gain"><option value="auto">Automatic tuner gain</option></select></label>
 <p id="vhf-gain-state" class="small muted">Numeric gain disables tuner AGC. RTL AGC is off during reception.</p>
 <label>Frequency calibration · ppm<input id="vhf-ppm" type="number" min="-100" max="100" step="1" value="0" aria-describedby="vhf-ppm-help"></label>

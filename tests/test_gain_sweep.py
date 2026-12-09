@@ -58,7 +58,8 @@ def make_engine(tmp_path, steps):
 
 def metrics_for(signal, noise, peak=-20.0, clipped=0):
     return {"signal_dbfs": signal, "noise_dbfs": noise, "squelch_open": True,
-            "above_noise_db": max(0.0, signal - noise), "adc_peak_dbfs": peak,
+            "above_noise_db": max(0.0, signal - noise),
+            "squelch_level_db": max(0.0, signal - noise), "adc_peak_dbfs": peak,
             "adc_rms_dbfs": peak - 12, "clipped_samples": clipped, "clipped_fraction": 0.0}
 
 
@@ -69,7 +70,7 @@ def fake_dsp(device, model):
         cutoff_hz = 4000
         noise_bandwidth_hz = 7305.2
 
-        def process(self, raw, squelch):
+        def process(self, raw, squelch, settling=False):
             return b"pcm", model(device.gain)
 
     return Fake

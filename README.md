@@ -42,8 +42,8 @@ Squelch changes require **Apply receiver settings**; when another browser owns
 control, **Take control & apply settings** keeps the current frequency and timer.
 The applied value and unapplied selection are shown separately (API/radio 0.6.0).
 
-**Next version, in source only (API/radio 0.7.0, not yet on BOATPI5).** The
-three voice pages gain a **converter readout**: headroom in dB, rail hits
+**Next versions, in source only (API/radio 0.7.0 and 0.8.0, not yet on
+BOATPI5).** In 0.7.0 the three voice pages gain a **converter readout**: headroom in dB, rail hits
 (clipping) over the last 10 seconds and an OK / Close to limit / Clipping state,
 with two-second averages beside the level and above-noise figures. A new
 **Find best gain** panel measures every tuner gain step on the frequency being
@@ -54,6 +54,16 @@ choose a draft and press Apply receiver settings. This is the first item of the
 the workstation with synthetic signals only; no measurement has run on the real
 dongle. See [gain operations](docs/operations/gain.md) and the
 [test record](docs/testing/2026-12-09-gain-measurement.md).
+
+Version 0.8.0 replaces the **squelch detector**, the plan's second item. The
+deployed detector reads 1.3 ms of every 21 ms and opens a 3 dB gate on noise
+about a hundred times a minute. The new one reads the whole block, smooths over
+about 100 ms, closes 1.5 dB below the setting and stays open 0.4 seconds after a
+signal ends. In offline tests noise alone never opened a gate set from 1 to 6 dB
+and weak steady carriers were no longer chopped. 0 still means always open, and
+squelch is still a draft until Apply. Until this is deployed, keep squelch at 6
+or higher, or 0. See [squelch operations](docs/operations/squelch.md) and the
+[test record](docs/testing/2026-12-09-squelch.md).
 
 Weather now adds all seven NOAA carriers, direct/preset listening, scan/seek,
 open-squelch diagnosis and a bounded comparison that tunes the strongest measured

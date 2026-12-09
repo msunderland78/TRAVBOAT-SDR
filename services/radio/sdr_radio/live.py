@@ -478,8 +478,9 @@ class LiveReceiver(Receiver):
         return result
 
     def process(self, raw):
-        pcm, metrics = self.dsp.process(raw, self.squelch_db)
         now = self.clock()
+        # The DSP is told about the settle so a retune transient cannot open the squelch.
+        pcm, metrics = self.dsp.process(raw, self.squelch_db, settling=now < self.settle_until)
         self.last_sample = now
         self.data.update(
             samples_acquired=self.device.sample_count - self.started_samples,
@@ -551,13 +552,14 @@ class LiveReceiver(Receiver):
             self.data["scan"] = {
                 k: self.scan[k] for k in ("frequencies", "index", "phase", "dwell", "hang", "seek")
             }
-        if metrics["above_noise_db"] >= max(3, self.squelch_db) and now - self.last_history_at >= 1:
+        # Activity uses the reading the squelch uses, so noise alone is not logged.
+        if metrics["squelch_level_db"] >= max(3, self.squelch_db) and now - self.last_history_at >= 1:
             self.history.appendleft(
                 {
                     "at": time.time(),
                     "frequency_hz": self.data["frequency_hz"],
                     "signal_dbfs": metrics["signal_dbfs"],
-                    "above_noise_db": metrics["above_noise_db"],
+                    "above_noise_db": metrics["squelch_level_db"],
                 }
             )
             self.last_history_at = now

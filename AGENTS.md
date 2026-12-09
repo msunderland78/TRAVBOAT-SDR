@@ -4,12 +4,13 @@
 
 The owner selected items 1–4 of the
 [Claude upgrade plan](CLAUDE%20REVIEW/CLAUDE-UPGRADE.md), to be built one at a
-time; items 5–7 await discussion. **Item 1 is implemented in source as API/radio
-0.7.0 and is not deployed.** BOATPI5 still runs `calibration-20261206`, API/radio
-0.6.0. Deploy only when the owner asks, as a new named release with the previous
-selectors kept; the first measurements on ATIS and a weather channel are to be
-made with the owner present. Offline tests with synthetic signals are not
-evidence of reception.
+time; items 5–7 await discussion. **Items 1 and 2 are implemented in source, as
+API/radio 0.7.0 and 0.8.0 in separate commits, and are not deployed.** BOATPI5
+still runs `calibration-20261206`, API/radio 0.6.0. Deploy only when the owner
+asks, as a new named release with the previous selectors kept; the first gain
+measurements on ATIS and a weather channel, and the squelch listening check on
+DCA Tower at 3 and 6, are to be made with the owner present. Offline tests with
+synthetic signals are not evidence of reception.
 
 Item 1 adds a converter readout (headroom, rail hits, OK / close / clipping,
 two-second averages) and a bounded **gain measurement** to the three voice
@@ -32,7 +33,21 @@ pages. Preserve these rules:
 Read [gain operations](docs/operations/gain.md),
 [ADR 0007](docs/decisions/0007-converter-headroom-and-gain-measurement.md) and the
 [test record](docs/testing/2026-12-09-gain-measurement.md). Run `make test` and
-`make test-gain` when changing this behavior. The owner's later reports about
+`make test-gain` when changing this behavior.
+
+Item 2 replaces the squelch detector (`dsp.Squelch`). Preserve these rules:
+
+- The channel reading and its noise reference come from the same whole block,
+  so broadband bursts cancel. Do not smooth them separately.
+- The gate opens at the setting, closes 1.5 dB below it and stays open 0.4 s
+  after the reading drops. 0 is always open. Squelch stays a draft until Apply.
+- Blocks taken during the retune settle reset the gate; a tuning transient must
+  not hold a scan. Scan and seek hold on the gate, and the activity history
+  uses the smoothed reading.
+- Until 0.8.0 is deployed the old advice stands: squelch 6 or higher, or 0.
+
+Read [squelch operations](docs/operations/squelch.md) and the
+[test record](docs/testing/2026-12-09-squelch.md). The owner's later reports about
 the fitted FM filter and ferrite chokes are in the [handoff](docs/handoff.md);
 the stopping-point text below predates them.
 

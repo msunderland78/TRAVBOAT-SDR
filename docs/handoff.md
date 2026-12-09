@@ -1,5 +1,37 @@
 # Session handoff
 
+## Upgrade item 2 in source: squelch detector — 2026-12-09
+
+**Item 2 is implemented in source as API/radio 0.8.0, in its own commit after
+item 1. It is not deployed**, and BOATPI5 was not contacted. Item 1 alone is the
+preceding commit, version 0.7.0, should the owner want to try them separately.
+
+What changed, in the radio service only: the squelch reading now covers the
+whole 21 ms block instead of its last 1.3 ms; it is smoothed over about 100 ms
+with clear changes followed at once; the gate closes 1.5 dB below the setting
+and stays open 0.4 s after a signal ends; blocks taken during a retune settle
+cannot open it. Scan and seek hold on the gate, and Recent activity uses the
+smoothed reading. The published **Above local noise** figure is the whole-block
+reading, and a new `squelch_level_db` metric carries the smoothed one. The page
+gains one sentence of help text. 0 remains always open; squelch remains a draft
+until Apply; defaults are unchanged.
+
+Read [operations](operations/squelch.md) and the
+[test record](testing/2026-12-09-squelch.md). On synthetic noise the old detector
+opened a 3 dB gate 93 times a minute in AM and the new one never did; weak
+steady carriers that the old detector muted for 8–46 % of the time were not
+muted at all. Two existing tests were changed on purpose for the hang time.
+
+Checks on the workstation: `make test` (65 tests), `make test-gain`,
+`make test-waterfall`, `make check` and whitespace checks pass.
+
+Not done: anything on BOATPI5, real noise or interference, and the owner's
+listening on DCA Tower at squelch 3 and 6. The advice for the deployed 0.6.0
+stays squelch 6 or higher, or 0.
+
+Next: item 3 (AM audio), which needs the owner's decision about IQ recordings,
+then item 4 (FM de-emphasis).
+
 ## Upgrade item 1 in source: converter readout and gain measurement — 2026-12-09
 
 After the review below, the owner selected items 1–4 of the

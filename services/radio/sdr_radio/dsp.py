@@ -5,11 +5,55 @@ All levels are relative digital levels, never calibrated field strength.
 """
 
 import numpy as np
-from scipy import signal
+from scipy import signal, special
 
 IQ_RATE = 1536000
 AUDIO_RATE = 24000
 BLOCK_BYTES = 65536
+SPECTRUM_SIZE = 2048
+
+
+class Squelch:
+    """Noise-referenced gate with smoothing, hysteresis and a hang time.
+
+    It is fed one reading per block: the channel's power over the noise reference,
+    both measured on the same samples, so a broadband burst moves neither.
+    """
+
+    SMOOTHING = 0.2  # per 21 ms block: about 100 ms
+    STEP_DB = 3.0  # a block this far from the smoothed reading is a real change
+    HYSTERESIS_DB = 1.5  # the gate closes this far below its opening threshold
+    HANG_SECONDS = 0.4  # and stays open this long after the signal drops
+
+    def __init__(self):
+        self.reset()
+
+    def reset(self):
+        self.ratio = None
+        self.open = False
+        self.keep_until = 0.0
+        self.time = 0.0
+
+    def step(self, ratio, threshold_db, seconds):
+        """Take one block's power ratio; return (open, smoothed level in dB)."""
+        self.time += seconds
+        ratio = max(float(ratio), 1e-6)
+        if self.ratio is None or abs(10 * np.log10(ratio / self.ratio)) >= self.STEP_DB:
+            self.ratio = ratio  # follow a clear change at once, in either direction
+        else:
+            self.ratio += self.SMOOTHING * (ratio - self.ratio)
+        level = float(10 * np.log10(self.ratio))
+        if threshold_db <= 0:
+            return True, level
+        # Low thresholds keep a closing level above the noise itself.
+        close_db = max(threshold_db - self.HYSTERESIS_DB, threshold_db / 2)
+        if level >= threshold_db:
+            self.open, self.keep_until = True, self.time + self.HANG_SECONDS
+        elif self.open and level >= close_db:
+            self.keep_until = self.time + self.HANG_SECONDS
+        elif self.time >= self.keep_until:
+            self.open = False
+        return self.open, level
 
 
 class FineSpectrum:
@@ -73,7 +117,13 @@ class NFM:
         self.previous = 1 + 0j
         self.gain = 1.0
         self.gate = 0.0
-        self.window = np.hanning(2048)
+        self.squelch = Squelch()
+        self.window = np.hanning(SPECTRUM_SIZE)
+        freq = np.fft.fftshift(np.fft.fftfreq(SPECTRUM_SIZE, 1 / IQ_RATE))
+        self.in_channel = abs(freq) <= self.cutoff_hz
+        self.reference = (abs(freq) >= 24000) & (abs(freq) <= 60000)
+        self.display = (freq >= -96000) & (freq <= 96000)
+        self.median_to_mean = {}
         # The reference noise is measured per FFT bin. Scale it to the channel
         # filter's noise bandwidth so it shares a scale with the channel level.
         taps = self.channel.taps
@@ -82,7 +132,8 @@ class NFM:
         self.noise_scale = self.noise_bandwidth_hz / bin_bandwidth_hz
         self.fine_spectrum = FineSpectrum()
 
-    def process(self, raw, squelch_db=0):
+    def process(self, raw, squelch_db=0, settling=False):
+        """Demodulate one block. `settling` marks blocks taken just after a retune."""
         data = np.frombuffer(raw, dtype=np.uint8).astype(np.float32)
         # Converter view of everything the dongle hears, before any filtering.
         clipped_samples = int(np.count_nonzero((data <= 1) | (data >= 254)))
@@ -94,14 +145,20 @@ class NFM:
         # Hardware center is target + Fs/4; translate target back to DC.
         iq = iq * np.tile(np.array([1, 1j, -1, -1j], np.complex64), len(iq) // 4)
         fine = self.fine_spectrum.process(iq)
-        fft = np.fft.fftshift(np.fft.fft(iq[-2048:] * self.window))
-        power = abs(fft) ** 2 / self.window.sum() ** 2
-        freq = np.fft.fftshift(np.fft.fftfreq(2048, 1 / IQ_RATE))
-        signal_power = float(np.mean(power[abs(freq) <= self.cutoff_hz]))
-        noise_power = float(np.median(power[(abs(freq) >= 24000) & (abs(freq) <= 60000)])) / np.log(
-            2
-        )
-        above_noise = max(0.0, float(10 * np.log10((signal_power + 1e-15) / (noise_power + 1e-15))))
+        # Consecutive 1.3 ms spectra cover the whole block. Their average feeds the
+        # level readings and the squelch; the newest alone stays the display snapshot.
+        count = len(iq) // SPECTRUM_SIZE
+        segments = iq[len(iq) - count * SPECTRUM_SIZE :].reshape(count, SPECTRUM_SIZE)
+        spectra = abs(np.fft.fft(segments * self.window, axis=1)) ** 2 / self.window.sum() ** 2
+        spectra = np.fft.fftshift(spectra, axes=1)
+        power, average = spectra[-1], spectra.mean(axis=0)
+        if count not in self.median_to_mean:
+            # Median over mean of an average of `count` exponential spectra.
+            self.median_to_mean[count] = float(special.gammaincinv(count, 0.5)) / count
+        signal_power = float(np.mean(average[self.in_channel]))
+        noise_power = float(np.median(average[self.reference])) / self.median_to_mean[count]
+        ratio = (signal_power + 1e-15) / (noise_power + 1e-15)
+        above_noise = max(0.0, float(10 * np.log10(ratio)))
         channel = self.channel.process(iq)
         level = float(10 * np.log10(np.mean(abs(channel) ** 2) + 1e-15))
         if self.mode == "AM":
@@ -118,17 +175,23 @@ class NFM:
         rms = float(np.sqrt(np.mean(audio**2) + 1e-12))
         target = min(6.0, 0.16 / max(rms, 0.025))
         self.gain += (target - self.gain) * (0.3 if target < self.gain else 0.025)
-        opened = squelch_db == 0 or above_noise >= squelch_db
+        if settling:
+            # A retune transient must neither open the gate nor start its hang time.
+            self.squelch.reset()
+            opened, squelch_level = squelch_db == 0, above_noise
+        else:
+            opened, squelch_level = self.squelch.step(ratio, squelch_db, len(iq) / IQ_RATE)
         gate = np.linspace(self.gate, float(opened), min(240, len(audio)))
         audio[: len(gate)] *= gate
         audio[len(gate) :] *= float(opened)
         self.gate = float(opened)
         audio = np.clip(audio * self.gain, -0.90, 0.90)
-        bins = power[(freq >= -96000) & (freq <= 96000)][::2]
+        bins = power[self.display][::2]
         return (audio * 32767).astype("<i2").tobytes(), {
             **fine,
             "signal_dbfs": round(level, 1),
             "above_noise_db": round(above_noise, 1),
+            "squelch_level_db": round(max(0.0, squelch_level), 1),
             "squelch_open": opened,
             "noise_dbfs": round(float(10 * np.log10(noise_power * self.noise_scale + 1e-15)), 1),
             "clipped_fraction": round(clipped, 5),

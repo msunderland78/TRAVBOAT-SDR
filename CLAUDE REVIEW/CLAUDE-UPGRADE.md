@@ -4,9 +4,10 @@ Date: 2026-12-09. Author: Claude (Anthropic), for the owner's decision.
 Baseline: release `calibration-20261206`, API/radio 0.6.0, commit `6c4baf5`.
 
 **Status, 2026-12-09:** the owner selected items 1–4, to be built one at a time,
-and will discuss items 5–7 afterwards. **Item 1 is implemented in source
-(API/radio 0.7.0) and tested offline; it is not deployed.** Items 2–4 are not
-started. Nothing in this plan is running on BOATPI5. The findings behind
+and will discuss items 5–7 afterwards. **Items 1 and 2 are implemented in
+source (API/radio 0.7.0 and 0.8.0) and tested offline; they are not deployed.**
+Items 3 and 4 are not started. Nothing in this plan is running on BOATPI5. The
+findings behind
 each item are in [REVIEW.md](REVIEW.md); the measurements are in
 [evidence/](evidence/README.md).
 
@@ -157,6 +158,28 @@ owner listening on DCA Tower at squelch 3 and 6.
 **Risk and rollback.** The 0.4 s hold leaves a short noise tail after each
 transmission, as conventional radios do; the length can be made a setting.
 Rollback is the previous release.
+
+**Status: built in source, 2026-12-09; not deployed.** See
+[operations](../docs/operations/squelch.md) and the
+[test record](../docs/testing/2026-12-09-squelch.md). Differences from the
+prototype above, found while building:
+
+- The prototype smoothed the channel power and the noise reference separately,
+  at different speeds. A broadband noise burst would then have opened the gate
+  for a moment, so the built detector smooths their ratio, taken from the same
+  block.
+- The prototype's smoothing would have added up to half a second to the tail
+  after a strong signal. A change of 3 dB or more in one block is now followed
+  at once, in both directions, so the tail is the 0.4 s hold and no more. The
+  same rule replaces the prototype's separate fast-open path.
+- Settings under 3 dB close at half the setting, because 1.5 dB below them is
+  at or under the noise itself.
+- Blocks taken while the tuner settles after a retune reset the gate. Without
+  this the hold would have made a scan stop on every channel.
+- Measured on the built detector: noise alone never opened a gate set from 1 to
+  6 dB in 120 seconds, AM or NFM; weak steady carriers were muted 0 % of the
+  time; opening delay 21 ms, up to 256 ms for a carrier 0.4 dB above the gate.
+- Owner listening on DCA Tower at squelch 3 and 6 is still owed.
 
 ## Item 3 — AM audio improvements
 

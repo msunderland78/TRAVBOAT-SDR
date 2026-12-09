@@ -328,6 +328,11 @@ row **Draft** buttons fill the RF gain selector only; Apply receiver settings is
 the single control that changes gain. The chart is a display: it does not tune.
 See [operations](operations/gain.md).
 
+Source version 0.8.0, also not deployed, changes how the squelch gate decides,
+not how it is set: the slider, the Open/Closed tile and Apply are as before, and
+the help text states the 1.5 dB closing margin and 0.4 s hold. See
+[squelch operations](operations/squelch.md).
+
 ## 5. FM Radio
 
 **Owner requirement:** broadcast entertainment and news.

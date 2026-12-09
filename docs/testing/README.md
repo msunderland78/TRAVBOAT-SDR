@@ -1,7 +1,8 @@
 # Validation evidence
 
-Latest record: [converter headroom and gain measurement](2026-12-09-gain-measurement.md),
-source 0.7.0. Workstation and synthetic signals only; nothing ran on BOATPI5.
+Latest records: [converter headroom and gain measurement](2026-12-09-gain-measurement.md),
+source 0.7.0, and [squelch detector](2026-12-09-squelch.md), source 0.8.0.
+Workstation and synthetic signals only; nothing ran on BOATPI5.
 
 Current Aircraft milestone: [owner listening confirmation and closeout](2026-12-06-aircraft.md#owner-listening-confirmation-and-closeout).
 Work is paused at the owner’s request; current settings and next-session boundaries

@@ -16,7 +16,7 @@ Squelch:
 
 | Reading | Meaning |
 | --- | --- |
-| 2 s average (channel level, above noise) | Power average of the last two seconds. Use these to compare settings; the large numbers above them come from single 21 ms blocks and jump by about 2 dB |
+| 2 s average (channel level, above noise) | Power average of the last two seconds. Use these to compare settings; the large numbers above them are single 21 ms blocks. In 0.7.0 the above-noise figure comes from 1.3 ms and jumps by about 2 dB; from 0.8.0 it covers the whole block |
 | Noise floor | Noise in this channel's bandwidth, estimated from the empty spectrum 24–60 kHz either side of the carrier |
 | Converter headroom | How far the largest sample of the last 10 seconds stayed below the 8-bit converter's limit |
 | Rail hits · last 10 s | Share of samples that reached the limit (codes 0, 1, 254 or 255). Any rail hit is clipping |

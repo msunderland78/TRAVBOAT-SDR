@@ -10,6 +10,7 @@ shares live MP3 with up to four authenticated listeners.
 acquisition/DSP, scan/seek and task arbitration. `measure.py` holds the level
 averages, converter holds and gain-measurement arithmetic
 ([ADR 0007](../docs/decisions/0007-converter-headroom-and-gain-measurement.md)).
+`dsp.Squelch` is the noise-referenced gate ([operations](../docs/operations/squelch.md)).
 It has no network. `jobs/` remains
 a future offline worker. Read [VHF operations](../docs/operations/vhf.md) and
 [ADR 0004](../docs/decisions/0004-vhf-acquisition-and-audio.md).
