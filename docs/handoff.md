@@ -1,5 +1,30 @@
 # Session handoff
 
+## Agent instruction size cleanup — 2026-12-12
+
+The owner reported Codex's oversized `AGENTS.md` warning. The file was 35,104
+bytes, exceeding the default 32 KiB budget; the supplied instructions ended
+mid-sentence in the Claude attribution rule, before verification and handoff.
+
+Standing operating restrictions, Git attribution, verification and all eleven
+page obligations remain in `AGENTS.md`; the page requirements and shared website
+criteria are unchanged. Detailed receiver rules moved to
+[agent receiver rules](agent-receiver-rules.md), with explicit reading triggers
+in the root instructions and README. Historical observations remain in this
+handoff and existing testing/operations records. The obsolete pre-0.8.0 squelch
+advice was removed from standing instructions; the Off-by-default de-emphasis
+rule now explicitly waits for the owner's decision after favorable listening.
+
+Keep `AGENTS.md` below 24 KiB. This is a documentation-only change: no Codex
+configuration, parent repository, application code, BOATPI5 connection, RF task,
+service or deployment change. The deployed state and next receiver work below
+remain current.
+
+Validation: `make check` and `git diff --check` pass. `AGENTS.md` is now 24,235
+bytes (31% smaller; 8,533 bytes below 32 KiB). A text comparison verified that
+all eleven page requirements and shared website criteria are unchanged. No
+application, browser or hardware tests were needed for this documentation edit.
+
 ## Deployed: `recording-20261212`, API/radio 0.10.0 — 2026-12-12
 
 The owner approved deploying 0.10.0. **BOATPI5 now runs `recording-20261212`,

@@ -396,6 +396,17 @@ definition. [AGENTS.md](AGENTS.md) repeats the functional obligations as develop
 instructions. Keep those documents aligned when behavior or scope changes;
 links to supporting detail must not replace the page requirements above.
 
+Keep `AGENTS.md` below 24 KiB so it fits within Codex's default 32 KiB
+instruction budget. It retains operating restrictions and all eleven page
+obligations; [receiver rules for agents](docs/agent-receiver-rules.md) hold the
+detailed recording, gain, squelch, de-emphasis and calibration requirements.
+Read those rules before changing the affected receiver code, controls, tests or
+deployment. Keep chronological history in the handoff and evidence in test
+records rather than growing the automatically loaded instructions. Codex's
+[instruction discovery guide](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
+describes the combined size limit; additional automatically loaded instruction
+files also consume that budget.
+
 ## Development starting point
 
 Read [AGENTS.md](AGENTS.md), the [handoff](docs/handoff.md),
