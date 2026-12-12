@@ -9,7 +9,18 @@ eventually share decoded AIS or other data with agreed consumers.
 
 **Status: Marine VHF, Weather and Aircraft listening are deployed on BOATPI5. Current release `voice-upgrade-20261209`, API/radio 0.9.0, deployed 2026-12-09.**
 
-**Current state — 2026-12-09.** The owner confirmed clear weather speech and
+**Current state — 2026-12-12.** The owner has used the 0.9.0 release on the
+air and reports that the converter readout, gain measurement and new squelch
+"helped a little", that two gain measurements on DCA ATIS suggested 28.0 and
+then 29.7 dB (adjacent steps), and that FM de-emphasis "worked great" on weather
+channels. The owner approved recordings for item 3. Source is now **0.10.0, not
+deployed**: it adds a **Record** control on Aircraft Voice that saves the last
+30 seconds of the tuned channel and up to 60 more, so audio changes can be
+compared on identical real input. See
+[recording operations](docs/operations/recording.md). No item 3 audio change is
+written yet.
+
+**Background — 2026-12-09.** The owner confirmed clear weather speech and
 working aviation reception on 2026-12-06. Since then the owner reports fitting a
 **Flamingo+ FM v2** broadcast-FM filter and ferrite chokes on several cables;
 the with/without comparison at matched settings is still owed. Claude reviewed
@@ -20,12 +31,11 @@ measurement, a new squelch detector, and an FM de-emphasis setting. Item 3, AM
 audio, waits for the owner's decision about recording weak transmissions, and
 items 5–7 are to be discussed first.
 
-**Nothing on the new release has been measured on a real signal or heard yet.**
-Owed, with the owner present: a gain measurement on ATIS 132.650 and on a
-weather channel, listening on DCA Tower at squelch 3 and 6, and an A/B of
-de-emphasis on a weather channel. The receiver was left idle; nothing starts,
+Still owed: CPU, step timing and dropped samples observed on the device while
+listening, the FM-filter with/without comparison, and the owner's decisions on
+the default squelch and whether de-emphasis becomes the default. Nothing starts,
 retunes or changes gain by itself. Reload the page in the browser once after
-this update. See the [session handoff](docs/handoff.md) and the
+each update. See the [session handoff](docs/handoff.md) and the
 [deployment record](docs/testing/2026-12-09-deployment.md).
 
 All eleven pages, login, saved presets/preferences and synthetic audio remain
@@ -64,7 +74,8 @@ table and suggests a gain. Nothing changes until you choose a draft and press
 Apply receiver settings. It works best on a station that transmits
 continuously, such as ATIS or a weather channel, and needs about 69 seconds of
 listening time left. It has been tested with synthetic signals only; no
-measurement has yet been run on the real dongle. See
+measurement had been run on the real dongle when it was deployed; the owner has
+since run it on ATIS (see above). See
 [gain operations](docs/operations/gain.md) and the
 [test record](docs/testing/2026-12-09-gain-measurement.md).
 
@@ -81,9 +92,9 @@ and the [test record](docs/testing/2026-12-09-squelch.md).
 It also adds **FM de-emphasis** for Marine VHF and Marine Weather as a receiver
 setting that is **Off by default**. Those transmitters boost the higher voice
 frequencies; reversing it lowers hiss and makes voices slightly less bright. In
-offline tests the noise fell 5.7 dB for the same 1 kHz level. Nobody has
-listened to it yet: compare it on a continuous weather channel before making it
-the default. Aircraft AM is unaffected. See
+offline tests the noise fell 5.7 dB for the same 1 kHz level. The owner reports
+it works well on weather channels; it stays Off by default until the owner
+decides otherwise. Aircraft AM is unaffected. See
 [de-emphasis operations](docs/operations/deemphasis.md) and the
 [test record](docs/testing/2026-12-09-deemphasis.md).
 
@@ -406,7 +417,7 @@ PYTHONPATH=services/api uv run python -m sdrapp.admin create-user --username dev
 PYTHONPATH=services/api uv run uvicorn sdrapp.main:create_app --factory --host 127.0.0.1 --port 9080
 make test
 make test-waterfall   # offline browser check of the waterfall, three engines
-make test-gain        # offline browser check of the converter readout and gain measurement
+make test-gain        # offline browser check of the converter readout, gain measurement and recording
 ```
 
 The default development origin is `http://127.0.0.1:9080`; HTTP is permitted only

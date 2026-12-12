@@ -4,6 +4,9 @@ Current release: [deployment of `voice-upgrade-20261209`](2026-12-09-deployment.
 API/radio 0.9.0, 2026-12-09. Deployed and checked idle; no on-air measurement or
 listening yet.
 
+In source, not deployed: [channel recordings](2026-12-12-recording.md), source
+0.10.0, workstation tests with synthetic signals only.
+
 Latest records: [converter headroom and gain measurement](2026-12-09-gain-measurement.md),
 source 0.7.0, [squelch detector](2026-12-09-squelch.md), source 0.8.0, and
 [FM de-emphasis](2026-12-09-deemphasis.md), source 0.9.0.

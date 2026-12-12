@@ -165,6 +165,45 @@ def test_gain_measurement_command_page_and_observation(configured):
     assert observed['metrics']['adc_headroom_db'] == 12.0
 
 
+def test_record_command_is_validated_and_offered_only_on_the_aircraft_page(configured):
+    from dataclasses import replace
+    from pathlib import Path
+    old_app, _ = configured
+    app = create_app(replace(old_app.state.settings, radio_socket=Path('/unused-test.sock')))
+    requests = []
+    async def request(payload):
+        if payload['kind'] == 'command':
+            requests.append(payload)
+        return {'ok': True}
+    app.state.radio.request = request
+    body = {'request_id': 'record-test', 'module': 'aircraft-voice', 'action': 'record',
+            'expected_revision': 3, 'boot_id': 'fixture-boot', 'client_id': 'fixture-browser'}
+    with TestClient(app, base_url=ORIGIN) as client:
+        sign_in(client, 'viewer')
+        assert client.post('/api/v1/receiver/commands', json=body, headers=headers(client)).status_code == 403
+        client.post('/api/v1/logout', headers=headers(client))
+        sign_in(client)
+        auth = headers(client)
+        for invalid in [{'record_seconds': 61}, {'record_seconds': 4}, {'record_seconds': '30'},
+                        {'note': 'x' * 121}, {'note': 5}]:
+            assert client.post('/api/v1/receiver/commands', json={**body, **invalid},
+                               headers=auth).status_code == 422
+        assert not requests
+        assert client.post('/api/v1/receiver/commands', json={**body, 'record_seconds': 15, 'note': 'weak'},
+                           headers=auth).status_code == 200
+        assert requests[-1]['action'] == 'record' and requests[-1]['record_seconds'] == 15
+        assert requests[-1]['note'] == 'weak' and requests[-1]['operator'] == 'operator'
+        assert client.post('/api/v1/receiver/commands', json={**body, 'action': 'record_stop'},
+                           headers=auth).status_code == 200
+        assert requests[-1]['action'] == 'record_stop' and requests[-1]['record_seconds'] == 30
+        page = client.get('/aircraft-voice').text
+        assert 'data-vhf-action="record"' in page and 'data-vhf-action="record_stop"' in page
+        assert 'never retunes, changes a setting or extends the listening timer' in page
+        assert '/static/record.js?v=' in page
+        for route in ['marine-vhf', 'marine-weather', 'fm-radio']:
+            assert 'record-panel' not in client.get('/' + route).text
+
+
 def test_deemphasis_setting_is_validated_and_offered_only_on_fm_pages(configured):
     old_app, _ = configured
     app = create_app(replace(old_app.state.settings, radio_socket=Path('/unused-test.sock')))

@@ -26,6 +26,15 @@ from .measure import (
     summarize_step,
     sweep_seconds,
 )
+from .record import (
+    AFTER_SECONDS_DEFAULT,
+    AFTER_SECONDS_MAX,
+    AFTER_SECONDS_MIN,
+    Recorder,
+    RecordingError,
+)
+
+RECORD_MODULES = {"aircraft-voice"}  # recordings serve the AM audio comparison only
 
 
 class CommandError(Exception):
@@ -69,7 +78,10 @@ class LiveReceiver(Receiver):
             weather_comparison=None,
             gain_sweep=None,
             deemphasis=False,
+            recording=None,
+            recordings=None,
         )
+        self.recorder = Recorder(Path(target).parent / "recordings")
         self.owner_key = None
         self.clients = set()
         self.receipts = OrderedDict()
@@ -102,6 +114,8 @@ class LiveReceiver(Receiver):
             "observed_at": time.time(),
             "uptime_seconds": round(self.clock() - self.started),
             "history": list(self.history),
+            "recording": self.recorder.progress() or self.data.get("recording"),
+            "recordings": self.recorder.summary(),
             "remaining_seconds": max(0, round(self.ends_at - self.clock())) if self.dsp else None,
         }
 
@@ -116,9 +130,55 @@ class LiveReceiver(Receiver):
             client.put_nowait(None)
         self.clients.clear()
 
+    def end_recording(self, end, reason):
+        """Close a running recording, keeping what was captured."""
+        record = self.recorder.finish(end, reason, {
+            "queue_dropped_samples_end": self.device.dropped_samples if self.device else None,
+        })
+        if record:
+            self.data["recording"] = record
+
+    def interrupt_recording(self, reason):
+        """Reception is changing: end any recording and forget the look-back."""
+        self.end_recording("interrupted", reason)
+        self.recorder.reset()
+
+    def start_recording(self, c):
+        """Save the look-back and keep recording. Changes nothing about reception."""
+        seconds = c.get("record_seconds", AFTER_SECONDS_DEFAULT)
+        if type(seconds) is not int or not AFTER_SECONDS_MIN <= seconds <= AFTER_SECONDS_MAX:
+            raise CommandError(
+                422, f"Recording length must be {AFTER_SECONDS_MIN}–{AFTER_SECONDS_MAX} seconds"
+            )
+        note = c.get("note") or ""
+        if not isinstance(note, str) or len(note) > 120:
+            raise CommandError(422, "The note must be 120 characters or fewer")
+        identity = self.data["identity"] or {}
+        try:
+            self.recorder.start({
+                "task": self.data["task"],
+                "frequency_hz": self.data["frequency_hz"],
+                "mode": self.data["mode"],
+                "rf_bandwidth_hz": self.data["rf_bandwidth_hz"],
+                "gain_db": self.gain_db,
+                "tuner_agc": self.gain_db is None,
+                "ppm": self.ppm,
+                "squelch_db": self.squelch_db,
+                "note": " ".join(note.split()),
+                "operator": str(c.get("operator", "Operator"))[:80],
+                "backend_version": self.data["backend_version"],
+                "driver_revision": self.data["driver_revision"],
+                "tuner": identity.get("tuner"),
+                "queue_dropped_samples_start": self.device.dropped_samples,
+            }, seconds)
+        except RecordingError as error:
+            raise CommandError(error.status, error.message) from error
+        self.data["recording"] = None
+
     def stop_task(self, reason="Receiver stopped by operator."):
         self.interrupt_comparison()
         self.interrupt_gain_sweep()
+        self.interrupt_recording(reason)
         if self.device:
             self.device.stop()
         self.flush_audio()
@@ -187,6 +247,7 @@ class LiveReceiver(Receiver):
     def gain_sweep_step(self):
         sweep, record = self.sweep, self.data["gain_sweep"]
         gain = sweep["steps"][sweep["index"]]
+        self.interrupt_recording("A gain measurement started.")
         self.flush_audio()
         self.device.start(sweep["hz"], gain, self.ppm)
         self.dsp = AM() if record["mode"] == "AM" else NFM()
@@ -238,6 +299,7 @@ class LiveReceiver(Receiver):
         )
 
     def tune(self, hz):
+        self.interrupt_recording("The receiver was retuned or its settings were applied.")
         self.flush_audio()
         self.device.start(hz, self.gain_db, self.ppm)
         mode = "AM" if self.data["task"] == "aircraft-voice" else "NFM"
@@ -299,7 +361,8 @@ class LiveReceiver(Receiver):
             raise CommandError(409, "Receiver command expired")
         action, module = c.get("action"), c.get("module")
         if action not in {
-            "tune", "scan", "seek", "compare", "stop", "settings", "resume", "gain_sweep"
+            "tune", "scan", "seek", "compare", "stop", "settings", "resume", "gain_sweep",
+            "record", "record_stop",
         } or module not in {
             "marine-vhf",
             "marine-weather",
@@ -318,6 +381,15 @@ class LiveReceiver(Receiver):
             raise CommandError(
                 409, "Start reception on one frequency in this section before measuring gain steps"
             )
+        if action in {"record", "record_stop"}:
+            if module not in RECORD_MODULES:
+                raise CommandError(422, "Recording is available for aircraft voice only")
+            if not self.dsp or self.data["task"] != module or self.scan or self.sweep:
+                raise CommandError(
+                    409, "Listen on one aircraft frequency before recording; scans cannot be recorded"
+                )
+            if action == "record_stop" and not self.recorder.active:
+                raise CommandError(409, "No recording is running")
         if not isinstance(c.get("controller"), str) or len(c["controller"]) != 64:
             raise CommandError(422, "Invalid controller identity")
         if (
@@ -331,6 +403,17 @@ class LiveReceiver(Receiver):
             )
         if action == "stop":
             self.stop_task()
+        elif action in {"record", "record_stop"}:
+            # Recording never transfers control and never touches reception or its timer.
+            if self.owner_key != c["controller"]:
+                raise CommandError(
+                    409, "Another browser controls the receiver. Take control before recording."
+                )
+            if action == "record":
+                self.start_recording(c)
+            else:
+                self.end_recording("complete", "Finished early by the operator.")
+            self.data["revision"] += 1
         else:
             if not self.device or self.data["identity"] is None:
                 raise CommandError(503, "The receiver is not ready")
@@ -502,6 +585,16 @@ class LiveReceiver(Receiver):
         if self.sweep:
             self.gain_sweep_measure(now, metrics, len(raw))
             return
+        channel = getattr(self.dsp, "last_channel", None)
+        if channel is not None and self.data["task"] in RECORD_MODULES and not self.scan:
+            # Look-back held in memory only; it reaches storage when the operator records.
+            done = self.recorder.add(time.time(), channel, {
+                "ratio": float(f"{self.dsp.last_ratio:.6g}"),
+                "squelch_open": bool(metrics["squelch_open"]),
+                "clipped_samples": int(metrics.get("clipped_samples", 0)),
+            })
+            if done:
+                self.end_recording("complete", "Reached the selected length.")
         if self.scan and self.scan.get("compare"):
             scan = self.scan
             scan["measurements"].append((metrics["signal_dbfs"], metrics["above_noise_db"]))

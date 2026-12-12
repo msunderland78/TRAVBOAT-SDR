@@ -13,6 +13,13 @@ which is owner decision 2 at the end. The findings behind
 each item are in [REVIEW.md](REVIEW.md); the measurements are in
 [evidence/](evidence/README.md).
 
+**Status, 2026-12-12:** the owner has used the release and reports that items 1
+and 2 "helped a little", that the gain measurement on DCA ATIS suggested 28.0 dB
+and later 29.7 dB (adjacent steps, so the runs agree), and that item 4 "worked
+great" on weather channels. The owner approved recordings (decision 2) and
+asked to start item 3. Its first step, the Record control, is built in source as
+0.10.0 and not deployed; see item 3 below.
+
 ## Ground rules carried over from this repository
 
 Every item below keeps the existing rules in `AGENTS.md`:
@@ -209,6 +216,20 @@ rule for noise reduction requires. These would be bounded, started explicitly by
 the owner, and kept in ignored local storage. Capturing them is an owner
 decision listed at the end.
 
+**Status: recording built in source 2026-12-12 as API/radio 0.10.0; not
+deployed; no audio variant written yet.** See
+[operations](../docs/operations/recording.md),
+[ADR 0008](../docs/decisions/0008-channel-recordings.md) and the
+[test record](../docs/testing/2026-12-12-recording.md).
+
+- Aircraft Voice has a Record control: it saves the last 30 seconds of the tuned
+  channel and up to 60 more, without touching reception.
+- What is saved is the channel's samples before demodulation, so each variant
+  below can be replayed on identical input. A replay of a synthetic call
+  reproduced the live audio to within rounding.
+- Next: deploy when the owner says so, record about ten clips, collect them,
+  then build and compare the variants offline.
+
 **How it is tested.** Each variant against the same recordings, with a measured
 voice-to-noise figure and the owner's A/B listening. Speech must not be damaged
 at the Low setting.
@@ -349,8 +370,8 @@ the page can show the last hour.
 
 1. Decided 2026-12-09: build items 1–4 one at a time and discuss 5–7 later.
    Items 1, 2 and 4 were deployed together on the owner's approval.
-2. Whether short, explicit recordings of weak aircraft transmissions may be
-   captured for item 3, kept in ignored local storage.
+2. Decided 2026-12-12: short, explicit recordings of weak aircraft
+   transmissions may be captured for item 3, kept in ignored local storage.
 3. The default squelch once item 2 is in place.
 4. Decided 2026-12-09: track `RSP1B SDRplay/` except the 159 MB SDRconnect
    archive, which is Git-ignored because it is larger than GitHub's 100 MB

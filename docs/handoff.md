@@ -1,6 +1,52 @@
 # Session handoff
 
+## Owner listening results; item 3 started with the Record control — 2026-12-12
+
+**BOATPI5 is unchanged: `voice-upgrade-20261209`, API/radio 0.9.0.** It was not
+contacted in this session. Source is now **0.10.0, not deployed**.
+
+Owner reports, 2026-12-12 (reports, not measurements made by an agent):
+
+- The owner has used the 0.9.0 release on the air.
+- Items 1 and 2 "helped a little".
+- The gain measurement was run on DCA ATIS 132.650 on two occasions and suggested
+  **28.0 dB**, then **29.7 dB**. These are adjacent tuner steps, so the two runs
+  agree. The owner used the result for DCA Tower. Whether rail hits appear at
+  that gain while Tower transmits has not been reported.
+- Item 4, FM de-emphasis, "worked great" on the weather channels tested. Making
+  it the default is still the owner's decision and has not been asked for.
+- The antenna cannot be moved without a great deal of effort, so improvements
+  have to come from the receiver.
+- The owner approved recordings and asked to start item 3.
+
+Built in source: an explicit **Record** control on Aircraft Voice that saves the
+last 30 seconds of the tuned channel and up to 60 more, for replaying identical
+input through each item 3 audio variant. Read
+[recording operations](operations/recording.md),
+[ADR 0008](decisions/0008-channel-recordings.md) and the
+[test record](testing/2026-12-12-recording.md). The demodulator was split at the
+channel so a recording replays through the live audio path
+(`scripts/replay_recording.py`); its output was verified identical to the
+deployed code.
+
+Checks on the workstation: `make test` (84 tests), `make test-gain`,
+`make test-waterfall`, `make check` and whitespace checks pass.
+
+**Next:** the owner decides when to deploy 0.10.0 as a new named release, by the
+same procedure as before. Then the owner records about ten clips (weak aircraft,
+aircraft on the ground, a strong tower call, an empty channel), they are
+collected from BOATPI5 over SSH into ignored `local/recordings/`, and the item 3
+variants are built and compared offline on them. No variant is written yet.
+
+**Still owed from 0.9.0:** step timing, CPU and dropped samples observed on the
+device while listening; the FM-filter with/without comparison; a decision on the
+default squelch and on the de-emphasis default; items 5–7.
+
+
 ## Deployed: `voice-upgrade-20261209`, API/radio 0.9.0 — 2026-12-09
+
+Earlier checkpoint. Its "nobody has listened" statements were true then; the
+owner has since used the release (see above).
 
 The owner approved deployment and asked that the whole project's records,
 `AGENTS.md` and the README in particular, capture the current state. The owner

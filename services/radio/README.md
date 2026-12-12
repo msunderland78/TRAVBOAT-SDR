@@ -15,7 +15,11 @@ permissions/DVB detach, IPC directory and exact-device reconciliation.
 Read [ADR 0004](../../docs/decisions/0004-vhf-acquisition-and-audio.md),
 [operations](../../docs/operations/vhf.md) and
 [validation](../../docs/testing/2026-12-06-vhf.md). Other modes/decoders, full-band
-surveys and recordings remain future adapters; voice/coverage acceptance is open.
+surveys and decoder recordings remain future adapters; voice/coverage acceptance is open.
+
+From 0.10.0, `record.py` keeps explicit, bounded channel recordings for offline
+audio comparison on Aircraft Voice. See
+[recording operations](../../docs/operations/recording.md).
 
 Aircraft Voice now uses an AM envelope detector and 12 kHz nominal RF passband
 through the same bounded IQ/PCM path; marine/weather retain NFM. Mode follows

@@ -1,4 +1,4 @@
-"""Offline browser check of the converter readout, gain measurement and FM de-emphasis setting.
+"""Offline browser check of the converter readout, gain measurement, FM de-emphasis and recording.
 
 Run: .venv/bin/python tests/gain_browser.py [--output DIR]
 
@@ -35,6 +35,7 @@ from test_vhf import command  # noqa: E402
 
 PASSWORD = "test-only-password-not-a-deployed-secret"
 BROWSER = "fixture-browser-0001"
+RECORD_NOTE = "weak aircraft on the ground"
 STEP = 3 * 65536 / 2 / 1536000  # simulated seconds per block: one block in three is processed
 
 
@@ -97,6 +98,26 @@ def observations(directory):
             rx.process(front_end(rng, 19.7, 0.0939))
         rx.command({"kind": "heartbeat", "instance": "test-api"})
         states[name] = copy.deepcopy(json.loads(json.dumps(rx.snapshot())))
+
+    # Aircraft listening with the look-back held, then a recording running and saved.
+    (directory / "record").mkdir()
+    rx, device, clock = make_engine(directory / "record", R820T_STEPS)
+    rng = np.random.default_rng(13)
+    air = dict(module="aircraft-voice", client_id=BROWSER)
+    rx.command(command(rx, frequency_hz=132650000, gain_db=19.7, squelch_db=0, **air))
+
+    def listen(blocks):
+        for _ in range(blocks):
+            clock[0] += STEP
+            rx.process(front_end(rng, 19.7, 0.0939))
+        rx.command({"kind": "heartbeat", "instance": "test-api"})
+        return copy.deepcopy(json.loads(json.dumps(rx.snapshot())))
+
+    states["rec_ready"] = listen(60)
+    rx.command(command(rx, action="record", record_seconds=15, note=RECORD_NOTE, **air))
+    states["rec_running"] = listen(40)
+    rx.command(command(rx, action="record_stop", **air))
+    states["rec_saved"] = listen(5)
     return states
 
 
@@ -160,6 +181,10 @@ def main():
                     selected[0] = "running"
                 elif payload["action"] == "settings" and payload["deemphasis"]:
                     selected[0] = "weather_on"
+                elif payload["action"] == "record":
+                    selected[0] = "rec_running"
+                elif payload["action"] == "record_stop":
+                    selected[0] = "rec_saved"
             return {"ok": True, "revision": states[selected[0]]["revision"]}
 
         app.state.radio.request = radio
@@ -289,6 +314,45 @@ def main():
                     assert page.locator("[data-gain-rows] tr").count() == 5
                     assert "5 of 29 steps" in text("[data-gain-advice]")
 
+                    # Recording: Aircraft only, explicit, and it leaves reception alone.
+                    start = page.locator('[data-vhf-action="record"]')
+                    finish = page.locator('[data-vhf-action="record_stop"]')
+                    assert start.is_disabled() and finish.is_disabled()  # the receiver is stopped
+                    assert "Start reception" in text("[data-record-state]")
+                    show("rec_ready", "[data-record-state]", "Ready · the last 1 s on 132.650 MHz")
+                    assert start.is_enabled() and finish.is_disabled()
+                    assert text("[data-record-rows]") == "No recordings saved."
+                    assert "0 saved" in text("[data-record-storage]")
+                    states["rec_other"] = {**states["rec_ready"], "owner_client_id": "someone-else-0001"}
+                    show("rec_other", "[data-record-state]", "Another browser controls the receiver")
+                    assert start.is_disabled()
+                    show("rec_ready", "[data-record-state]", "Ready")
+                    page.locator("#record-seconds").select_option("15")
+                    page.locator("#record-note").fill("  " + RECORD_NOTE + " ")
+                    start.click()
+                    page.wait_for_function(
+                        "()=>document.querySelector('[data-record-state]').textContent.startsWith('Recording 132.650 MHz')")
+                    assert len(commands) == sent_before + 1 and commands[-1]["action"] == "record"
+                    assert commands[-1]["record_seconds"] == 15 and commands[-1]["note"] == RECORD_NOTE
+                    assert commands[-1]["module"] == "aircraft-voice"
+                    assert "1 s before the button" in text("[data-record-state]")
+                    assert "of 15 s after" in text("[data-record-state]")
+                    assert text("#vhf-rx-badge") == "LIVE AM" and text("#vhf-state") == "Receiving"
+                    assert start.is_disabled() and finish.is_enabled()
+                    assert page.locator("#vhf-apply-settings").is_enabled()
+                    finish.click()
+                    page.wait_for_function(
+                        "()=>document.querySelector('[data-record-last]').textContent.startsWith('Saved ')")
+                    assert len(commands) == sent_before + 2 and commands[-1]["action"] == "record_stop"
+                    assert "Finished early by the operator" in text("[data-record-last]")
+                    assert page.locator("[data-record-rows] tr").count() == 1
+                    assert RECORD_NOTE in text("[data-record-rows]") and "132.650" in text("[data-record-rows]")
+                    assert "1 saved" in text("[data-record-storage]") and "512.0 MB" in text("[data-record-storage]")
+                    assert start.is_enabled() and finish.is_disabled()
+                    if name == "chromium" and args.output:
+                        page.locator(".record-panel").screenshot(path=str(args.output / "record-saved-desktop.png"))
+                    sent_before += 2
+
                     # The other voice pages carry the panel; a result from another section offers no draft.
                     selected[0] = "steady"
                     for route in ["marine-weather", "marine-vhf"]:
@@ -301,6 +365,7 @@ def main():
                         assert "measured in another section" in text("[data-gain-summary]")
                         assert page.locator("[data-gain-rows] button:not([disabled])").count() == 0
                         assert page.locator("#vhf-converter").get_attribute("data-converter") == "ok"
+                        assert page.locator(".record-panel").count() == 0  # Aircraft only
 
                     page.set_viewport_size({"width": 390, "height": 844})
                     for route in ["marine-vhf", "marine-weather", "aircraft-voice"]:
@@ -344,7 +409,8 @@ def main():
                     assert page.locator("#vhf-deemphasis").input_value() == "on"
                     assert len(commands) == sent_before + 1 and not errors, errors
                     print(name, browser.version, "converter readout, measurement states, drafts, "
-                          "de-emphasis setting, three voice pages and 390px layout passed", flush=True)
+                          "de-emphasis setting, recording, three voice pages and 390px layout passed",
+                          flush=True)
                     browser.close()
         finally:
             stopping.set()

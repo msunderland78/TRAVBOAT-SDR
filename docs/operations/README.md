@@ -25,6 +25,11 @@ new release directory from the pushed commit, native image builds, backup,
 resolver timer paused, selectors kept with a `.before-<name>` suffix, API
 recreated alone, radio recreated through the resolver.
 
+In source and **not deployed**: API/radio 0.10.0 adds explicit
+[channel recordings](recording.md) on Aircraft Voice for the item 3 audio
+comparison. The owner has since used 0.9.0 on the air; see the
+[handoff](../handoff.md).
+
 Current Aircraft milestone: [Aircraft operations](aircraft.md).
 
 Current Weather milestone: [Weather operations](weather.md).

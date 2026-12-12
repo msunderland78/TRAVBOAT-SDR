@@ -219,7 +219,7 @@ class ReceiverCommand(BaseModel):
     module: str
     action: Literal[
         "tune", "scan", "seek", "compare", "stop", "capture", "decode", "settings", "resume",
-        "gain_sweep",
+        "gain_sweep", "record", "record_stop",
     ]
     expected_revision: int = Field(ge=0)
     frequency_hz: int | None = Field(default=None, ge=100000, le=2000000000)
@@ -234,6 +234,8 @@ class ReceiverCommand(BaseModel):
     dwell_seconds: float = Field(default=0.8, ge=0.4, le=3)
     hang_seconds: float = Field(default=2, ge=0.5, le=5)
     takeover: bool = False
+    record_seconds: int = Field(default=30, ge=5, le=60)
+    note: str = Field(default="", max_length=120)
 
 
 class BoatPosition(BaseModel):

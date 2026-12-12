@@ -173,6 +173,40 @@ class NFM:
         above_noise = max(0.0, float(10 * np.log10(ratio)))
         channel = self.channel.process(iq)
         level = float(10 * np.log10(np.mean(abs(channel) ** 2) + 1e-15))
+        # Kept for the optional channel recorder; nothing in this class reads it back.
+        self.last_channel, self.last_ratio = channel, ratio
+        audio, opened, squelch_level = self.audio_from_channel(
+            channel, ratio, squelch_db, settling, len(iq) / IQ_RATE
+        )
+        bins = power[self.display][::2]
+        return (audio * 32767).astype("<i2").tobytes(), {
+            **fine,
+            "signal_dbfs": round(level, 1),
+            "above_noise_db": round(above_noise, 1),
+            "squelch_level_db": round(max(0.0, squelch_level), 1),
+            "squelch_open": opened,
+            "noise_dbfs": round(float(10 * np.log10(noise_power * self.noise_scale + 1e-15)), 1),
+            "clipped_fraction": round(clipped, 5),
+            "clipped_samples": clipped_samples,
+            "adc_peak_dbfs": round(float(20 * np.log10(max(adc_peak, 1e-6))), 1),
+            "adc_rms_dbfs": round(float(10 * np.log10(adc_power + 1e-15)), 1),
+            "audio_peak_dbfs": round(float(20 * np.log10(max(abs(audio).max(), 1e-6))), 1),
+            "spectrum_dbfs": np.round(10 * np.log10(bins + 1e-15), 1).tolist(),
+            "spectrum_start_offset_hz": -96000,
+            "spectrum_step_hz": 1500,
+        }
+
+
+    def audio_from_channel(self, channel, ratio, squelch_db=0, settling=False, seconds=None):
+        """Demodulate one block of 48 kHz channel samples to gated, leveled audio.
+
+        `ratio` is the block's channel power over the noise reference, which needs
+        the wide capture and so is supplied by the caller. A saved channel recording
+        replayed through this method takes the same path as live reception.
+        """
+        if seconds is None:
+            seconds = len(channel) / 48000
+        above_noise = max(0.0, float(10 * np.log10(ratio)))
         if self.mode == "AM":
             envelope = abs(channel)
             # Normalize modulation to the local carrier, with a floor for weak/no signal.
@@ -196,30 +230,12 @@ class NFM:
             self.squelch.reset()
             opened, squelch_level = squelch_db == 0, above_noise
         else:
-            opened, squelch_level = self.squelch.step(ratio, squelch_db, len(iq) / IQ_RATE)
+            opened, squelch_level = self.squelch.step(ratio, squelch_db, seconds)
         gate = np.linspace(self.gate, float(opened), min(240, len(audio)))
         audio[: len(gate)] *= gate
         audio[len(gate) :] *= float(opened)
         self.gate = float(opened)
-        audio = np.clip(audio * self.gain, -0.90, 0.90)
-        bins = power[self.display][::2]
-        return (audio * 32767).astype("<i2").tobytes(), {
-            **fine,
-            "signal_dbfs": round(level, 1),
-            "above_noise_db": round(above_noise, 1),
-            "squelch_level_db": round(max(0.0, squelch_level), 1),
-            "squelch_open": opened,
-            "noise_dbfs": round(float(10 * np.log10(noise_power * self.noise_scale + 1e-15)), 1),
-            "clipped_fraction": round(clipped, 5),
-            "clipped_samples": clipped_samples,
-            "adc_peak_dbfs": round(float(20 * np.log10(max(adc_peak, 1e-6))), 1),
-            "adc_rms_dbfs": round(float(10 * np.log10(adc_power + 1e-15)), 1),
-            "audio_peak_dbfs": round(float(20 * np.log10(max(abs(audio).max(), 1e-6))), 1),
-            "spectrum_dbfs": np.round(10 * np.log10(bins + 1e-15), 1).tolist(),
-            "spectrum_start_offset_hz": -96000,
-            "spectrum_step_hz": 1500,
-        }
-
+        return np.clip(audio * self.gain, -0.90, 0.90), opened, squelch_level
 
 class AM(NFM):
     """8 kHz total RF bandwidth, envelope detection and 250–3400 Hz voice audio."""

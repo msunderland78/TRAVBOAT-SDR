@@ -1,6 +1,6 @@
 # Working on TRAVBOAT-SDR
 
-## Current state — 2026-12-09
+## Current state — 2026-12-12
 
 **This file is the standing instruction file for every AI agent working here,
 Codex and Claude alike. The owner uses `AGENTS.md` in place of `CLAUDE.md`: do
@@ -18,27 +18,58 @@ design at the owner's request ([CLAUDE REVIEW](CLAUDE%20REVIEW/README.md)) and
 proposed a seven-item [upgrade plan](CLAUDE%20REVIEW/CLAUDE-UPGRADE.md). The
 owner selected items 1–4, to be built one at a time, with items 5–7 to be
 discussed first. **Items 1, 2 and 4 are built and deployed.** Item 3 (AM audio)
-is not started: the plan requires recordings of real weak transmissions first,
-and capturing them is the owner's decision.
+needs recordings of real weak transmissions first; the owner approved them on
+2026-12-12.
 
-**Nothing on this release has been measured on a real signal or heard by
-anyone.** Offline tests with synthetic signals are not evidence of reception.
-Owed, and to be done only with the owner present:
+**Owner reports, 2026-12-12** (the owner's own listening; no agent measured
+anything): the release has been used on the air; items 1 and 2 "helped a
+little"; two gain measurements on DCA ATIS suggested 28.0 dB and then 29.7 dB,
+which are adjacent steps; FM de-emphasis "worked great" on weather channels; the
+antenna cannot be relocated without great effort. The owner approved recordings
+and asked to start item 3.
 
-- a gain measurement on DCA ATIS 132.650 and one on a weather channel, checking
-  step timing, CPU, dropped samples and the status size on the device;
-- listening on DCA Tower at squelch 3 and 6 with the new detector;
-- an A/B of FM de-emphasis on a continuous weather channel before it may become
-  the default;
-- the with/without comparison of the FM filter at matched settings.
+**Item 3 is started in source only, API/radio 0.10.0, not deployed.** Its first
+step is an explicit Record control on Aircraft Voice; see the rules below. No
+audio variant is written yet. Offline tests with synthetic signals are not
+evidence of reception. Still owed:
+
+- step timing, CPU, dropped samples and the status size observed on the device
+  during a gain measurement and while listening;
+- the with/without comparison of the FM filter at matched settings;
+- everything about 0.10.0 on BOATPI5, once the owner asks for it to be deployed.
 
 The receiver was left idle. Do not start reception, measurements, scans,
 `rtl_test`, soaks, further deployments or reboots without the owner asking. A
 later release follows the same procedure: build and test offline, deploy only
 when the owner says so, as a new named release with the previous selectors kept.
 
-Owner decisions still open: recordings for item 3; the default squelch now that
-the detector is replaced; whether de-emphasis becomes the default; items 5–7.
+Owner decisions still open: when to deploy 0.10.0; the default squelch now that
+the detector is replaced; whether de-emphasis becomes the default (the owner
+likes it; the default has not been changed); items 5–7.
+
+Recording (item 3, first step) saves channel samples for offline audio
+comparison. Preserve these rules:
+
+- Explicit only. The 30-second look-back lives in memory and is cleared on every
+  retune, Apply, Stop and timer expiry; nothing reaches storage without the
+  `record` command.
+- Passive. Recording never retunes, restarts the device, changes a setting,
+  flushes audio, transfers control or extends the listening timer.
+- Aircraft Voice on one frequency only; refused during scans and gain
+  measurements.
+- Every event that ends or changes reception ends the recording and keeps what
+  was captured, labelled as ended early.
+- Bounded: 60 seconds after the request, 512 MB in total, 1 GB left free.
+- Recordings are private runtime data under the radio state directory. Never
+  commit or upload them. Collect or remove them from BOATPI5 only when the owner
+  asks.
+- `NFM.audio_from_channel` is the live audio path and the replay path. A change
+  to it changes what is heard; item 3 variants are compared offline on
+  recordings first and deployed only when the owner chooses one.
+
+Read [recording operations](docs/operations/recording.md),
+[ADR 0008](docs/decisions/0008-channel-recordings.md) and the
+[test record](docs/testing/2026-12-12-recording.md).
 
 Item 1 adds a converter readout (headroom, rail hits, OK / close / clipping,
 two-second averages) and a bounded **gain measurement** to the three voice
@@ -387,7 +418,7 @@ root file to links or repository/Git procedures alone.
 ## Implementation boundaries
 
 - Preserve the selected Compose split: deployed NGINX gateway and Python web/API,
-  single-owner receiver/DSP service and future offline worker. See ADRs 0002–0006; package
+  single-owner receiver/DSP service and future offline worker. See ADRs 0002–0008; package
   availability is not measured Pi compatibility. Use modern Python with HTML,
   responsive CSS and JavaScript for browser interaction/audio. Preserve native
   DSP/decoder implementations where appropriate.
