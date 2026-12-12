@@ -17,7 +17,7 @@ The owner confirms the dongle is unused and authorizes setup/testing, including 
 its default driver at the receiver milestone.
 
 **Scope extension, 2026-12-12:** NAVTEX and Weather Fax (HF) bring the shell to
-thirteen destinations. Their temporary pages are built in source, not deployed;
+thirteen destinations. Their temporary pages are deployed in `marine-pages-20261212`;
 actual radio/decoder configuration is deferred. See [format research](research/navtex-and-weather-fax.md)
 and module cards 12–13. They use the existing API/UI and single receiver boundary;
 no new container, host integration or marine feed is selected.

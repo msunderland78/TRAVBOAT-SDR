@@ -4,8 +4,8 @@ Status: high-level build guide, 2026-12-06. Based on the owner's page-by-page
 clarification and close visual review of **all 12 supplied pictures**. This is
 the primary guide for the intended website. The original eleven-page foundation
 is deployed, with later VHF/Weather/Aircraft listening. On 2026-12-12 the owner
-added NAVTEX and Weather Fax (HF): thirteen pages in source, with these two
-placeholders not deployed and their radio setup deferred. See the
+added NAVTEX and Weather Fax (HF): thirteen pages deployed in
+`marine-pages-20261212`, with these two placeholders disabled and radio setup deferred. See the
 [validation record](testing/2026-12-06-foundation.md) for implemented behavior.
 The target remains the RTL-SDR Blog **V3** attached to BOATPI5, with the browser
 entry on HTTPS **9443**. All radio functions are receive-only.
@@ -67,7 +67,7 @@ pictures. From left to right: gray receiver, cyan marine handheld, yellow weathe
 cloud, blue aircraft, pink FM radio, orange AM antenna, purple ham handheld,
 red sensor, blue aircraft-map symbol, green ship and yellow satellite.
 
-The source site adds NAVTEX and Weather Fax after those original eleven tiles,
+The deployed site adds NAVTEX and Weather Fax after those original eleven tiles,
 using a text-bulletin icon and a chart icon. Wrap the desktop grid as needed and
 retain keyboard/touch access through the narrow-screen scrolling navigation.
 The original picture inventory and its eleven-tile observations stay unchanged.

@@ -5,6 +5,10 @@ confirmed NAVTEX spelling and deferred actual radio configuration. Source now ha
 thirteen destinations; BOATPI5's eleven-page `recording-20261212` deployment is
 unchanged and was not contacted.
 
+Later the same day, the owner requested deployment; see the
+[website release record](2026-12-12-marine-pages-deployment.md). The source-only
+observations below describe the earlier checkpoint.
+
 ## Implemented
 
 - `/navtex`: maritime-text explanation, reference-only service frequencies,

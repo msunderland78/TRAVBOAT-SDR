@@ -39,7 +39,7 @@ See the [website guide](website-guide.md) for detailed pages and failure states.
 
 ## NAVTEX and HF Weather Fax
 
-Pages 12–13 are child-owned placeholders in source, not deployed; RF configuration
+Pages 12–13 are deployed child-owned placeholders with disabled controls; RF configuration
 is deferred. Future text bulletins, raw recordings and decoded charts stay in
 bounded child storage behind existing authentication. Both share the same exclusive
 receiver and any future offline worker; they add no host service or published port.

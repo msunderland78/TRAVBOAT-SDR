@@ -1,9 +1,11 @@
 # Roadmap
 
 **Scope extension, 2026-12-12:** NAVTEX and Weather Fax (HF) are pages 12 and 13.
-Documentation and temporary pages are built in source; radio/decoder setup is
-explicitly deferred. The deployed eleven-page `recording-20261212` release is
-unchanged. See [research](research/navtex-and-weather-fax.md) and
+Documentation and temporary pages are complete; radio/decoder setup is
+explicitly deferred. The thirteen-page `marine-pages-20261212` website is deployed,
+API 0.10.1 with unchanged radio 0.10.0. See the
+[deployment record](testing/2026-12-12-marine-pages-deployment.md),
+[research](research/navtex-and-weather-fax.md) and
 [placeholder validation](testing/2026-12-12-marine-bulletins.md).
 
 **2026-12-12:** the owner has used 0.9.0 on the air, approved recordings and
@@ -51,7 +53,7 @@ Follow the [implementation plan](implementation-plan.md),
 
 - [x] Implement typed contracts, capability registry and the original eleven stable routes.
 - [x] Extend source to thirteen routes with NAVTEX inbox and HF fax gallery placeholders.
-- [ ] Deploy the new page shells as a named release when requested.
+- [x] Deploy the new page shells as `marine-pages-20261212` at the owner’s request.
 - [x] Build NGINX/API containers, responsive shell, shared player, local login,
   role enforcement, persistence and clearly marked unfinished features.
 - [x] Add synthetic audio and honest unavailable adapters; no radio/decoder dependency.

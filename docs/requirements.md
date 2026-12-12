@@ -2,8 +2,8 @@
 
 Status: owner requirements and acceptance direction. The original eleven-page website
 foundation and VHF/Weather/Aircraft listening are deployed. The scope now includes
-thirteen destinations; NAVTEX and Weather Fax placeholders are built in source,
-not deployed, with radio configuration deferred. The owner confirms
+thirteen deployed destinations; NAVTEX and Weather Fax are disabled placeholders
+in `marine-pages-20261212`, with radio configuration deferred. The owner confirms
 weather speech and working aviation reception; broader acceptance remains open.
 See the [current handoff](handoff.md) and module validation records for implemented
 behavior; the remaining page goals below are still requirements.

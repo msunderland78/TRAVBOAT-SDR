@@ -30,15 +30,15 @@ current and self-contained, with all thirteen page obligations below. Keep below
 
 ## Current state and operating restrictions — 2026-12-12
 
-BOATPI5 runs **`recording-20261212`, API/radio 0.10.0**. Rollback releases
-`voice-upgrade-20261209` (0.9.0) and `calibration-20261206` (0.6.0) are retained.
+BOATPI5 runs **`marine-pages-20261212`, API 0.10.1/radio 0.10.0**. Rollback:
+`recording-20261212` (0.10.0); voice-upgrade/calibration releases also retained.
 See [release/rollback](docs/operations/README.md#current-release-and-rollback),
-[deployment](docs/testing/2026-12-12-deployment.md) and the
+[deployment](docs/testing/2026-12-12-marine-pages-deployment.md) and the
 [current handoff](docs/handoff.md) for evidence/source changes.
 
-Thirteen source routes include undeployed NAVTEX/fax placeholders; RF setup is
-deferred. Eleven routes, login, presets, synthetic audio and Home/VHF/Weather/
-Aircraft remain deployed. WX5 speech and aircraft listening are owner-confirmed;
+Thirteen routes are deployed, including disabled NAVTEX/fax placeholders; RF
+setup is deferred. Login, presets, synthetic audio and Home/VHF/Weather/Aircraft
+remain deployed. WX5 speech and aircraft listening are owner-confirmed;
 CH 16 voice, broader coverage and physical-browser acceptance remain open.
 Home survey/sweep, other modules, GPS, exports, SAME, 8.33 kHz, DNR/blanking remain open.
 
@@ -88,7 +88,7 @@ Recording collection, squelch/de-emphasis defaults and items 5–7 await the own
   the actual library's WAL patch gate is verified. Packages/ARM64 assets alone
   do not prove Pi compatibility.
 - Parent owns `sdr.service`, private bindings/certificates and metadata-only
-  sysfs timer. Runtime: `/srv/travboat-sdr/releases/recording-20261212`; app data:
+  sysfs timer. Runtime: `/srv/travboat-sdr/releases/marine-pages-20261212`; app data:
   `/var/lib/travboat-sdr/app`; access details: ignored `local/access/`.
   Never mount USB or Docker's socket into API/gateway.
 - Preserve the owner's direct self-signed SDR certificate/browser bypass

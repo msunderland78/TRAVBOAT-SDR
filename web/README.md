@@ -11,7 +11,7 @@ readout and gain measurement (`gain.js`). Home shows receiver status; the other
 nine pages are shells whose
 RF controls remain disabled. NAVTEX (`/navtex`) and Weather Fax (`/weather-fax`)
 share `marine-bulletins.html`, with distinct empty inbox/gallery layouts and no
-radio configuration. These two source additions are not yet deployed. Empty
+radio configuration. Both are deployed in `marine-pages-20261212` (API 0.10.1). Empty
 maps/spectra must never be presented
 as measured data. Page changes preserve the shared audio element and do not tune
 the receiver. Tests cover all thirteen routes at desktop and phone widths.

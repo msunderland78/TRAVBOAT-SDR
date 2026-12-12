@@ -7,7 +7,7 @@ dongle connected directly to BOATPI5**. The goal is an interactive website at
 bands, plays received audio through the browser device's speakers, and can
 eventually share decoded AIS or other data with agreed consumers.
 
-**Status: Marine VHF, Weather and Aircraft listening are deployed on BOATPI5. Current release `recording-20261212`, API/radio 0.10.0, deployed 2026-12-12.**
+**Status: Marine VHF, Weather and Aircraft listening are deployed on BOATPI5. Current release `marine-pages-20261212`, API 0.10.1/radio 0.10.0, deployed 2026-12-12.**
 
 **Current state — 2026-12-12.** The owner has used the 0.9.0 release on the
 air and reports that the converter readout, gain measurement and new squelch
@@ -39,11 +39,13 @@ retunes or changes gain by itself. Reload the page in the browser once after
 each update. See the [session handoff](docs/handoff.md) and the
 [deployment record](docs/testing/2026-12-09-deployment.md).
 
-The original eleven pages, login, saved presets/preferences and synthetic audio
-remain deployed on HTTPS **9443**. Source now includes thirteen pages: **NAVTEX**
-at `/navtex` and **Weather Fax (HF)** at `/weather-fax` are temporary pages,
-not yet deployed. Reception, decoding and radio configuration for both are
-deferred. See the [format research](docs/research/navtex-and-weather-fax.md) and
+All thirteen pages, login, saved presets/preferences and synthetic audio are
+deployed on HTTPS **9443**. **NAVTEX** at `/navtex` and **Weather Fax (HF)** at
+`/weather-fax` are temporary pages deployed in `marine-pages-20261212`. Only the
+API container was replaced; the receiver stayed idle and unchanged. Reception,
+decoding and radio configuration for both are deferred. See the
+[website deployment record](docs/testing/2026-12-12-marine-pages-deployment.md),
+[format research](docs/research/navtex-and-weather-fax.md) and
 [page validation](docs/testing/2026-12-12-marine-bulletins.md).
 
 After approving Home, the owner selected Marine VHF.

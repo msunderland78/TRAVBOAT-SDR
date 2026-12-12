@@ -20,8 +20,8 @@ Regenerate the production lock with `uv export --frozen --no-dev --no-emit-proje
 --format requirements-txt --output-file deployment/requirements.lock` after an
 intentional dependency update, then rebuild and validate on BOATPI5.
 
-The 2026-12-12 NAVTEX/Weather Fax placeholders are source-only, not deployed.
-They add no dependencies, service, mount, port or database migration. BOATPI5
-remains on `recording-20261212` (API/radio 0.10.0, eleven pages). A later requested
-release must build/check the new source and run the updated thirteen-route browser
-smoke check; do not restart the receiver just to preview these pages.
+The NAVTEX/Weather Fax placeholders are deployed as `marine-pages-20261212`,
+API 0.10.1 with unchanged radio 0.10.0. They add no dependencies, service, mount,
+port or database migration. Only API was recreated; the radio, gateway and
+navigation containers stayed running. See the
+[deployment and rollback record](../docs/testing/2026-12-12-marine-pages-deployment.md).

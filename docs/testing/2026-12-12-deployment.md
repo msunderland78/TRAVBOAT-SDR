@@ -58,7 +58,8 @@ owner-approved self-signed exception:
 
 One display fault was found: with nothing saved the storage line read "1 kB of
 512.0 MB used" instead of zero. It is corrected in source after this release
-and is not in the deployed images.
+and was subsequently deployed in
+[`marine-pages-20261212`](2026-12-12-marine-pages-deployment.md).
 
 Screenshots and the result summary are in ignored
 `local/validation/recording-20261212/`.

@@ -2,8 +2,8 @@
 
 **Plan, updated 2026-12-12.** The original eleven shells were built in F0/F1 of the
 [implementation plan](../implementation-plan.md). The cards below add real
-capabilities afterward. NAVTEX and Weather Fax bring source to thirteen pages;
-their placeholders are not deployed and radio setup is deferred. Numbering
+capabilities afterward. NAVTEX and Weather Fax bring the deployed shell to thirteen
+pages in `marine-pages-20261212`; their radio setup is deferred. Numbering
 matches navigation, not implementation order.
 The cards retain the original plan; dated current milestones record implemented
 work and partial acceptance. Remaining gates are not implied complete.
@@ -347,7 +347,7 @@ is a separate extension. Internet-fetched imagery is never labeled received RF.
 ## 12. NAVTEX
 
 **Current milestone, 2026-12-12:** `/navtex` has an inbox placeholder and disabled
-reception controls in source. Radio setup/decoding is deferred; not deployed.
+reception controls deployed in `marine-pages-20261212`. Radio setup/decoding is deferred.
 Research: [NAVTEX and HF fax](../research/navtex-and-weather-fax.md).
 
 **Prerequisites:** verified V3 MF/HF sampling and antenna/filter path, R0 ownership,
@@ -375,7 +375,7 @@ no GMDSS certification claim. Website placeholder completion does not meet this 
 ## 13. Weather Fax (HF)
 
 **Current milestone, 2026-12-12:** `/weather-fax` has a chart-gallery placeholder
-and disabled capture controls in source. Not deployed; radio/decoder work waits.
+and disabled capture controls deployed in `marine-pages-20261212`; radio/decoder work waits.
 Research: [NAVTEX and HF fax](../research/navtex-and-weather-fax.md).
 
 **Prerequisites:** verified HF/USB or decoder-specific IQ input, suitable antenna,

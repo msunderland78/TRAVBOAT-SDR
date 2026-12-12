@@ -1,9 +1,11 @@
 # Validation evidence
 
-Latest source-only addition: [NAVTEX and HF Weather Fax placeholders](2026-12-12-marine-bulletins.md),
-with thirteen-route API/browser checks. Not deployed; radio setup is deferred.
+Current release: [website deployment `marine-pages-20261212`](2026-12-12-marine-pages-deployment.md),
+API 0.10.1 with unchanged radio 0.10.0. Thirteen-route browser checks pass on BOATPI5;
+NAVTEX/fax reception remains disabled.
+[Source validation](2026-12-12-marine-bulletins.md) records the preceding offline work.
 
-Current release: [deployment of `recording-20261212`](2026-12-12-deployment.md),
+Previous release: [deployment of `recording-20261212`](2026-12-12-deployment.md),
 API/radio 0.10.0, 2026-12-12. Deployed and checked idle; nothing recorded yet.
 Its offline tests: [channel recordings](2026-12-12-recording.md).
 

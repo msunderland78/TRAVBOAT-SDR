@@ -2,17 +2,30 @@
 
 ## Current release and rollback
 
-BOATPI5 runs **`recording-20261212`, API/radio 0.10.0**, deployed 2026-12-12:
-`/srv/travboat-sdr/releases/recording-20261212`, with API and radio images
-tagged the same. It adds explicit [channel recordings](recording.md) on Aircraft
-Voice; see its [deployment record](../testing/2026-12-12-deployment.md). Nothing
-has been recorded yet. Rollback to `voice-upgrade-20261209` (0.9.0), not
-exercised: the same steps as below with the `.before-recording` selectors.
+BOATPI5 runs **`marine-pages-20261212`, API 0.10.1/radio 0.10.0**, deployed
+2026-12-12 from source `90e7100`. Release directory:
+`/srv/travboat-sdr/releases/marine-pages-20261212`. API image is
+`travboat/sdr-api:marine-pages-20261212`; radio remains
+`travboat/sdr-radio:recording-20261212`. All thirteen pages are deployed, including
+disabled NAVTEX/fax placeholders and the recording storage zero-display fix.
+Only API was recreated; radio, gateway and navigation containers and timers stayed
+running. No RF command was sent. See the
+[deployment record](../testing/2026-12-12-marine-pages-deployment.md).
 
-Source additionally has NAVTEX and Weather Fax placeholders (thirteen pages),
-not deployed. No radio configuration, decoder or host change accompanied them.
-See [placeholder validation](../testing/2026-12-12-marine-bulletins.md). The release
-and rollback instructions here still describe the existing eleven-page deployment.
+Immediate rollback, not exercised: while idle, hold the resolver lock, restore
+`/etc/travboat/sdr/{runtime.env,service.env}.before-marine-pages` over the live
+selectors (0600), then recreate only `api` with the old `recording-20261212`
+Compose files using `up -d --no-deps --no-build --pull never --wait api`.
+Leave the receiver signature, radio and timers alone; release the lock and verify
+health/idle status. The deployment record gives the lock and Compose inputs.
+No schema changed; retain current app data. A protected online SQLite backup and
+the previous release/images are retained.
+
+`recording-20261212`, API/radio 0.10.0, added explicit
+[channel recordings](recording.md) on Aircraft Voice; see its
+[deployment record](../testing/2026-12-12-deployment.md). Nothing has been recorded
+yet. Its rollback to `voice-upgrade-20261209` (0.9.0), not exercised, uses the same
+radio-changing steps below with `.before-recording` selectors.
 
 The release before it, `voice-upgrade-20261209`, API/radio 0.9.0, deployed
 2026-12-09, added the
@@ -31,10 +44,11 @@ online database backup `before-voice-upgrade-…` was taken, although this relea
 changes no schema and stores no new file. After a rollback the old squelch
 advice applies again: 6 or higher, or 0.
 
-To deploy a later release follow the numbered steps in the deployment record:
-new release directory from the pushed commit, native image builds, backup,
-resolver timer paused, selectors kept with a `.before-<name>` suffix, API
-recreated alone, radio recreated through the resolver.
+For later releases, use a pushed source commit, native image build/checks, online
+backup and retained selectors. API-only updates can hold the resolver lock and
+replace only API. If radio changes, pause its resolver timer and recreate radio
+through the resolver as described in the radio deployment records. Never restart
+the receiver solely for a website change.
 
 Current Aircraft milestone: [Aircraft operations](aircraft.md).
 

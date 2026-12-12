@@ -1,13 +1,30 @@
 # Session handoff
 
-## Website deployment authorized — 2026-12-12
+## Deployed: `marine-pages-20261212`, API 0.10.1/radio 0.10.0 — 2026-12-12
 
-The owner requested deployment of the NAVTEX/fax website update. Preparing
-`marine-pages-20261212`, API 0.10.1 with unchanged radio 0.10.0. The API version
-bump gives the new static assets distinct cache URLs. Only the API container
-needs replacement; retain existing radio/gateway/navigation containers and timers.
-No receiver command or radio configuration is part of this deployment. Final
-image IDs, validation and rollback will be recorded after the switch.
+The owner requested deployment of the NAVTEX/fax website update. **All thirteen
+pages now run on BOATPI5**, from pushed child source `90e7100`. Both new pages
+remain disabled previews; radio setup/decoding is deferred. The API patch version
+gives static assets distinct cache URLs. The release includes the recording
+storage zero-display correction. Read the
+[deployment record](testing/2026-12-12-marine-pages-deployment.md).
+
+Only API was recreated. The radio, gateway and navigation containers retained
+their IDs/start times/images/restart counts; all five are healthy. Receiver stayed
+idle with unchanged boot ID/revision; no RF command was sent. Parent settings,
+certificate, units/timers and saved users/presets/preferences are unchanged.
+Native ARM64 image smoke and verified HTTPS passed. The deployed thirteen-route
+browser runner passed Chromium/Firefox/WebKit, including phone/tablet layouts,
+disabled previews and zero receiver commands. The Record panel shows zero storage
+correctly in all three engines. No RF, actual audio, reboot or physical-browser
+acceptance was attempted.
+
+Rollback selectors `.before-marine-pages`, online SQLite backup and previous
+release/images are retained. Immediate rollback replaces API only under the
+resolver lock; do not remove the receiver signature. Local source checks pass:
+87 tests, lint, structural/link and whitespace checks; parent checks pass too.
+Next: reload the website, then owner-selected MF/HF sampling/antenna, decoder and
+reception work when requested. Existing voice/recording acceptance remains open.
 
 ## NAVTEX and Weather Fax pages added in source — 2026-12-12
 
