@@ -17,8 +17,8 @@ each item are in [REVIEW.md](REVIEW.md); the measurements are in
 and 2 "helped a little", that the gain measurement on DCA ATIS suggested 28.0 dB
 and later 29.7 dB (adjacent steps, so the runs agree), and that item 4 "worked
 great" on weather channels. The owner approved recordings (decision 2) and
-asked to start item 3. Its first step, the Record control, is built in source as
-0.10.0 and not deployed; see item 3 below.
+asked to start item 3. Its first step, the Record control, was deployed the
+same day as release `recording-20261212`, API/radio 0.10.0; see item 3 below.
 
 ## Ground rules carried over from this repository
 
@@ -216,8 +216,9 @@ rule for noise reduction requires. These would be bounded, started explicitly by
 the owner, and kept in ignored local storage. Capturing them is an owner
 decision listed at the end.
 
-**Status: recording built in source 2026-12-12 as API/radio 0.10.0; not
-deployed; no audio variant written yet.** See
+**Status: recording built and deployed 2026-12-12 in `recording-20261212`,
+API/radio 0.10.0; nothing recorded yet; no audio variant written yet.** See
+the [deployment record](../docs/testing/2026-12-12-deployment.md),
 [operations](../docs/operations/recording.md),
 [ADR 0008](../docs/decisions/0008-channel-recordings.md) and the
 [test record](../docs/testing/2026-12-12-recording.md).
@@ -227,8 +228,8 @@ deployed; no audio variant written yet.** See
 - What is saved is the channel's samples before demodulation, so each variant
   below can be replayed on identical input. A replay of a synthetic call
   reproduced the live audio to within rounding.
-- Next: deploy when the owner says so, record about ten clips, collect them,
-  then build and compare the variants offline.
+- Next: the owner records about ten clips; they are collected; then the
+  variants are built and compared offline.
 
 **How it is tested.** Each variant against the same recordings, with a measured
 voice-to-noise figure and the owner's A/B listening. Speech must not be damaged

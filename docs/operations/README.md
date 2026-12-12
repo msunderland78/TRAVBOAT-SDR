@@ -2,15 +2,21 @@
 
 ## Current release and rollback
 
-BOATPI5 runs **`voice-upgrade-20261209`, API/radio 0.9.0**, deployed 2026-12-09:
-`/srv/travboat-sdr/releases/voice-upgrade-20261209`, with API and radio images
-tagged the same. It adds the
+BOATPI5 runs **`recording-20261212`, API/radio 0.10.0**, deployed 2026-12-12:
+`/srv/travboat-sdr/releases/recording-20261212`, with API and radio images
+tagged the same. It adds explicit [channel recordings](recording.md) on Aircraft
+Voice; see its [deployment record](../testing/2026-12-12-deployment.md). Nothing
+has been recorded yet. Rollback to `voice-upgrade-20261209` (0.9.0), not
+exercised: the same steps as below with the `.before-recording` selectors.
+
+The release before it, `voice-upgrade-20261209`, API/radio 0.9.0, deployed
+2026-12-09, added the
 [converter headroom readout and gain measurement](gain.md), the new
 [squelch detector](squelch.md) and the [FM de-emphasis setting](deemphasis.md).
 See the [deployment record](../testing/2026-12-09-deployment.md) for what was
-checked. None of it has been measured on a real signal or heard yet.
+checked. The owner has since used it on the air; see the [handoff](../handoff.md).
 
-Rollback to `calibration-20261206` (API/radio 0.6.0), not exercised: stop
+Rollback further, to `calibration-20261206` (API/radio 0.6.0), not exercised: stop
 reception; stop `sdr-receiver-reconcile.timer`; restore the protected
 `/etc/travboat/sdr/{runtime.env,service.env}.before-voice-upgrade` over the live
 selectors, mode 0600; recreate only `api` with the previous release's Compose
@@ -24,11 +30,6 @@ To deploy a later release follow the numbered steps in the deployment record:
 new release directory from the pushed commit, native image builds, backup,
 resolver timer paused, selectors kept with a `.before-<name>` suffix, API
 recreated alone, radio recreated through the resolver.
-
-In source and **not deployed**: API/radio 0.10.0 adds explicit
-[channel recordings](recording.md) on Aircraft Voice for the item 3 audio
-comparison. The owner has since used 0.9.0 on the air; see the
-[handoff](../handoff.md).
 
 Current Aircraft milestone: [Aircraft operations](aircraft.md).
 

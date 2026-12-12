@@ -7,18 +7,19 @@ dongle connected directly to BOATPI5**. The goal is an interactive website at
 bands, plays received audio through the browser device's speakers, and can
 eventually share decoded AIS or other data with agreed consumers.
 
-**Status: Marine VHF, Weather and Aircraft listening are deployed on BOATPI5. Current release `voice-upgrade-20261209`, API/radio 0.9.0, deployed 2026-12-09.**
+**Status: Marine VHF, Weather and Aircraft listening are deployed on BOATPI5. Current release `recording-20261212`, API/radio 0.10.0, deployed 2026-12-12.**
 
 **Current state — 2026-12-12.** The owner has used the 0.9.0 release on the
 air and reports that the converter readout, gain measurement and new squelch
 "helped a little", that two gain measurements on DCA ATIS suggested 28.0 and
 then 29.7 dB (adjacent steps), and that FM de-emphasis "worked great" on weather
-channels. The owner approved recordings for item 3. Source is now **0.10.0, not
-deployed**: it adds a **Record** control on Aircraft Voice that saves the last
+channels. The owner approved recordings for item 3. Release
+`recording-20261212` (0.10.0), **deployed 2026-12-12**, adds a **Record** control on Aircraft Voice that saves the last
 30 seconds of the tuned channel and up to 60 more, so audio changes can be
 compared on identical real input. See
-[recording operations](docs/operations/recording.md). No item 3 audio change is
-written yet.
+[recording operations](docs/operations/recording.md) and the
+[deployment record](docs/testing/2026-12-12-deployment.md). Nothing has been
+recorded yet, and no item 3 audio change is written yet.
 
 **Background — 2026-12-09.** The owner confirmed clear weather speech and
 working aviation reception on 2026-12-06. Since then the owner reports fitting a

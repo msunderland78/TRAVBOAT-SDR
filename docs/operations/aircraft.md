@@ -1,9 +1,10 @@
 # Aircraft Voice operations
 
-Selected release: `/srv/travboat-sdr/releases/voice-upgrade-20261209`, API/radio
-**0.9.0**, built natively on BOATPI5 ARM64 and deployed 2026-12-09; see
-[current release and rollback](README.md#current-release-and-rollback). It adds the
-[converter readout and gain measurement](gain.md) and the new [squelch](squelch.md).
+Selected release: `/srv/travboat-sdr/releases/recording-20261212`, API/radio
+**0.10.0**, built natively on BOATPI5 ARM64 and deployed 2026-12-12; see
+[current release and rollback](README.md#current-release-and-rollback). It carries the
+[converter readout and gain measurement](gain.md), the new [squelch](squelch.md)
+and [channel recordings](recording.md).
 See [calibration operations](calibration.md) for zoom and saved PPM; older
 release notes below are historical.
 Aircraft AM extends the existing
@@ -88,7 +89,7 @@ listening. Home and page navigation preserve the current task and audio.
 
 ## Deployment and rollback
 
-Current API and radio image tags are both `voice-upgrade-20261209`; see
+Current API and radio image tags are both `recording-20261212`; see
 [current release and rollback](README.md#current-release-and-rollback) for the
 protected `.before-voice-upgrade` selectors. The previous release was
 `calibration-20261206`, whose own rollback is in [calibration](calibration.md).

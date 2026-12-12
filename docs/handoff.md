@@ -1,9 +1,38 @@
 # Session handoff
 
+## Deployed: `recording-20261212`, API/radio 0.10.0 — 2026-12-12
+
+The owner approved deploying 0.10.0. **BOATPI5 now runs `recording-20261212`,
+API/radio 0.10.0**, built from child commit `6076353`. Read the
+[deployment record](testing/2026-12-12-deployment.md) and
+[current release and rollback](operations/README.md#current-release-and-rollback).
+
+- Only the API and radio containers were recreated. The gateway and both
+  navigation containers kept their IDs. No host unit, USB rule, network, TLS,
+  login or database change.
+- The receiver was idle before and was left idle. **No receiver command was
+  sent and nothing has been recorded.**
+- Previous selectors are kept as `.before-recording`; the `voice-upgrade-20261209`
+  images and directory are retained; an online database backup was taken.
+  Rollback is written down and not exercised.
+- Checks: on-device smoke test of both images, container health and limits,
+  receiver open and idle, the eleven-page smoke runner and a read-only check of
+  the Record panel in three engines.
+- A display fault found on the deployed site (empty storage shown as "1 kB") is
+  fixed in source after the release commit and is not deployed.
+
+**Next, by the owner:** reload the page once, then on Aircraft Voice record
+about ten clips over normal listening: weak aircraft, aircraft on the ground,
+one strong Tower call, 30 seconds of an empty channel. Storage holds roughly 15
+to 22. **Then, when the owner asks:** collect the clips over SSH into ignored
+`local/recordings/`, and build and compare the item 3 audio variants offline.
+
+The section below was written earlier the same day, before deployment.
+
 ## Owner listening results; item 3 started with the Record control — 2026-12-12
 
-**BOATPI5 is unchanged: `voice-upgrade-20261209`, API/radio 0.9.0.** It was not
-contacted in this session. Source is now **0.10.0, not deployed**.
+At this point BOATPI5 still ran `voice-upgrade-20261209`, API/radio 0.9.0, and
+had not been contacted. Source was 0.10.0, not yet deployed.
 
 Owner reports, 2026-12-12 (reports, not measurements made by an agent):
 

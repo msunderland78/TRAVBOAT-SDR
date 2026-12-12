@@ -1,8 +1,9 @@
 # Channel recordings for audio comparison
 
-Introduced in source as API/radio **0.10.0** on 2026-12-12. **Not deployed:**
-BOATPI5 still runs `voice-upgrade-20261209`, 0.9.0, which cannot record. What
-was tested: [2026-12-12 record](../testing/2026-12-12-recording.md). Decision:
+Introduced in API/radio **0.10.0**. **Deployed on BOATPI5 on 2026-12-12** in
+release `recording-20261212`; see the
+[deployment record](../testing/2026-12-12-deployment.md). Nothing has been
+recorded yet. What was tested offline: [2026-12-12 record](../testing/2026-12-12-recording.md). Decision:
 [ADR 0008](../decisions/0008-channel-recordings.md). This is the first step of
 item 3 of the [Claude upgrade plan](../../CLAUDE%20REVIEW/CLAUDE-UPGRADE.md),
 which the owner approved on 2026-12-12.
@@ -91,6 +92,7 @@ two differs slightly from what was heard while the leveler settles.
 
 ## Not established
 
-Nothing here has run on BOATPI5: recording while really listening, its CPU and
-memory cost there, write behaviour on the device's storage, and whether real
-recordings replay as they were heard are all untested until it is deployed.
+The recorder was smoke-tested on BOATPI5 in a throwaway container with
+synthetic input. Recording while really listening, its CPU and memory cost
+then, write timing on the device's storage, and whether real recordings replay
+as they were heard are untested until the owner makes the first recording.

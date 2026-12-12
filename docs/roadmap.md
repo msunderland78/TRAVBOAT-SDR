@@ -1,7 +1,7 @@
 # Roadmap
 
 **2026-12-12:** the owner has used 0.9.0 on the air, approved recordings and
-started item 3. The Record control is in source as 0.10.0, not deployed.
+started item 3. The Record control is deployed as `recording-20261212`, 0.10.0.
 
 **2026-12-09:** the owner selected items 1–4 of the
 [Claude upgrade plan](../CLAUDE%20REVIEW/CLAUDE-UPGRADE.md), one at a time. Items
@@ -104,7 +104,8 @@ Marine Weather remains a priority; no preceding navigation tab must be completed
 - [x] Upgrade item 2 (API/radio 0.8.0): squelch reading over the whole block with smoothing, 1.5 dB hysteresis and a 0.4 s hang time; tested offline with synthetic signals.
 - [ ] Owner listening on DCA Tower at squelch 3 and 6; scan and seek on real traffic; then choose the default squelch.
 - [x] Upgrade item 3, step 1: explicit channel recordings on Aircraft Voice (source 0.10.0, [record](testing/2026-12-12-recording.md)).
-- [ ] Deploy 0.10.0 when the owner asks; record and collect about ten clips.
+- [x] Deployed on BOATPI5 on 2026-12-12 as `recording-20261212` ([record](testing/2026-12-12-deployment.md)).
+- [ ] Owner records about ten clips; collect them when asked.
 - [ ] Upgrade item 3: AM audio variants (carrier tracking, leveler, optional noise reduction, synchronous AM) compared offline on those recordings, then by the owner's ear.
 - [x] Upgrade item 4 (API/radio 0.9.0): FM de-emphasis for Marine VHF and Weather as a receiver setting, Off by default; tested offline with synthetic signals.
 - [ ] Owner A/B listening to de-emphasis on a continuous weather channel, before it becomes the default.

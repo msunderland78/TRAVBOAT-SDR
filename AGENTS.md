@@ -7,11 +7,12 @@ Codex and Claude alike. The owner uses `AGENTS.md` in place of `CLAUDE.md`: do
 not create a separate `CLAUDE.md`, and keep this file and `README.md` current
 whenever the state, rules or requirements change.**
 
-BOATPI5 runs release **`voice-upgrade-20261209`, API/radio 0.9.0**, deployed on
-2026-12-09 with the owner's approval. The previous release
-`calibration-20261206` (0.6.0) is retained for rollback. Read
+BOATPI5 runs release **`recording-20261212`, API/radio 0.10.0**, deployed on
+2026-12-12 with the owner's approval. The previous release
+`voice-upgrade-20261209` (0.9.0) is retained for rollback, as is
+`calibration-20261206` (0.6.0) before it. Read
 [current release and rollback](docs/operations/README.md#current-release-and-rollback)
-and the [deployment record](docs/testing/2026-12-09-deployment.md).
+and the [deployment record](docs/testing/2026-12-12-deployment.md).
 
 How it got here: on 2026-12-09 Claude reviewed the project and the receiver
 design at the owner's request ([CLAUDE REVIEW](CLAUDE%20REVIEW/README.md)) and
@@ -28,22 +29,23 @@ which are adjacent steps; FM de-emphasis "worked great" on weather channels; the
 antenna cannot be relocated without great effort. The owner approved recordings
 and asked to start item 3.
 
-**Item 3 is started in source only, API/radio 0.10.0, not deployed.** Its first
-step is an explicit Record control on Aircraft Voice; see the rules below. No
-audio variant is written yet. Offline tests with synthetic signals are not
+**Item 3 is started.** Its first step, an explicit Record control on Aircraft
+Voice, is deployed in 0.10.0; see the rules below. Nothing has been recorded
+yet and no audio variant is written. Offline tests with synthetic signals are not
 evidence of reception. Still owed:
 
 - step timing, CPU, dropped samples and the status size observed on the device
   during a gain measurement and while listening;
 - the with/without comparison of the FM filter at matched settings;
-- everything about 0.10.0 on BOATPI5, once the owner asks for it to be deployed.
+- a first real recording, its replay, and CPU and memory while listening with
+  the look-back held.
 
 The receiver was left idle. Do not start reception, measurements, scans,
 `rtl_test`, soaks, further deployments or reboots without the owner asking. A
 later release follows the same procedure: build and test offline, deploy only
 when the owner says so, as a new named release with the previous selectors kept.
 
-Owner decisions still open: when to deploy 0.10.0; the default squelch now that
+Owner decisions still open: when to collect the recordings; the default squelch now that
 the detector is replaced; whether de-emphasis becomes the default (the owner
 likes it; the default has not been changed); items 5–7.
 
@@ -173,7 +175,7 @@ AM through the shared receiver, U.S. 25 kHz direct/step selection, personal
 presets, scan/seek/stop and browser audio. Preserve confirmed AM/NFM labels and
 flush filters/audio epochs on mode changes. The controls below arrived with
 `calibration-20261206`, API/radio 0.6.0; the current release is
-`voice-upgrade-20261209`, API/radio 0.9.0. AM is fixed at 8 kHz total RF
+`recording-20261212`, API/radio 0.10.0. AM is fixed at 8 kHz total RF
 bandwidth (2,049-tap FIR, ±4 kHz nominal edges); retain NFM filtering. Show
 applied bandwidth, hardware AGC configuration and PPM readback. RTL digital
 AGC is explicitly off; numeric RF gain disables tuner AGC. New Aircraft starts
@@ -445,7 +447,7 @@ root file to links or repository/Git procedures alone.
   uses DELETE journaling until the actual library's WAL patch gate is verified.
   Do not mount USB or Docker's socket into API/gateway. The parent owns
   `sdr.service`, private bindings/certificates and the metadata-only sysfs timer.
-  Runtime is `/srv/travboat-sdr/releases/voice-upgrade-20261209`; database state is
+  Runtime is `/srv/travboat-sdr/releases/recording-20261212`; database state is
   `/var/lib/travboat-sdr/app`. Actual access details stay in ignored `local/access/`.
 - The owner explicitly requires the SDR login to match the BOATPI5 username and
   sudo password. It is a local Argon2-hashed app account, not PAM or SSH login;

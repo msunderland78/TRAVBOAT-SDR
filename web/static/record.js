@@ -3,7 +3,7 @@
 // Channel recordings for offline audio comparison (Aircraft Voice only). Display
 // only: nothing here sends a receiver command. Recording never retunes, changes a
 // setting, pauses audio or extends the listening timer.
-const recordSize=bytes=>bytes>=1048576?(bytes/1048576).toFixed(1)+' MB':Math.max(1,Math.round(bytes/1024))+' kB';
+const recordSize=bytes=>!bytes?'0 MB':bytes>=1048576?(bytes/1048576).toFixed(1)+' MB':Math.max(1,Math.round(bytes/1024))+' kB';
 const recordSeconds=value=>Math.round(Number(value)||0)+' s';
 
 // Returns '' when a recording can start, 'running' while one runs, else the reason it cannot.

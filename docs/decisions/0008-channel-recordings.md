@@ -2,7 +2,8 @@
 
 Accepted 2026-12-12 at the owner's request, as the first step of item 3 of the
 [Claude upgrade plan](../../CLAUDE%20REVIEW/CLAUDE-UPGRADE.md). Implemented in
-source as API/radio 0.10.0; not yet deployed or checked on BOATPI5.
+API/radio 0.10.0 and deployed on 2026-12-12 as `recording-20261212`; no real
+signal has been recorded yet.
 
 Item 3 changes aircraft AM audio: carrier tracking, leveling and optional noise
 reduction. The repository's rule for noise reduction is that variants are judged
