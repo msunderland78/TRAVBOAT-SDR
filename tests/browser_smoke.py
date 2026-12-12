@@ -36,6 +36,8 @@ def main():
         "aircraft-map",
         "marine-ais",
         "weather-satellites",
+        "navtex",
+        "weather-fax",
     ]
     try:
         with sync_playwright() as p:
@@ -56,6 +58,9 @@ def main():
                 )
                 page = ctx.new_page()
                 errors = []
+                receiver_commands = []
+                page.on("request", lambda request: receiver_commands.append(request.method)
+                        if request.url.endswith("/api/v1/receiver/commands") else None)
                 page.on(
                     "pageerror",
                     lambda error: errors.append(str(error).replace(origin, "[SDR_ORIGIN]")),
@@ -81,6 +86,22 @@ def main():
                     else:
                         assert page.get_by_text("Under construction", exact=True).is_visible()
                     assert page.locator("#audio").count() == 1
+                for route, heading in [("navtex", "No NAVTEX messages yet"),
+                                       ("weather-fax", "No weather fax charts yet")]:
+                    # Direct reload and keyboard navigation retain honest empty states.
+                    page.goto(origin + "/" + route, wait_until="domcontentloaded")
+                    assert page.get_by_role("heading", name=heading, exact=True).is_visible()
+                    assert page.locator(".bulletin-workspace button:enabled").count() == 0
+                    assert page.locator('nav [aria-current="page"]').get_attribute("data-module") == route
+                    if name == "chromium":
+                        page.screenshot(path=str(args.output / f"{route}-desktop.png"), full_page=True)
+                page.locator('nav [data-module="navtex"]').focus()
+                page.keyboard.press("Enter")
+                page.wait_for_selector('[data-page="navtex"]')
+                page.go_back()
+                page.wait_for_selector('[data-page="weather-fax"]')
+                page.go_forward()
+                page.wait_for_selector('[data-page="navtex"]')
                 page.locator('nav [data-module="marine-vhf"]').click()
                 page.wait_for_selector('[data-page="marine-vhf"]')
                 page.locator("#channel-search").fill("156.650")
@@ -134,6 +155,15 @@ def main():
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (
                         route
                     )
+                    if name == "chromium" and route in {"navtex", "weather-fax"}:
+                        page.screenshot(path=str(args.output / f"{route}-mobile.png"), full_page=True)
+                for width in [768, 1024]:
+                    page.set_viewport_size({"width": width, "height": 1024})
+                    for route in ["navtex", "weather-fax"]:
+                        page.locator(f'nav [data-module="{route}"]').click()
+                        page.wait_for_selector(f'[data-page="{route}"]')
+                        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                page.set_viewport_size({"width": 390, "height": 844})
                 page.locator('nav [data-module="marine-vhf"]').click()
                 page.wait_for_selector('[data-page="marine-vhf"]')
                 page.evaluate("window.scrollTo(0,0)")
@@ -165,16 +195,19 @@ def main():
                 assert page.locator("#vhf-ppm").is_visible()
                 assert page.locator("#vhf-duration").is_visible()
                 assert not errors, errors
+                assert not receiver_commands, receiver_commands
                 results.append(
                     {
                         "engine": name,
                         "version": browser.version,
-                        "routes": 11,
+                        "routes": len(routes) + 1,
                         "preset_roundtrip": True,
                         "mobile_no_overflow": True,
                         "external_requests_blocked": True,
                         "audio": audio_result,
                         "javascript_errors": errors,
+                        "receiver_commands": len(receiver_commands),
+                        "bulletin_placeholders": "disabled; direct, keyboard, back/forward and tablet checks pass",
                     }
                 )
                 browser.close()

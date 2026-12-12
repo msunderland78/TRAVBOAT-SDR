@@ -19,13 +19,14 @@ means upstream documentation/source evidence, not successful operation here.
 | [Weather satellites](weather-satellites.md) | NOAA retirement, Meteor M2-3/M2-4, LRPT/SatDump, capture and image provenance |
 | [Web/container architecture](web-and-container-architecture.md) | Compose/Python/NGINX, ARM64 packaging, browser/audio and self-signed certificate evidence for the implementation plan |
 | [Automated clock calibration](automated-clock-calibration.md) | Installed rtl_test PPM method, host-clock limits, read-only Pi findings, bounded diagnostic procedure and GSM/LTE alternatives |
+| [NAVTEX and HF Weather Fax](navtex-and-weather-fax.md) | Added 2026-12-12: text envelopes, marine radiofax format, tuning distinctions, V3 MF/HF limits; no decoder/configuration selected |
 | [Upstream snapshot](upstream-snapshot.json) | Repository commits, release metadata, selected ARM64 assets and license evidence retrieved this date |
 
 The owner's “airplay” clarification means **Airspy / SDR# guidance**. For our
 RTL-SDR Blog V3, the Linux receiver interface is `librtlsdr` and `libusb`;
 Airspy and SDRplay hardware use different source modules. SDR++ is a useful
 candidate, but its native GUI and remote-IQ server do not themselves supply the
-requested eleven-page HTTPS website. See the [driver findings](drivers-and-software.md)
+requested thirteen-page HTTPS website. See the [driver findings](drivers-and-software.md)
 for source evidence and the distinction between package availability and validation.
 
 The first future marine reception goal explicitly includes **CH 16 at
@@ -48,7 +49,7 @@ were decommissioned in 2025, and Canada's Weatheradio service ended in March
 profiles. Supporting primary sources are in the [satellite](weather-satellites.md)
 and [weather](marine-vhf-and-weather.md) notes.
 
-## How this research affects the eleven pages
+## How this research affects the thirteen pages
 
 | Page | Concrete research implication |
 | --- | --- |
@@ -63,6 +64,8 @@ and [weather](marine-vhf-and-weather.md) notes.
 | ADS-B | 1090 MHz decoder separate from voice; moving receiver position and boat-relative geometry are separate concerns |
 | Marine AIS | Two adjacent AIS channels can share a capture; downstream OpenCPN export remains explicitly disabled |
 | Weather Satellites | Current Meteor LRPT profiles, bounded IQ capture, decode progress, dated orbit data and image provenance |
+| NAVTEX | Maritime text; station/subject/serial, incomplete/repeated messages; 490/518 kHz sensitivity needs proof |
+| Weather Fax (HF) | Coastal radiofacsimile; assigned versus tuned frequency, line rate/IOC, image provenance and bounded replay |
 
 ## Evidence limits and unresolved inputs
 

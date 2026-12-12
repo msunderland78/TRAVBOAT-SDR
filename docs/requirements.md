@@ -1,14 +1,17 @@
 # Requirements and acceptance direction
 
-Status: owner requirements and acceptance direction. The eleven-page website
-foundation and VHF/Weather/Aircraft listening are deployed. The owner confirms
+Status: owner requirements and acceptance direction. The original eleven-page website
+foundation and VHF/Weather/Aircraft listening are deployed. The scope now includes
+thirteen destinations; NAVTEX and Weather Fax placeholders are built in source,
+not deployed, with radio configuration deferred. The owner confirms
 weather speech and working aviation reception; broader acceptance remains open.
 See the [current handoff](handoff.md) and module validation records for implemented
 behavior; the remaining page goals below are still requirements.
 Source: owner initialization and page-by-page clarification, 2026-12-06, and the
 supplied design pictures. The detailed [website guide](website-guide.md) is the
 primary page/interaction reference; it distinguishes observed details from
-proposed behavior and covers all 12 images across 11 destinations.
+proposed behavior and covers the original 12 images across eleven destinations,
+plus the two owner-requested pages added on 2026-12-12 without new pictures.
 
 ## Confirmed
 
@@ -18,15 +21,24 @@ guided by `Website-Pictures/`. Allow tuning and scanning supported frequencies,
 and play received audio through the device using the website. Explore exporting
 AIS and other decoded data. All SDR operation is receive-only.
 
-Preserve these eleven destinations: dongle status; Marine VHF; Marine Weather;
+Preserve these thirteen destinations: dongle status; Marine VHF; Marine Weather;
 Aircraft Voice; FM Radio; AM Radio; HAM HF; Sensor Sniffer; ADS-B Aircraft Map;
-Marine AIS; Weather Satellites. Marine VHF and weather are the first operational
+Marine AIS; Weather Satellites; NAVTEX; Weather Fax (HF). Marine VHF and weather are the first operational
 priorities. The sensor page must help discover and troubleshoot unknown devices,
 including capture/replay and decoder investigation. ADS-B maps received aircraft
 relative to received boat GPS, with stale/missing-fix behavior. AIS provides
 receive-only backup to the planned dedicated transceiver and possible delivery
 to other displays/websites. Weather Satellites receives, records and decodes RF
 data into viewable images. These are requested outcomes, not working features.
+
+NAVTEX adds a maritime text inbox with station/subject/serial, raw text, reception
+age, duplicates and incomplete-message handling, plus bounded saved bulletins.
+Weather Fax adds HF capture/decode, image progress/partial results, a chart gallery,
+view/correction/download and replay with source/settings/time provenance. Both
+need explicit start/stop and shared-receiver arbitration. Research references
+and V3 low-frequency limitations are in [NAVTEX/fax research](research/navtex-and-weather-fax.md).
+This increment supplies temporary pages only; MF/HF sampling, antennas, local
+station packs, decoders, scheduling and any exports remain later work.
 
 The subsequent research request explicitly makes CH 16 (156.800 MHz, NFM)
 reception an early future goal and adds investigation of optional nrsc5 HD Radio
@@ -36,7 +48,7 @@ The owner subsequently requested the [implementation plan](implementation-plan.m
 The later runtime decisions and actual evidence are recorded in the current
 ADRs and operations notes; unimplemented research candidates remain proposals.
 
-Build the whole eleven-page structure before individual radio modules. Support
+Build the whole thirteen-page structure before individual radio modules. Support
 independent selection of sections (for example VHF, AIS, Aircraft Voice, ADS-B),
 keeping working sections available with honest under-construction states elsewhere.
 Prefer Docker Compose and modern Python/HTML/CSS/JavaScript; recommend container
@@ -64,7 +76,7 @@ navigation's existing credentials/access policy do not automatically apply.
 | Scan/seek | Configured range/list, step/dwell, squelch and stop | Bounded scan, usable stop and clear receiver ownership |
 | Audio | Explicit play/mute/volume and current received stream | Sound from client speakers; reconnect, latency and mobile playback |
 | Spectrum | Display measured signal and timestamped sweeps | Distinguish live data from snapshots and show sweep interruption |
-| Decoding | AIS backup, sensor investigation, ADS-B and satellite image views | Verified output, capture provenance, source identity, units and freshness |
+| Decoding | AIS backup, sensors, ADS-B, satellite images, NAVTEX text and HF fax charts | Verified output, capture provenance, source identity, units and freshness |
 | Boat position | Aircraft plotted relative to fresh boat GPS; optional reuse for AIS/pass planning | Known moving-position geometry and missing/stale-fix handling |
 | Export | Optional agreed downstream AIS/other telemetry | Consumer contract, duplicate policy and loss/recovery tests |
 | Persistence | Presets/settings and bounded chosen recordings | Restart, retention and restore tests |

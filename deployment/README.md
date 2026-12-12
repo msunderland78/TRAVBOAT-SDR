@@ -19,3 +19,9 @@ The radio lock is exported with `uv export --frozen --only-group radio --no-emit
 Regenerate the production lock with `uv export --frozen --no-dev --no-emit-project
 --format requirements-txt --output-file deployment/requirements.lock` after an
 intentional dependency update, then rebuild and validate on BOATPI5.
+
+The 2026-12-12 NAVTEX/Weather Fax placeholders are source-only, not deployed.
+They add no dependencies, service, mount, port or database migration. BOATPI5
+remains on `recording-20261212` (API/radio 0.10.0, eleven pages). A later requested
+release must build/check the new source and run the updated thirteen-route browser
+smoke check; do not restart the receiver just to preview these pages.

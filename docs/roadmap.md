@@ -1,5 +1,11 @@
 # Roadmap
 
+**Scope extension, 2026-12-12:** NAVTEX and Weather Fax (HF) are pages 12 and 13.
+Documentation and temporary pages are built in source; radio/decoder setup is
+explicitly deferred. The deployed eleven-page `recording-20261212` release is
+unchanged. See [research](research/navtex-and-weather-fax.md) and
+[placeholder validation](testing/2026-12-12-marine-bulletins.md).
+
 **2026-12-12:** the owner has used 0.9.0 on the air, approved recordings and
 started item 3. The Record control is deployed as `recording-20261212`, 0.10.0.
 
@@ -43,7 +49,9 @@ Follow the [implementation plan](implementation-plan.md),
 
 ## F0/F1 — Entire website structure first
 
-- [x] Implement typed contracts, capability registry and all eleven stable routes.
+- [x] Implement typed contracts, capability registry and the original eleven stable routes.
+- [x] Extend source to thirteen routes with NAVTEX inbox and HF fax gallery placeholders.
+- [ ] Deploy the new page shells as a named release when requested.
 - [x] Build NGINX/API containers, responsive shell, shared player, local login,
   role enforcement, persistence and clearly marked unfinished features.
 - [x] Add synthetic audio and honest unavailable adapters; no radio/decoder dependency.
@@ -122,6 +130,10 @@ Marine Weather remains a priority; no preceding navigation tab must be completed
   actual GPS integration separate from replay geometry.
 - [ ] AIS backup reception; optional maps/exports accepted separately.
 - [ ] Satellite manual capture/decode/gallery; scheduling optional afterward.
+- [ ] NAVTEX: verify MF/HF path/antenna and regional stations, select decoder, then
+  inbox/raw text/age/duplicates/filters, bounded storage and actual decoded messages.
+- [ ] Weather Fax (HF): verify HF path/stations/offsets and decoder; bounded capture,
+  chart gallery/correction/replay/provenance, then actual RF charts. Scheduling later.
 
 ## O — Operational gates for each selected release
 

@@ -39,8 +39,14 @@ retunes or changes gain by itself. Reload the page in the browser once after
 each update. See the [session handoff](docs/handoff.md) and the
 [deployment record](docs/testing/2026-12-09-deployment.md).
 
-All eleven pages, login, saved presets/preferences and synthetic audio remain
-available on HTTPS **9443**. After approving Home, the owner selected Marine VHF.
+The original eleven pages, login, saved presets/preferences and synthetic audio
+remain deployed on HTTPS **9443**. Source now includes thirteen pages: **NAVTEX**
+at `/navtex` and **Weather Fax (HF)** at `/weather-fax` are temporary pages,
+not yet deployed. Reception, decoding and radio configuration for both are
+deferred. See the [format research](docs/research/navtex-and-weather-fax.md) and
+[page validation](docs/testing/2026-12-12-marine-bulletins.md).
+
+After approving Home, the owner selected Marine VHF.
 The NGINX/API/receiver Compose deployment now supports live NFM tuning, CH 16/CH 9,
 U.S. ship/shore channel choices, squelch/gain/PPM, scan/seek/stop, current-passband
 spectrum, activity and shared browser audio. Explicit control handover protects
@@ -155,8 +161,8 @@ remaining device/browser gates. Existing navigation services remain active.
 
 The [research collection](docs/research/README.md) now covers Linux/V3 drivers,
 SDR++, marine voice/weather channels, aircraft AM, broadcast AM/FM/HD Radio,
-AIS/OpenCPN, boat-relative ADS-B and Meteor weather images, with dated sources
-and upstream revisions. The owner subsequently requested the
+AIS/OpenCPN, boat-relative ADS-B, Meteor weather images, NAVTEX text and HF
+weather fax, with dated sources and upstream revisions. The owner subsequently requested the
 [implementation plan](docs/implementation-plan.md), with a
 [step-by-step module workbook](docs/planning/module-workbook.md) and
 [testing/deployment workbook](docs/planning/validation-and-operations.md).
@@ -164,7 +170,7 @@ and upstream revisions. The owner subsequently requested the
 The architecture is **Docker Compose with NGINX, a Python web/API service,
 one receiver service, and an optional future offline decoding worker**. Use FastAPI,
 HTML templates, responsive CSS and small JavaScript modules; native DSP/decoders
-run under Python control. Build the entire eleven-page shell first, including
+run under Python control. Build the entire thirteen-page shell first, including
 login, persistence, status and browser audio tests. Then select modules in any
 supported order—for example VHF → AIS → Aircraft Voice → ADS-B. Working pages
 remain usable while unfinished capabilities are clearly marked and disabled.
@@ -185,13 +191,14 @@ inside `TRAVBOAT-OVERALL` two directories above. Gitea is authoritative and the
 owner manages its GitHub mirror. The parent ignores `PROJECTS/`; this is not a
 submodule. Proposed parent portal route: `/radio/`; that route is not deployed.
 
-## Website goals and the eleven pages
+## Website goals and the thirteen pages
 
 The website is the boat's interactive receiver, listening station and radio
 investigation workspace. **Marine VHF and Marine Weather are the first
 operational priorities.** The following sections describe the intended product,
-not features already implemented. All eleven destinations are in scope, including
-AM Radio and Aircraft Map, which have no dedicated reference pictures.
+not features already implemented. All thirteen destinations are in scope.
+AM Radio and Aircraft Map have no dedicated reference pictures; NAVTEX and Weather Fax were added by the owner on
+2026-12-12 and use the same visual language without new reference images.
 
 ### 1. Home / RTL-SDR — dongle and service status
 
@@ -362,11 +369,41 @@ scheduling enabled, waiting, recording, decoding and image ready; impose storage
 limits. Active satellite signals, antennas and decoders still need verification.
 Receiving data by radio and fetching an internet image are different sources.
 
+### 12. NAVTEX — maritime text bulletins
+
+Receive and decode NAVTEX navigation warnings, weather forecasts, ice and safety
+bulletins into a readable inbox. Provide verified regional station/frequency
+selection, explicit start/stop, decoder/signal state and station/subject filters.
+Show message identity, reception time/age, raw text, repeat status and incomplete
+or damaged text; save selected messages and allow downloads with bounded retention.
+Keep critical-message filtering and duplicate/expiry policy explicit.
+
+The international 518 kHz service and regional 490/4209.5 kHz services are
+research references, not verified boat coverage. NAVTEX is mainly medium wave;
+verify the V3 sampling path and antenna, especially at its low-frequency limit.
+The current page is a disabled placeholder. A shared experimental receiver does
+not establish certified or uninterrupted safety monitoring.
+
+### 13. Weather Fax (HF) — radio weather charts
+
+Receive HF radiofacsimile from verified coastal stations, with dated UTC schedules,
+explicit bounded capture/stop, decoding progress and clearly marked partial images.
+Distinguish the published RF frequency from any USB dial offset. Preserve source
+recordings, receiver settings, chart issue/valid time, reception time and decoder
+provenance; verify line rate, phasing and alignment for the selected station.
+
+Provide a saved-chart gallery, fit/zoom/pan, slant/alignment correction, downloads
+and offline re-decoding. Apply storage limits and the same receiver arbitration
+as other pages. Optional scheduling requires explicit enablement and conflict
+handling. HF fax is separate from spoken weather, NAVTEX and satellite imagery;
+internet-fetched charts must never appear as RF captures. The current page is a
+placeholder; receiver setup, decoder selection and actual chart reception wait.
+
 ## How the whole website should work
 
 - **Consistent interface:** follow the pictures' dark navy panels, colored band
   tiles, large frequency displays, readable signal/spectrum views and prominent
-  stop controls. Adapt the same eleven destinations to PCs, tablets, phones and
+  stop controls. Adapt the same thirteen destinations to PCs, tablets, phones and
   TV/Firestick browsers, with touch and keyboard/remote navigation.
 - **Listening controls:** tune selects a valid frequency/mode; scan repeatedly
   checks a chosen list/range; seek finds the next qualifying signal and holds;
@@ -397,7 +434,7 @@ instructions. Keep those documents aligned when behavior or scope changes;
 links to supporting detail must not replace the page requirements above.
 
 Keep `AGENTS.md` below 24 KiB so it fits within Codex's default 32 KiB
-instruction budget. It retains operating restrictions and all eleven page
+instruction budget. It retains operating restrictions and all thirteen page
 obligations; [receiver rules for agents](docs/agent-receiver-rules.md) hold the
 detailed recording, gain, squelch, de-emphasis and calibration requirements.
 Read those rules before changing the affected receiver code, controls, tests or
@@ -439,7 +476,7 @@ for the Pi Compose procedure. Local accounts/state are separate from BOATPI5.
 
 Research findings to carry forward: the owner's Airspy/SDR# guidance does not
 replace the V3's Linux `librtlsdr` path; SDR++ has ARM64 packaging but its native
-GUI/remote-IQ server is not the eleven-page website. Marine duplex channels need
+GUI/remote-IQ server is not the thirteen-page website. Marine duplex channels need
 ship/shore receive choices; aircraft 8.33 kHz labels can differ from RF carriers.
 Optional nrsc5 HD decoding needs its own lock/program/audio states. NOAA APT
 targets are retired; Meteor LRPT needs current frequency/rate evidence. Canadian
@@ -475,7 +512,7 @@ docs/                   Requirements, sources, roadmap and session handoff
   research/             Dated radio/driver/decoder findings and upstream snapshot
   testing/              Validation evidence and acceptance boundaries
 services/               Python API and live NFM receiver; future offline worker
-web/                    Eleven-page HTML templates, responsive CSS and JavaScript
+web/                    Thirteen-page HTML templates, responsive CSS and JavaScript
 tests/                  API tests and explicit browser smoke runner
 scripts/                Scaffold checks, commit and sync helpers
 Website-Pictures/       12 unchanged owner-supplied design references

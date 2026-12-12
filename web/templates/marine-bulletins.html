@@ -1,0 +1,40 @@
+{% set is_navtex = module.id == 'navtex' %}
+<div class="construction-note">{{ icon('info') }}<p><strong>Planned feature · page preview.</strong> Reception and decoding are not configured. Radio setup will follow in a later step.</p></div>
+<div class="workspace-grid bulletin-workspace">
+  <aside class="panel">
+    <h2>{{ 'Message reception' if is_navtex else 'Chart reception' }}</h2>
+    <dl class="detail-list">
+      <div><dt>Receiver setup</dt><dd>Pending</dd></div>
+      <div><dt>Decoder</dt><dd>Not configured</dd></div>
+      <div><dt>{{ 'Messages' if is_navtex else 'Charts' }}</dt><dd>None received</dd></div>
+    </dl>
+    <button class="primary" disabled aria-describedby="bulletin-setup">{{ 'Start NAVTEX' if is_navtex else 'Start fax capture' }}</button>
+    <button class="stop" disabled>Stop {{ 'NAVTEX' if is_navtex else 'fax capture' }}</button>
+    <p id="bulletin-setup" class="small muted">Available after receiver and decoder setup. Opening this page leaves the current radio task unchanged.</p>
+    <hr>
+    <h3>{{ 'NAVTEX at a glance' if is_navtex else 'HF radiofax at a glance' }}</h3>
+    {% if is_navtex %}
+    <p class="small muted">Text bulletins for mariners: navigation warnings, weather forecasts, ice reports and search-and-rescue information.</p>
+    <p class="small muted">518 kHz is the international service. Regional services may use 490 or 4209.5 kHz. These are reference frequencies; local coverage is not yet verified.</p>
+    {% else %}
+    <p class="small muted">Coastal stations broadcast weather maps and charts over HF radio. A decoder builds an image as each line arrives.</p>
+    <p class="small muted">Station frequencies, UTC schedules and receiver settings will be added after verification. Weather fax is separate from satellite imagery and spoken weather radio.</p>
+    {% endif %}
+  </aside>
+  <article class="panel workspace-main">
+    <div class="panel-title"><h2>{{ 'Message inbox' if is_navtex else 'Weather chart gallery' }}</h2><span class="mini-tag">NOT CONFIGURED</span></div>
+    <div class="empty-hero">
+      {{ icon(module.icon) }}
+      <h2>{{ 'No NAVTEX messages yet' if is_navtex else 'No weather fax charts yet' }}</h2>
+      <p>{{ 'Received bulletins will appear here with their station, subject, message number and reception time.' if is_navtex else 'Received charts will appear here with their station, chart time and capture details. Incomplete images will be clearly marked.' }}</p>
+    </div>
+    <div class="planned-features">
+      <h3>Planned tools</h3>
+      {% if is_navtex %}
+      <ul><li>Station and subject filters with a readable message view</li><li>Message age, repeat handling and incomplete-text indicators</li><li>Saved bulletins, raw text and selected downloads</li></ul>
+      {% else %}
+      <ul><li>Station selection and bounded capture with progress</li><li>Image fit, zoom and alignment correction</li><li>Saved charts, downloads and re-decoding from recordings</li></ul>
+      {% endif %}
+    </div>
+  </article>
+</div>

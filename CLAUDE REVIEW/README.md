@@ -60,3 +60,10 @@ The owner's trailer uses the same GitHub-linked address as the Codex commits, as
 the parent policy specifies. `AGENTS.md` and `scripts/commit-ai.sh` still describe
 Codex only; adding the Claude form there is an open owner decision listed in the
 upgrade plan.
+
+## Later scope addition — 2026-12-12
+
+The owner separately requested NAVTEX and HF Weather Fax tabs. Their requirements,
+research and temporary pages are tracked in the [project roadmap](../docs/roadmap.md)
+and [format note](../docs/research/navtex-and-weather-fax.md). They do not change
+this dated review or authorize upgrade items 5–7. Radio setup remains deferred.

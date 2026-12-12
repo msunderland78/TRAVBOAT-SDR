@@ -59,6 +59,14 @@ does not enable marine feeds, schedule unattended tests or claim RF success.
 The later [ADR 0003](0003-receiver-status-service.md) implements the receiver's
 identity/idle status subset. Acquisition/DSP/worker choices remain future work.
 
+## Scope extension — 2026-12-12
+
+The owner added NAVTEX and HF Weather Fax, extending the source shell to thirteen
+pages through the existing capability registry. Their disabled placeholders require
+no new service or decoder dependency; the deployed eleven-page release is unchanged.
+Actual RF and decoder choices wait for a later task. Original decision context above
+records the eleven destinations known on 2026-12-06.
+
 ## Foundation implementation
 
 NGINX 1.30.8 and Python 3.14.10/FastAPI 0.165.2 run on actual BOATPI5 ARM64.

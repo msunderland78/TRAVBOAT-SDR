@@ -1,4 +1,5 @@
 import json
+from dataclasses import replace
 from pathlib import Path
 import re
 import time
@@ -92,7 +93,7 @@ def test_expired_login_form_recovers_without_raw_json(configured):
     assert client.get("/api/v1/state").status_code == 200
 
 
-def test_all_eleven_routes_honest_without_decoders(configured):
+def test_all_thirteen_routes_honest_without_decoders(configured):
     _, client = configured
     sign_in(client)
     for module in MODULES:
@@ -100,7 +101,7 @@ def test_all_eleven_routes_honest_without_decoders(configured):
         page = client.get(path)
         assert page.status_code == 200
         assert f'data-page="{module.id}"' in page.text
-        assert page.text.count('class="band-tile') == 11
+        assert page.text.count('class="band-tile') == 13
         if module.id != "home":
             assert "Under construction" in page.text
             assert "Live reception not enabled" in page.text
@@ -159,11 +160,12 @@ def test_presets_validation_ownership_and_escaping(configured):
     assert client.delete(f"/api/v1/presets/{preset_id}", headers=headers(client)).status_code == 404
 
 
-def test_preferences_survive_reopen_and_choose_landing_page(configured):
+@pytest.mark.parametrize("landing", ["marine-ais", "navtex", "weather-fax"])
+def test_preferences_survive_reopen_and_choose_landing_page(configured, landing):
     app, client = configured
     sign_in(client)
     auth = headers(client)
-    pref = {"units": "metric", "preferred_module": "marine-ais"}
+    pref = {"units": "metric", "preferred_module": landing}
     assert client.post("/api/v1/preferences", json=pref, headers=auth).status_code == 200
     assert (
         client.post(
@@ -174,7 +176,7 @@ def test_preferences_survive_reopen_and_choose_landing_page(configured):
     client.post("/api/v1/logout", headers=auth)
     second_app = create_app(app.state.settings)
     with TestClient(second_app, base_url=ORIGIN) as reopened:
-        assert sign_in(reopened).headers["location"] == "/marine-ais"
+        assert sign_in(reopened).headers["location"] == "/" + landing
         assert '<option value="metric" selected>' in reopened.get("/").text
 
 
@@ -196,6 +198,37 @@ def test_commands_roles_and_no_hardware_side_effect(configured):
     response = client.post("/api/v1/receiver/commands", json=command, headers=auth)
     assert response.status_code == 501 and "No radio command" in response.json()["detail"]
     assert client.get("/api/v1/state").json()["receiver"]["revision"] == 0
+
+
+def test_bulletin_placeholders_cannot_command_configured_receiver(configured):
+    original, _ = configured
+    app = create_app(replace(original.state.settings, radio_socket=Path("/unused-test.sock")))
+    commands = []
+
+    async def request(payload):
+        if payload["kind"] == "command":
+            commands.append(payload)
+        return {"ok": True}
+
+    app.state.radio.request = request
+    with TestClient(app, base_url=ORIGIN) as client:
+        sign_in(client)
+        auth = headers(client)
+        for module in ["navtex", "weather-fax"]:
+            assert client.get("/" + module).status_code == 200
+            state = next(m for m in client.get("/api/v1/state").json()["modules"]
+                         if m["id"] == module)
+            assert state["implementation"] == "planned"
+            assert state["runtime"] == "not_configured"
+            for action in ["tune", "scan", "capture", "decode", "stop", "record", "settings"]:
+                response = client.post("/api/v1/receiver/commands", headers=auth, json={
+                    "request_id": "placeholder-command", "module": module, "action": action,
+                    "frequency_hz": 518000, "expected_revision": 0,
+                    "client_id": "fixture-browser",
+                })
+                assert response.status_code == 501
+                assert "No radio command" in response.json()["detail"]
+        assert not commands
 
 
 def test_stale_inventory_is_never_live(configured):

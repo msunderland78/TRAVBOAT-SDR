@@ -31,3 +31,7 @@ screens. Do not invent missing numbered images. The homepage's V4 model, host
 details, example software versions and all pictured readings are illustrative;
 our receiver is the owner's **V3**. Verify channel plans, units and current
 decoder/satellite availability before turning pictures into functional defaults.
+
+The owner added NAVTEX and Weather Fax on 2026-12-12, bringing current scope to
+thirteen pages. Neither has a supplied picture; the original inventory and hashes
+remain unchanged. See the shared [website guide](../docs/website-guide.md).

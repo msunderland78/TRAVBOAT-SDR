@@ -1,7 +1,7 @@
 # BOATPI5 implementation plan
 
 **2026-12-06 — implementation underway.** The owner authorized starting this
-plan. The eleven-page F0/F1 website foundation is deployed; see the
+plan. The original eleven-page F0/F1 website foundation is deployed; see the
 [validation record](testing/2026-12-06-foundation.md) for executed checks and
 remaining physical-browser gates. The stages below retain their planned scope;
 they are not all implemented. The owner approved Home and selected Marine VHF.
@@ -16,6 +16,12 @@ and implemented as the 0.5.0 AM adapter with five dated DCA examples; see
 The owner confirms the dongle is unused and authorizes setup/testing, including releasing
 its default driver at the receiver milestone.
 
+**Scope extension, 2026-12-12:** NAVTEX and Weather Fax (HF) bring the shell to
+thirteen destinations. Their temporary pages are built in source, not deployed;
+actual radio/decoder configuration is deferred. See [format research](research/navtex-and-weather-fax.md)
+and module cards 12–13. They use the existing API/UI and single receiver boundary;
+no new container, host integration or marine feed is selected.
+
 Build the complete website structure first. Then implement whichever radio
 section the owner selects, keeping working sections available throughout.
 Marine VHF → Marine AIS → Aircraft Voice → ADS-B is a supported example, not a
@@ -27,7 +33,7 @@ Read this alongside the [picture guide](website-guide.md),
 [validation/operations plan](planning/validation-and-operations.md), and
 [architecture evidence](research/web-and-container-architecture.md).
 [ADR 0002](decisions/0002-container-website-architecture.md) records the selected and proposed
-architecture and its tradeoffs. Root README/AGENTS retain all eleven page goals.
+architecture and its tradeoffs. Root README/AGENTS retain all thirteen page goals.
 
 ## 1. Recommended architecture
 
@@ -40,7 +46,7 @@ start successfully without USB hardware, a radio service or any decoder.
 | `gateway` | NGINX: HTTPS 9443 entry, static assets, same-origin API/WebSocket proxy | Read-only server certificate/key; no USB, database or captures |
 | `api` | Python FastAPI/Uvicorn, HTML templates, login, commands, shared state, audio fan-out, presets, job queue and artifact access | Sole application database writer; local NVMe state and authorized artifact reads; no USB |
 | `radio` | Python receiver supervisor; one active native DSP/decoder process group; acquisition, FFT/audio, scan/capture and decoder adapters | Only service allowed the selected USB device; capture writes; no website login keys |
-| `jobs` (optional) | One queued offline decode/analysis task at a time, including SatDump and sensor replay | No USB; read captures, write derived products; report through API |
+| `jobs` (optional) | One queued offline decode/analysis task at a time, including satellite, sensor and future NAVTEX/fax replay | No USB; read captures, write derived products; report through API |
 
 ```mermaid
 flowchart LR
@@ -94,7 +100,7 @@ scripts and styles onboard. Use accessible controls alongside canvas displays.
 
 Build a shared dark navy layout, colored band navigation, large confirmed
 frequency readout, visible Stop, player, connection banner and activity panels
-from the twelve supplied images. Keep eleven destinations on every device:
+from the twelve supplied images. Keep thirteen destinations on every device:
 desktop navigation tiles become a usable touch/keyboard menu on narrow screens.
 At phone widths, stack controls before plots; scroll tables within their panels.
 Provide numeric entry/buttons for everything that also supports dragging.
@@ -108,7 +114,7 @@ Disconnect a page's plot subscriptions when leaving it without stopping receptio
 
 ### Module contract: unfinished sections remain usable navigation
 
-Register all eleven modules at the outset with stable ID, route, title,
+Register all thirteen modules at the outset with stable ID, route, title,
 capabilities, permissions, settings schema, backend adapter and acceptance status.
 Use separate fields for:
 
@@ -312,7 +318,7 @@ hardware gates below. Each milestone records commit/image IDs and evidence.
 
 ### F0 — Contracts and project structure
 
-1. Create the application package, typed module manifest and all eleven routes.
+1. Create the application package, typed module manifest and all thirteen routes.
    Define receiver, telemetry, audio, GPS, job and artifact schemas first.
 2. Add module interfaces and deterministic mock/replay adapters. Share common
    tuning/player/status widgets; keep module adapters separately loadable.
@@ -328,7 +334,7 @@ or marine endpoint is required. Suggested future layout extends existing folders
 services/api/          Python app, modules, auth, state and artifact API
 services/radio/        Supervisor, DSP flowgraphs and decoder adapters
 services/jobs/         Offline task runner and analyzers
-web/templates/        Shell, shared components and eleven page templates
+web/templates/        Shell, shared components and thirteen page templates
 web/static/           Local CSS, JavaScript, audio worklet and map assets
 config/bands/          Dated regional channel packs and schemas
 deployment/           Images, Compose, NGINX template and safe examples
@@ -348,10 +354,11 @@ docs/testing/         Actual milestone evidence, including pending gates
    Test the requested certificate bypass and audio on actual
    Mac/Windows/tablet/iPhone browsers.
 5. Exercise offline WAN loss, missing radio service, API restart and failed jobs.
-   Review all eleven layouts against the pictures, including proposed AM/ADS-B.
+   Review all thirteen layouts against available pictures and owner requirements,
+   including AM/ADS-B and the new NAVTEX/fax pages without dedicated pictures.
 
 **Gate:** usable authenticated website, persistent settings, working synthetic
-audio and all eleven destinations on the target devices. No page implies live
+audio and all thirteen destinations on the target devices. No page implies live
 reception. Existing navigation remains operational. Record any unavailable
 physical test device as an open acceptance gate, not a pass.
 
@@ -396,4 +403,4 @@ record the installed antenna/coax/filter/LNA and local reception targets. Before
 HTTPS deployment, establish the real hostname/SANs, browser bypass and account setup.
 Before GPS/AIS integration, agree producer/consumer contracts through the parent.
 Before large captures/maps, set storage budgets and data licensing. These are
-targeted implementation inputs, not reasons to block the eleven-page foundation.
+targeted implementation inputs, not reasons to block the thirteen-page foundation.

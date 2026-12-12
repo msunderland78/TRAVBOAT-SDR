@@ -43,7 +43,7 @@ MODULES = [
         short="RTL-SDR",
         kind="Status",
         icon="receiver",
-        description="Your boat’s listening station. One receiver, eleven ways to explore.",
+        description="Your boat’s listening station. One receiver, thirteen ways to explore.",
         implementation="ready",
     ),
     Module(
@@ -172,6 +172,22 @@ MODULES = [
         kind="Images",
         icon="satellite",
         description="Receive a pass, decode the recording and explore the weather image.",
+    ),
+    Module(
+        id="navtex",
+        title="NAVTEX",
+        short="NAVTEX",
+        kind="Marine text",
+        icon="bulletin",
+        description="Maritime safety messages, forecasts and navigational warnings by radio.",
+    ),
+    Module(
+        id="weather-fax",
+        title="Weather Fax (HF)",
+        short="Weather Fax",
+        kind="HF charts",
+        icon="chart",
+        description="Weather charts received over HF radio, saved for viewing onboard.",
     ),
 ]
 MARINE_PACK = json.loads((Path(__file__).resolve().parents[3]/"config/bands/us-marine-vhf-2026-12.json").read_text())

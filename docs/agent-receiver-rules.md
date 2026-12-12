@@ -4,7 +4,7 @@ These standing requirements supplement [AGENTS.md](../AGENTS.md). Read this
 file before changing receiver behavior, DSP, voice controls, calibration,
 recordings, receiver tests or deployment. Read the linked operations, ADRs and
 validation records for the affected feature. The root instructions retain the
-operating restrictions and all eleven page obligations.
+operating restrictions and all thirteen page obligations.
 
 This file holds implementation detail, not permission to operate BOATPI5.
 Reception, measurements, scans, `rtl_test`, soaks, deployments and reboots still
@@ -85,7 +85,9 @@ and the [test record](testing/2026-12-09-deemphasis.md).
 The website foundation now runs on BOATPI5. Read the current
 [operations runbook](operations/foundation.md) and
 [validation record](testing/2026-12-06-foundation.md) before changing it.
-All eleven routes, login, presets/preferences and synthetic audio exist.
+Thirteen routes exist in source; eleven remain deployed. NAVTEX and Weather Fax
+are disabled placeholders, with radio setup deferred. Login, presets/preferences
+and synthetic audio remain available.
 The owner approved Home and authorized **Marine VHF**, then **Marine Weather**
 after moving the Pi upstairs. Both are deployed for testing. Weather uses the
 same NFM/MP3 path, seven NOAA carriers, presets, scan/seek and a bounded channel

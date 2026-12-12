@@ -1,5 +1,8 @@
 # Validation evidence
 
+Latest source-only addition: [NAVTEX and HF Weather Fax placeholders](2026-12-12-marine-bulletins.md),
+with thirteen-route API/browser checks. Not deployed; radio setup is deferred.
+
 Current release: [deployment of `recording-20261212`](2026-12-12-deployment.md),
 API/radio 0.10.0, 2026-12-12. Deployed and checked idle; nothing recorded yet.
 Its offline tests: [channel recordings](2026-12-12-recording.md).

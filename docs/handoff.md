@@ -1,5 +1,37 @@
 # Session handoff
 
+## NAVTEX and Weather Fax pages added in source — 2026-12-12
+
+The owner requested two additional technologies and confirmed the spelling
+**NAVTEX**. Project scope is now thirteen pages: the original eleven plus
+`/navtex` and `/weather-fax`. Both have purpose-specific empty inbox/gallery
+layouts, navigation/Home cards and preferred-start-page support. Reception,
+capture and decoding remain disabled, including at the API boundary even when
+the voice receiver is configured. Radio configuration is explicitly deferred.
+
+Child README/AGENTS, requirements, website guide, research, implementation/module/
+validation plans, roadmap and supporting indexes are aligned. The original eleven
+page obligations were verified unchanged; `AGENTS.md` is 24,455 bytes. Parent
+README/AGENTS, registry, scopes, roadmap and integration notes are updated in its
+own repository. Dated deployment/testing and Claude review evidence remain historical.
+Read [format research](research/navtex-and-weather-fax.md) and
+[placeholder validation](testing/2026-12-12-marine-bulletins.md).
+
+Validation: `make test` passes (87 tests); Chromium/Firefox/WebKit pass all thirteen
+routes, phone/desktop layouts and new-page tablet/direct/keyboard/history checks.
+External browser requests were blocked, no JS errors occurred and no receiver
+command was sent. Child `make check`/`git diff --check` and parent `make check`
+(14 tests)/`git diff --check` pass.
+
+**Not deployed.** BOATPI5 was not contacted; its eleven-page release remains
+`recording-20261212`, API/radio 0.10.0. No dependencies, Compose/NGINX, database,
+receiver/DSP, services, timers, navigation or hardware configuration changed.
+Physical browser/audio and MF/HF reception remain untested. No recordings exist.
+The existing Aircraft recording collection and upgrade work below remain open.
+Next: deploy the new page shells only when requested; select actual NAVTEX/fax
+sampling, station, decoder and acceptance work later with the owner.
+
+
 ## Agent instruction size cleanup — 2026-12-12
 
 The owner reported Codex's oversized `AGENTS.md` warning. The file was 35,104

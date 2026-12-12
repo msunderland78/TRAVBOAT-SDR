@@ -2,8 +2,10 @@
 
 Status: high-level build guide, 2026-12-06. Based on the owner's page-by-page
 clarification and close visual review of **all 12 supplied pictures**. This is
-the primary guide for the intended website. The eleven-page foundation is now
-deployed; live radio features remain planned. See the
+the primary guide for the intended website. The original eleven-page foundation
+is deployed, with later VHF/Weather/Aircraft listening. On 2026-12-12 the owner
+added NAVTEX and Weather Fax (HF): thirteen pages in source, with these two
+placeholders not deployed and their radio setup deferred. See the
 [validation record](testing/2026-12-06-foundation.md) for implemented behavior.
 The target remains the RTL-SDR Blog **V3** attached to BOATPI5, with the browser
 entry on HTTPS **9443**. All radio functions are receive-only.
@@ -28,7 +30,8 @@ Marine VHF and marine weather are the owner's first operational priorities.
 Aircraft voice, FM and AM support listening for interest, news and entertainment;
 aircraft voice may also provide received information during an emergency. HF
 amateur reception, an investigative sensor workbench, a boat-relative aircraft
-map, backup AIS reception and decoded weather imagery complete the intended site.
+map, backup AIS reception, decoded satellite imagery, NAVTEX text and HF weather
+fax charts complete the intended site.
 The page numbers below are the owner's navigation order, not implementation order.
 
 ## Page map and picture coverage
@@ -46,10 +49,12 @@ The page numbers below are the owner's navigation order, not implementation orde
 | 9 | Aircraft Map / ADS-B | Received aircraft positions relative to the boat | No dedicated picture; Aircraft Map tab visible |
 | 10 | Marine AIS | Receive-only backup to the dedicated AIS transceiver | `10 RTL-SDR Marine AIS.jpg`, idle view only |
 | 11 | Weather Satellites | Receive, record, decode and view satellite weather images | `11 RTL-SDR Satellite.jpg`, scheduling/empty gallery view |
+| 12 | NAVTEX | Maritime safety and weather text bulletins | No picture; owner addition, 2026-12-12 |
+| 13 | Weather Fax (HF) | Receive and view HF radiofacsimile charts | No picture; owner addition, 2026-12-12 |
 
 The [picture catalog](../Website-Pictures/README.md) and
 [checksum manifest](reference-manifest.json) preserve the exact source inventory.
-There are no missing files to fabricate for pages 6 and 9; their designs below
+There are no missing files to fabricate for pages 6, 9, 12 and 13; their designs below
 are explicitly derived from the owner's requirements and shared visual language.
 
 ## Shared appearance and interactions
@@ -61,6 +66,11 @@ Each has a colored pictogram, title and small purpose label: audio, decode or
 pictures. From left to right: gray receiver, cyan marine handheld, yellow weather
 cloud, blue aircraft, pink FM radio, orange AM antenna, purple ham handheld,
 red sensor, blue aircraft-map symbol, green ship and yellow satellite.
+
+The source site adds NAVTEX and Weather Fax after those original eleven tiles,
+using a text-bulletin icon and a chart icon. Wrap the desktop grid as needed and
+retain keyboard/touch access through the narrow-screen scrolling navigation.
+The original picture inventory and its eleven-tile observations stay unchanged.
 
 Use a near-black background, navy/blue panels, fine cyan/blue borders, rounded
 corners and restrained glow. The current tile has a bright outline and matching
@@ -698,6 +708,53 @@ obtained; a network outage is different from a radio reception failure.
 image with provenance, then perform a bounded real capture. Separately verify
 schedule conflict, cancellation, stale-position/orbit data and disk-full behavior.
 
+## 12. NAVTEX — maritime text inbox
+
+**Owner requirement, 2026-12-12:** add a separate NAVTEX tab and temporary page;
+radio configuration follows later. No supplied picture. Follow the existing navy
+panels, colored navigation, clear status labels and accessible controls.
+
+**Current placeholder:** `/navtex`, with a text-bulletin icon, unavailable receiver/
+decoder state, disabled Start/Stop and an empty message inbox. Reference frequencies
+are labelled as references, never confirmed tuning. No fabricated text bulletins.
+
+**Future build:** station/frequency selection, explicit reception, decoded/raw text,
+station/subject/serial, message age and quality; search/filter and saved messages.
+Use clear partial/corrupt/duplicate states and retain repeat observations. Reused
+station letters and serials must not merge unrelated bulletins. Define critical
+categories and serial-00 handling before enabling filters. Downloads/retention are
+bounded. MF/HF sampling and the antenna are unverified, especially at 490/518 kHz.
+
+**First proof:** known text recordings, malformed/incomplete envelopes, repeat and
+serial reuse, escaping, persistence, stale data and unavailable decoder; then
+bounded owner-authorized RF reception. This shared receiver makes no certification
+or uninterrupted safety-monitoring claim. See [format research](research/navtex-and-weather-fax.md).
+
+## 13. Weather Fax (HF) — radio chart gallery
+
+**Owner requirement, 2026-12-12:** a separate HF Weather Fax tab and temporary page;
+actual radio setup follows later. No supplied picture; reuse the site's panel and
+gallery conventions without sample charts suggesting received data.
+
+**Current placeholder:** `/weather-fax`, chart icon, pending receiver/decoder,
+disabled capture/Stop and an empty gallery. Station frequencies and schedules are
+not configured. The normal shared audio player remains independent.
+
+**Future build:** dated station/UTC schedule selection, published RF frequency and
+actual USB/decoder offset shown distinctly, bounded capture and stop/progress.
+Show waiting, recording, phasing/decoding, partial image, complete image, interrupted
+and failed states. Gallery/detail supports fit/zoom/pan, slant/alignment correction,
+download and replay. Preserve original capture and decoder settings, chart issue/
+valid time separately from reception time, and each derived image's provenance.
+
+Optional scheduling requires explicit enablement, storage preflight and receiver
+conflict policy. Saved charts remain viewable offline; online chart imports must
+be labelled separately from received HF products and direct satellite images.
+**First proof:** a known recording yields an identifiable chart, including offset,
+line-rate/alignment and partial/failure checks, then an authorized real capture.
+The [research note](research/navtex-and-weather-fax.md) records format references;
+no decoder or live station is selected by this placeholder work.
+
 ## Shared data and validation direction
 
 Keep receiver state, audio, spectrum, decoded events, positions and recorded
@@ -718,6 +775,8 @@ as untested numerical values copied from the pictures.
 | Page 9 | Aircraft map tied to moving boat GPS | Synthetic/replay geometry, stale GPS/targets, offline view, then RF |
 | Page 10 | Backup AIS targets and optional downstream delivery | Actual channel coverage, source/duplicate handling and isolated export |
 | Page 11 | Recorded/decoded weather images and optional scheduling | Replay decode, real capture, conflict/storage/failure behavior |
+| Page 12 | NAVTEX text inbox and saved bulletins | Envelope, duplicates/filters/age, replay, then verified MF/HF reception |
+| Page 13 | HF fax capture, chart gallery and replay | Offset/line rate/alignment, partial images, retention, then RF chart |
 
 This is a proposed delivery sequence after the owner's marine-radio priorities;
 the owner may reorder later slices. Test layouts on desktop, tablet, phone and
@@ -731,8 +790,8 @@ Backend/framework, build/runtime versions and licenses; exact antenna/filter
 setup and V3 performance; published regional band/channel data; audio transport;
 receiver/user priority and automatic-task policy; SDR login/TLS bindings; boat
 GPS source and heading availability; map data/library/offline packaging; decoder
-selection and export contracts; recording limits and retention; supported active
-satellite signals and orbit-data updates. SONG, FIND, LOG OFF, reception scoring
+selection (including NAVTEX and HF fax) and export contracts; recording limits
+and retention; supported active satellite signals and orbit-data updates. SONG, FIND, LOG OFF, reception scoring
 and update checking need the meanings proposed above reviewed during implementation.
 
 This guide chooses neither runtime packages nor a deployment architecture. See

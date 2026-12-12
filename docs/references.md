@@ -19,6 +19,14 @@ The NOAA article was supplied for AIS as well; the corrected AIS reference is
 The owner clarified “airplay” as Airspy/SDR# guidance. See the driver research
 for why that does not mean an Airspy hardware driver is required for the V3.
 
+## NAVTEX and HF Weather Fax addition — 2026-12-12
+
+The [new research note](research/navtex-and-weather-fax.md) links the IMO NAVTEX
+Manual, NWS international broadcasts, radiofax chart index, tuning FAQ and dated
+worldwide schedules, plus the V3 manufacturer guide. It distinguishes text from
+HF charts and records the receiver's low-frequency uncertainty. This work adds
+scope and placeholders only; station/decoder configuration remains deferred.
+
 ## Earlier initialization references
 
 Primary sources opened on 2026-12-06:

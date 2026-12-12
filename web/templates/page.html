@@ -5,6 +5,8 @@
 {% include 'home.html' %}
 {% elif module.id in ['marine-vhf', 'marine-weather', 'aircraft-voice'] %}
 {% include 'vhf.html' %}
+{% elif module.id in ['navtex', 'weather-fax'] %}
+{% include 'marine-bulletins.html' %}
 {% elif module.mode %}
 <div class="construction-note">{{ icon('info') }}<p><strong>Plan your listening.</strong> Channel selection and saved presets work now. Live tuning, scanning and received audio will be enabled after receiver validation.</p></div>
 <div class="listening-grid"><aside class="panel receiver-controls"><h2>Receiver</h2><dl class="detail-list"><div><dt>Source</dt><dd>RTL-SDR V3</dd></div><div><dt>State</dt><dd>Not configured</dd></div></dl><label>Mode<select id="mode-select" {% if module.id != 'ham-hf' %}disabled{% endif %}>{% if module.id == 'ham-hf' %}{% for mode in ['USB','LSB','AM','CW'] %}<option value="{{ mode }}">{{ mode }}</option>{% endfor %}{% else %}<option>{{ module.mode }}</option>{% endif %}</select></label><label>Selected frequency <span class="small">{{ 'kHz' if module.id == 'am-radio' else 'MHz' }}</span><input id="frequency-input" type="number" inputmode="decimal" step="any" aria-describedby="selection-note"></label><button id="select-frequency">Set selection</button><p id="selection-note" class="small muted">Changes the selection only. The receiver is not tuned.</p><hr><label>Squelch<input type="range" min="0" max="100" value="0" disabled></label><label>Gain<select disabled><option>Available after setup</option></select></label><button class="stop" disabled>Stop receiver</button></aside>

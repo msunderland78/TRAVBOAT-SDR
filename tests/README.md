@@ -1,7 +1,7 @@
 # Focused validation
 
 After `uv sync --frozen --python 3.14`, run `make test` for API/authentication,
-all eleven routes, preset isolation/validation, persistence, unavailable radio,
+all thirteen routes, preset isolation/validation, persistence, unavailable radio,
 stale USB observations and WebSocket checks. These tests use temporary databases
 and synthetic metadata; they do not contact BOATPI5 or open the dongle.
 
@@ -26,8 +26,11 @@ with `uv run playwright install chromium firefox webkit`, then run:
 
 The ignored JSON file contains `origin`, `username` and `password`; never supply
 passwords as CLI arguments. Run it after each deployment. It was brought up to
-date on 2026-12-09 for the three implemented voice pages. This runner signs in, visits all eleven pages at
-1440 and 390 pixel widths, creates/removes a named temporary preset, verifies
+date on 2026-12-09 for the three implemented voice pages and extended on
+2026-12-12 for NAVTEX/fax direct/keyboard/history navigation and disabled controls.
+The thirteen-route runner targets source or a release containing these additions;
+use the earlier release runner for the eleven-page deployed site. This runner signs in, visits all thirteen pages at
+1440 and 390 pixel widths, plus the new pages at 768/1024 pixels, creates/removes a named temporary preset, verifies
 fine-frequency/mode selection, blocks non-origin asset requests and optionally
 checks decoded audio playback across navigation. It stores screenshots and a
 result summary locally. It does not change receiver state or account preferences.

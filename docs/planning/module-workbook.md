@@ -1,8 +1,10 @@
 # Independent module implementation workbook
 
-**Proposed, 2026-12-06.** All eleven page shells are built in F0/F1 of the
+**Plan, updated 2026-12-12.** The original eleven shells were built in F0/F1 of the
 [implementation plan](../implementation-plan.md). The cards below add real
-capabilities afterward. Numbering matches navigation, not implementation order.
+capabilities afterward. NAVTEX and Weather Fax bring source to thirteen pages;
+their placeholders are not deployed and radio setup is deferred. Numbering
+matches navigation, not implementation order.
 The cards retain the original plan; dated current milestones record implemented
 work and partial acceptance. Remaining gates are not implied complete.
 Use the [picture guide](../website-guide.md) for the detailed layouts/controls.
@@ -20,10 +22,10 @@ local antenna coverage. Record the difference in each acceptance report.
 | F1 website/auth/state/persistence | All pages, including unfinished placeholders |
 | R0 USB access and task arbitration | Every live RF task |
 | Shared voice demodulation, squelch and browser audio | VHF, Weather, Aircraft Voice, FM, AM, HF |
-| IQ survey/capture and spectrum | Home survey, listening plots, Sensor Sniffer, satellite capture |
-| Native decoder adapter | AIS, ADS-B, known sensors, optional HD Radio |
+| IQ survey/capture and spectrum | Home survey, listening plots, Sensor Sniffer, satellite capture, future NAVTEX/fax recordings |
+| Native decoder adapter | AIS, ADS-B, known sensors, optional HD Radio, NAVTEX/fax (unselected) |
 | Fresh boat-position contract | Boat-relative ADS-B; optional AIS maps/pass planning |
-| Offline job/artifact service | Satellite image decoding; advanced sensor replay |
+| Offline job/artifact service | Satellite/fax image decoding; sensor and NAVTEX replay |
 
 For example: F0/F1 → R0 + NFM audio → VHF → AIS adapter → AM aircraft voice →
 ADS-B/map. AIS does not require Aircraft Voice or FM; ADS-B does not require
@@ -45,7 +47,7 @@ engine for the optional reception survey.
 1. Build the reference's device/status and reception-check panels. Show app and
    backend versions, device presence, detected identity, driver, sample loss,
    active task/mode/frequency, operator and last update. Mark unknown facts unknown.
-2. Connect capability discovery to all eleven navigation entries. Expose why a
+2. Connect capability discovery to all thirteen navigation entries. Expose why a
    module is unfinished, disabled, missing a dependency or waiting for hardware.
 3. Add Refresh as a read-only operation. Show existing task progress and provide
    authorized Stop/switch controls independent of the selected page.
@@ -341,6 +343,61 @@ another task silently. Offline decoding must coexist with a selected audio task
 within the measured Pi resource budget.
 **Ready:** manual capture→decode→gallery is the first end-to-end gate; scheduling
 is a separate extension. Internet-fetched imagery is never labeled received RF.
+
+## 12. NAVTEX
+
+**Current milestone, 2026-12-12:** `/navtex` has an inbox placeholder and disabled
+reception controls in source. Radio setup/decoding is deferred; not deployed.
+Research: [NAVTEX and HF fax](../research/navtex-and-weather-fax.md).
+
+**Prerequisites:** verified V3 MF/HF sampling and antenna/filter path, R0 ownership,
+selected SITOR-B/FEC decoder and dated regional station pack. 490 kHz is below the
+manufacturer's nominal direct-sampling range; 518 kHz is near its lower edge.
+
+1. Select and pin a decoder only after license/ARM64/input-format review. Prove
+   known text recordings offline before changing receiver configuration.
+2. Add station/frequency selection and bounded start/stop with decoder health;
+   preserve current-task handover, timer expiry and idle recovery.
+3. Parse message envelopes into raw text plus station, subject and serial. Keep
+   incomplete/garbled messages visible; do not identify a station by letter alone.
+4. Add inbox/detail, search and explicit station/subject filters, reception age,
+   duplicate grouping, serial reuse/00 handling and documented critical categories.
+5. Save selected bulletins with bounded retention and downloads. Keep broadcast
+   issue time separate from capture time; never invent validity or completeness.
+
+**Validate:** complete/truncated/garbled fixtures, duplicate and reused serials,
+station-letter collisions, filtering, text escaping, age, restart and retention;
+then owner-authorized bounded RF evidence. Include unavailable decoder, Stop,
+contention and MF/HF→VHF restoration. Browser suspension is not continuous monitoring.
+**Ready:** decoded, aged, saved messages and failure handling on a verified signal;
+no GMDSS certification claim. Website placeholder completion does not meet this gate.
+
+## 13. Weather Fax (HF)
+
+**Current milestone, 2026-12-12:** `/weather-fax` has a chart-gallery placeholder
+and disabled capture controls in source. Not deployed; radio/decoder work waits.
+Research: [NAVTEX and HF fax](../research/navtex-and-weather-fax.md).
+
+**Prerequisites:** verified HF/USB or decoder-specific IQ input, suitable antenna,
+R0 bounded capture, selected decoder and local artifact/job storage.
+
+1. Verify station availability and dated UTC schedules. Store published frequency
+   and actual dial/decoder offset separately; validate units and apply offset once.
+2. Establish line rate/IOC, phasing, black/white mapping and sample-rate accuracy
+   on a known recording; pin the adapter and measure ARM64 resource cost.
+3. Add bounded manual capture with progress/stop, signal/decoder state, interruption
+   labels and partial products; preserve originals and receiver/decoder provenance.
+4. Build gallery, fit/zoom/pan, slant/alignment correction, downloads and replay.
+   Preserve chart issue/valid time separately from reception and decode time.
+5. Add scheduling only later with explicit enablement, current station data,
+   storage preflight, conflicts and no implicit resumption after recovery.
+
+**Validate:** known chart replay, line rate/offset/polarity/alignment, truncated
+capture, decoder failure, cancellation, quotas, original preservation and offline
+viewing. Then produce an identifiable chart from a bounded authorized HF capture;
+measure coexistence and sampling-mode restoration. Internet imagery is a different source.
+**Ready:** capture→decode→view/save and honest partial/failure handling pass;
+scheduling and external consumers remain separate gates.
 
 ## Per-increment closeout
 

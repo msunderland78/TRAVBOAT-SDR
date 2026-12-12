@@ -38,7 +38,7 @@ health/dependency order does not substitute for runtime reconnection logic.
 | Contracts/unit | Frequency/channel conversions, mode validation, state machine, ownership epochs, scan transitions, age/units and range/bearing |
 | API/integration | Login/roles/CSRF/Origin checks; invalid/stale/repeated commands; missing optional adapter; artifact path validation; persistence migrations |
 | Replay | Known audio/IQ/decoder fixtures, correct provenance, malformed input, timeouts/cancellation; no USB or exports in demo mode |
-| Browser automation | Python Playwright Chromium, Firefox and WebKit; eleven routes, narrow/wide layouts, keyboard/touch alternatives, back/forward, errors and reconnect |
+| Browser automation | Python Playwright Chromium, Firefox and WebKit; thirteen routes, narrow/wide layouts, keyboard/touch alternatives, back/forward, errors and reconnect |
 | Real browsers | Mac Safari/Chrome/Firefox; Windows Chrome/Firefox; iPhone/iPad Safari and requested installed browsers; later TV/Firestick remote navigation |
 | Actual sound | Human-confirmed speakers/headphones output, local mute/volume, retune/stop buffering, browser suspension and reconnect |
 | RF | Bounded reception of an appropriate signal, settings/time/antenna evidence, decoder output and measured loss/load |
@@ -51,10 +51,23 @@ the preceding major where available; do not freeze future device versions now.
 Use representative phone portrait/landscape, tablet and desktop sizes. Shared
 controls must remain visible without page-wide horizontal scrolling.
 
-All eleven routes must load before any radio capability is ready. Repeat a small
+All thirteen routes must load before any radio capability is ready. Repeat a small
 regression set after each module: Home, an existing accepted module, the new
 module, an unfinished module, ownership/Stop and offline operation. Broaden only
 when changes or failures justify it; do not rerun every RF test for a text edit.
+
+### NAVTEX and Weather Fax extension
+
+For the temporary pages, check all thirteen destinations, direct and fragment
+navigation, preferred start page, mobile/tablet/desktop layout, local assets and
+keyboard access. Verify that NAVTEX/fax controls are disabled and crafted API
+commands are rejected even when a voice receiver is configured. Navigation must
+send no receiver command and preserve the shared audio element. No RF test is
+needed for this placeholder increment.
+
+Later use module cards 12–13 for text-envelope/error/duplicate tests and fax
+image/offset/phasing/replay tests. Require actual MF/HF, antenna and decoder
+acceptance separately; no received bulletins or charts exist at this checkpoint.
 
 ## 3. Initial self-signed certificate and audio acceptance
 

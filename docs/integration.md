@@ -37,6 +37,17 @@ and actual RF-derived products must retain different provenance.
 
 See the [website guide](website-guide.md) for detailed pages and failure states.
 
+## NAVTEX and HF Weather Fax
+
+Pages 12–13 are child-owned placeholders in source, not deployed; RF configuration
+is deferred. Future text bulletins, raw recordings and decoded charts stay in
+bounded child storage behind existing authentication. Both share the same exclusive
+receiver and any future offline worker; they add no host service or published port.
+No NAVTEX warning enters shared alarms and no fax chart enters navigation by default.
+Any later consumer/export requires a separate source/time/freshness and duplicate
+contract through the parent. Local reception/viewing must work without WAN; online
+bulletins/charts have distinct provenance. See [format research](research/navtex-and-weather-fax.md).
+
 ## Service and export boundaries
 
 Required application entry: `https://<BOATPI5-host>:9443/`. Proposed parent

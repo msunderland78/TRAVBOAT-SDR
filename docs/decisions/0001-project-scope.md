@@ -16,6 +16,13 @@ as appearance/interaction references, with tuning, scanning, browser audio and
 possible decoded-data exports. Preserve the actual V3 requirement despite the
 V4 label in one picture. Shared infrastructure stays with the parent.
 
+## Scope extension — 2026-12-12
+
+The owner added NAVTEX maritime text and Weather Fax (HF radiofacsimile) as
+separate destinations 12–13. Temporary pages and documentation are authorized;
+radio configuration is deferred. See the [requirements](../requirements.md).
+The V3, receive-only, single-owner and parent/child boundaries are unchanged.
+
 ## Consequences
 
 The child needs its own exclusions, checks, source history and operations

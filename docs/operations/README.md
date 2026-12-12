@@ -9,6 +9,11 @@ Voice; see its [deployment record](../testing/2026-12-12-deployment.md). Nothing
 has been recorded yet. Rollback to `voice-upgrade-20261209` (0.9.0), not
 exercised: the same steps as below with the `.before-recording` selectors.
 
+Source additionally has NAVTEX and Weather Fax placeholders (thirteen pages),
+not deployed. No radio configuration, decoder or host change accompanied them.
+See [placeholder validation](../testing/2026-12-12-marine-bulletins.md). The release
+and rollback instructions here still describe the existing eleven-page deployment.
+
 The release before it, `voice-upgrade-20261209`, API/radio 0.9.0, deployed
 2026-12-09, added the
 [converter headroom readout and gain measurement](gain.md), the new
