@@ -1,5 +1,14 @@
 # Session handoff
 
+## Website deployment authorized — 2026-12-12
+
+The owner requested deployment of the NAVTEX/fax website update. Preparing
+`marine-pages-20261212`, API 0.10.1 with unchanged radio 0.10.0. The API version
+bump gives the new static assets distinct cache URLs. Only the API container
+needs replacement; retain existing radio/gateway/navigation containers and timers.
+No receiver command or radio configuration is part of this deployment. Final
+image IDs, validation and rollback will be recorded after the switch.
+
 ## NAVTEX and Weather Fax pages added in source — 2026-12-12
 
 The owner requested two additional technologies and confirmed the spelling
